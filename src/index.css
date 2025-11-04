@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face{
+    font-family: 'Onest';
+    src: url('/assets/fonts/Onest-Regular.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+}
+@font-face{
+    font-family: 'Onest';
+    src: url('/assets/fonts/Onest-Bold.woff2') format('woff2');
+    font-weight: bold;
+    font-style: normal;
+}
+@font-face{
+    font-family: 'Onest';
+    src: url('/assets/fonts/Onest-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+}
+@font-face{
+    font-family: 'Onest';
+    src: url('/assets/fonts/Onest-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: medium;
+}
+
+body {
+    font-family: 'Onest';
+}
+h1, h2, h3, h4, h5, h6,p {
+    font-family: 'Onest';
+
+}
+
+/* Hide scrollbar but allow scroll */
+html, body {
+  overflow: auto;       /* allows scroll */
+  scrollbar-width: none; /* Firefox */
+  margin: 0;
+}
+

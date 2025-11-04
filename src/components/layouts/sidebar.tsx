@@ -54,7 +54,7 @@ const Sidebar = () => {
               <div
                 className={`flex items-center gap-[6px] text-[14px] text-[#cfcfcf] transition-all duration-300  rounded-[10px]
           px-[8px] py-[17px]
-          ${activeItem === item.name ? "text-[#00082A] font-medium" : "text-black/80 hover:text-black "}`}
+          ${activeItem === item.name ? "text-[#00082A] font-medium" : " hover:text-black "}`}
                 style={
                   activeItem === item.name
                     ? {

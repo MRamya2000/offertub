@@ -32,7 +32,7 @@ const Dashboard = () => {
                 <div className="w-1/6 bg-[#C7B08E] w-[368px]" />
 
                 {/* Center Image */}
-                <div className="w-1 flex items-center justify-center bg-[#00082A]">
+                <div className=" flex items-center justify-center bg-[#00082A]">
                     <img
                         src="/assets/images/dashboardMain.svg"
                         alt="Dashboard Banner"

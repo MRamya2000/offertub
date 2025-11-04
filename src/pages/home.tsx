@@ -25,19 +25,19 @@ export default function OfferTubLanding() {
 
         {/* Main Heading */}
         <div className="gap-[0px] leading-none">
-          <h2 className="text-[#F3DB9D] ml-[220.3px] mt-[0px] mb-[0px]" style={{ fontSize: '111.86px', fontWeight: 400,marginBottom: '-25px' }}>
+          <h2 className="text-[#F3DB9D] ml-[220.3px] mt-[0px] mb-[0px]" style={{ fontSize: '111.86px', fontWeight: 400,marginBottom: '-35px' }}>
             An Exclusive Club of
           </h2><br></br>
-          <h2 className="text-[#d5d0d0] ml-[260.1px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '111.86px', fontWeight: 700, marginBottom: '-25px', }}>
+          <h2 className="text-[#d5d0d0] ml-[280.1px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '111.86px', fontWeight: 700, marginBottom: '-25px', }}>
             Bespoke<br></br>
           </h2>
-          <h2 className="text-[#d5d0d0] ml-[220.3px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '111.86px', fontWeight: 700, marginBottom: '-25px' }}>
+          <h2 className="text-[#d5d0d0] ml-[220.3px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '118.86px', fontWeight: 700, marginBottom: '-23px' }}>
             Real Estate Excellence<br></br>
           </h2>
-          <h2 className="text-[#F3DB9D] ml-[410px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '111.86px', fontWeight: 400, marginBottom: '-25px' }}>
+          <h2 className="text-[#F3DB9D] ml-[446px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '118.86px', fontWeight: 400, marginBottom: '-20px' }}>
             Designed for<br></br>
           </h2>
-          <h2 className="text-[#d5d0d0] ml-[163px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '111.86px', fontWeight: 400 }}>
+          <h2 className="text-[#d5d0d0] ml-[163px] leading-tight mt-[0px] mb-[0px]" style={{ fontSize: '145.86px', fontWeight: 400 }}>
             The Distinguished Few
           </h2>
         </div>

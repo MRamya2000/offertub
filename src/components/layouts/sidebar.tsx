@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
+import image1 from "../../assets/images/asset_icon.png";
+
 import {
   Home,
   Settings,

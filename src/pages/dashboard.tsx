@@ -1,9 +1,9 @@
 // src/pages/dashboard.jsx
 import React, { useState } from "react";
-import Residential from "../components/dashboardTabs/Residential.js";
-import Commercial from "../components/dashboardTabs/Commercial.js";
-import Farmlands from "../components/dashboardTabs/Farmlands.js";
-import Industrial from "../components/dashboardTabs/Industrial.js";
+import Residential from "../components/dashboardTabs/Residential.tsx";
+import Commercial from "../components/dashboardTabs/Commercial.tsx";
+import Farmlands from "../components/dashboardTabs/Farmlands.tsx";
+import Industrial from "../components/dashboardTabs/Industrial.tsx";
 import { Search, ChevronDown, LocateFixed } from "lucide-react";
 
 const Dashboard = () => {

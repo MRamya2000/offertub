@@ -2,9 +2,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "r
 import { useState } from "react";
 import "./index.css";
 // import Home from './pages/home.jsx';
-import Sidebar from "./components/layouts/sidebar.js";
-import Dashboard from "./pages/dashboard.js";
-import OfferTubLanding from "./pages/home.js";
+import Sidebar from "./components/layouts/sidebar.tsx";
+import Dashboard from "./pages/dashboard.tsx";
+import OfferTubLanding from "./pages/home.tsx";
 
 function AppContent() {
   const location = useLocation();

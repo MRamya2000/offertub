@@ -46,46 +46,49 @@ const Dashboard = () => {
 
 
             {/* ---------- FLOATING TABS SECTION ---------- */}
-            <div className="absolute left-1/2 -translate-x-1/2 mt-[300px] ml-[149px] w-[1400px] h-[147px] bg-[#FCFCFC] rounded-[10px] shadow-lg">
+            <div className="absolute left-1/2 -translate-x-1/2 top-[301px] w-[1400px] h-[145px] ml-[149px] bg-[#FCFCFC] rounded-[10px] shadow-[3px_6px_16px_0px_rgba(0,0,0,0.2)] z-20">
 
-                {/* Tabs (no background, no border) */}
-                <div className="flex justify-around pt-[28px] ">
+                {/* Tabs Section */}
+                <div className="flex justify-around pt-[24px]">
                     {["Residential", "Commercial", "Farmlands", "Industrial"].map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
-                            className={`text-center font-semibold text-[20px] transition-all duration-300 border-none bg-transparent ${activeTab === tab ? "text-[#CDA440]" : "text-gray-600"
+                            className={`relative text-center font-semibold text-[20px] tracking-wide transition-all duration-300 border-none bg-transparent ${activeTab === tab ? "text-[-[#00082A]" : "text-[#00082A]"
                                 }`}
                         >
                             {tab}
+                            {/* Underline for active tab */}
+                            {activeTab === tab && (
+                                <span className="absolute left-1/2 -translate-x-1/2 bottom-[-16px] w-[120px] h-[4px] bg-[#CDA440] rounded-full"></span>
+                            )}
                         </button>
                     ))}
                 </div>
 
-                {/* Horizontal line */}
-                <div className="absolute bottom-0 left-0 w-full h-[1px] bg-[#E5E5E5]" />
-            
+                {/* Horizontal divider */}
+                <div className="w-full h-[1px] bg-[#E5E5E5] mt-[16px]" />
 
-            {/* Search bar section */}
-            <div className="flex items-center justify-around mt-[40px] px-10">
-                {/* Dropdown - aligned to left */}
-                <div className="relative flex-shrink-0 ">
-                    <button
-                        onClick={() => setDropdownOpen(!dropdownOpen)}
-                        className="flex items-center gap-2 rounded-lg text-sm text-[#656565] font-medium bg-transparent border-none"
-                    >
-                        All {activeTab}
-                        <ChevronDown
-                            size={14}
-                            className={`text-gray-500 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""
-                                }`}
-                        />
-                    </button>
+                {/* Search Section */}
+                <div className="flex items-center justify-between px-[32px] pt-[px]">
 
-                    {dropdownOpen && (
-                        <div className="absolute left-0 mt-2 bg-white rounded-lg shadow-lg w-44 z-20">
-                            {["All " + activeTab, "Option 1", "Option 2", "Option 3"].map(
-                                (option) => (
+                    {/* Dropdown */}
+                    <div className="relative flex items-center">
+                        <button
+                            onClick={() => setDropdownOpen(!dropdownOpen)}
+                            className="flex items-center gap-2 text-[14px] text-[#656565] font-medium bg-transparent border-none"
+                        >
+                            All {activeTab}
+                            <ChevronDown
+                                size={14}
+                                className={`text-gray-500 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+                            />
+                        </button>
+
+                        {/* Dropdown Menu */}
+                        {dropdownOpen && (
+                            <div className="absolute top-[30px] left-0 bg-white rounded-lg shadow-lg w-44 z-30">
+                                {["All " + activeTab, "Option 1", "Option 2", "Option 3"].map((option) => (
                                     <div
                                         key={option}
                                         onClick={() => {
@@ -96,37 +99,42 @@ const Dashboard = () => {
                                     >
                                         {option}
                                     </div>
-                                )
-                            )}
-                        </div>
-                    )}
-                </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
-                {/* Search box */}
-                <div className="flex items-center bg-transparent rounded-lg px-3 py-2 w-[70%]">
-                    <Search size={18} className="text-[#656565] mr-2" />
-                    <input
-                        type="text"
-                        placeholder="Search for locations"
-                        className="w-full outline-none text-sm text-gray-700 placeholder-gray-400 bg-transparent border-none"
-                    />
-                </div>
+                    {/* Vertical Line */}
+                    <div className="w-[1px] h-[77px] bg-[#E5E5E5]" />
 
-                {/* Right-side icons */}
-                <div className="flex items-center gap-10">
-                    <button className="gap-10 rounded-full border-none  ">
-                        <LocateFixed size={16} className="text-[#00082A]" />
+                    {/* Search Input */}
+                    <div className="flex items-center w-[60%]">
+                        <Search size={18} className="text-[#656565] mr-2" />
+                        <input
+                            type="text"
+                            placeholder="Search for locations"
+                            className="w-full text-sm outline-none bg-transparent placeholder-[#A1A1A1]"
+                        />
+                    </div>
+
+                    {/* Locate Icon */}
+                    <button className="flex items-center justify-center w-[40px] h-[40px] bg-[#F4F4F4] rounded-full">
+                        <LocateFixed size={18} className="text-[#00082A]" />
                     </button>
-                    <button className="bg-[#00082A] text-[#FFFFFF] px-8 py-4 rounded-[6px] font-bold border-none">
+
+                    {/* Search Button */}
+                    <button className="w-[110px] h-[42px] bg-[#00082A] text-[#FFFFFF] font-semibold text-[14px] rounded-[6px]">
                         Search
                     </button>
                 </div>
             </div>
-        </div>
-         {/* ---------- TAB CONTENT SECTION ---------- */}
-      <div className="mt-[500px] px-10">{renderTabContent()}</div>
+
+
+            {/* ---------- TAB CONTENT SECTION ---------- */}
+            <div className="relative z-0 mt-[100px] px-10">{renderTabContent()}</div>
+
         </div >
-        
+
 
     );
 };

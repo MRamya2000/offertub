@@ -5,9 +5,10 @@ const Residential = () => {
   const properties = [
     {
       id: 1,
-      image: "/assets/images/property1.svg",
-      company: "Aqua Realty",
       title: "Lakeside Villas",
+      company: "Aqua Realty",
+      image: "/assets/images/property1.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 4,
       bathrooms: 3,
       sqft: "1800 Sq Ft",
@@ -15,9 +16,10 @@ const Residential = () => {
     },
     {
       id: 2,
-      image: "/assets/images/property2.svg",
-      company: "Mountain Views Realty",
       title: "Hilltop Retreat",
+      company: "Mountain Views Realty",
+      image: "/assets/images/property2.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 5,
       bathrooms: 4,
       sqft: "2500 Sq Ft",
@@ -25,9 +27,10 @@ const Residential = () => {
     },
     {
       id: 3,
-      image: "/assets/images/property3.svg",
-      company: "Skyline Developments",
       title: "Urban Heights",
+      company: "Skyline Developments",
+      image: "/assets/images/property3.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 2,
       bathrooms: 2,
       sqft: "800 Sq Ft",
@@ -35,9 +38,10 @@ const Residential = () => {
     },
     {
       id: 4,
-      image: "/assets/images/property4.svg",
-      company: "Bloom Realty",
       title: "Garden Grove",
+      company: "Bloom Realty",
+      image: "/assets/images/property4.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 4,
       bathrooms: 3,
       sqft: "1600 Sq Ft",
@@ -45,9 +49,10 @@ const Residential = () => {
     },
     {
       id: 5,
-      image: "/assets/images/property5.svg",
-      company: "Coastal Realty",
       title: "Seaside Apartments",
+      company: "Coastal Realty",
+      image: "/assets/images/property5.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 3,
       bathrooms: 2,
       sqft: "1200 Sq Ft",
@@ -55,9 +60,10 @@ const Residential = () => {
     },
     {
       id: 6,
-      image: "/assets/images/property6.svg",
-      company: "Metropolitan Realty",
       title: "Cityscape Condos",
+      company: "Metropolitan Realty",
+      image: "/assets/images/property6.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 1,
       bathrooms: 1,
       sqft: "600 Sq Ft",
@@ -65,9 +71,10 @@ const Residential = () => {
     },
     {
       id: 7,
-      image: "/assets/images/property7.svg",
-      company: "Woodland Realty",
       title: "Cottage Lane",
+      company: "Woodland Realty",
+      image: "/assets/images/property7.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 3,
       bathrooms: 2,
       sqft: "1500 Sq Ft",
@@ -75,9 +82,10 @@ const Residential = () => {
     },
     {
       id: 8,
-      image: "/assets/images/property8.svg",
-      company: "Riverfront Properties",
       title: "Riverside Bungalows",
+      company: "Riverfront Properties",
+      image: "/assets/images/property8.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 4,
       bathrooms: 3,
       sqft: "2200 Sq Ft",
@@ -85,9 +93,10 @@ const Residential = () => {
     },
     {
       id: 9,
-      image: "/assets/images/property9.svg",
-      company: "Mountain View Properties",
       title: "Hilltop Villas",
+      company: "Mountain View Properties",
+      image: "/assets/images/property9.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 4,
       bathrooms: 3,
       sqft: "2500 Sq Ft",
@@ -95,9 +104,10 @@ const Residential = () => {
     },
     {
       id: 10,
-      image: "/assets/images/property10.svg",
-      company: "Urban Living Co.",
       title: "City Center Flats",
+      company: "Urban Living Co.",
+      image: "/assets/images/property10.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 3,
       bathrooms: 2,
       sqft: "900 Sq Ft",
@@ -105,9 +115,10 @@ const Residential = () => {
     },
     {
       id: 11,
-      image: "/assets/images/property11.svg",
-      company: "Nature Homes",
       title: "Lakeside Bungalows",
+      company: "Nature Homes",
+      image: "/assets/images/property11.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 3,
       bathrooms: 2,
       sqft: "1800 Sq Ft",
@@ -115,9 +126,10 @@ const Residential = () => {
     },
     {
       id: 12,
-      image: "/assets/images/property12.svg",
-      company: "Metro Living",
       title: "Downtown Studios",
+      company: "Metro Living",
+      image: "/assets/images/property12.svg",
+      bg: "/assets/images/card-bg.svg",
       bedrooms: 1,
       bathrooms: 1,
       sqft: "600 Sq Ft",
@@ -126,69 +138,82 @@ const Residential = () => {
   ];
 
   return (
-    <section className="relative bg-[#F9F9F9] pb-10 pt-8 px-10 lg:px-16">
-      {/* --- GRID --- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {properties.map((p) => (
-          <article
-            key={p.id}
-            className="bg-white rounded-[14px] shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden border border-[#F0F0F0]"
+    <div className="bg-[#F9F9F9] flex flex-col items-center justify-start w-full overflow-hidden">
+      {/* Property Grid */}
+      <div
+        className="grid grid-cols-4 justify-center"
+        style={{
+          width: "1400px",
+          columnGap: "14px", // X-axis gap
+          rowGap: "18px",    // Y-axis gap
+          marginTop: "0px",  // directly below floating tab
+        }}
+      >
+        {properties.map((property) => (
+          <div
+            key={property.id}
+            className="relative w-[400px] h-[138px] rounded-[12px] shadow-md hover:shadow-lg transition-all duration-300 bg-cover bg-center bg-no-repeat flex items-center overflow-hidden"
+            style={{
+              backgroundImage: `url(${property.bg})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
           >
-            {/* Image */}
-            <div className="relative h-[180px] w-full">
+            {/* Property Image */}
+            <div className="flex items-center">
               <img
-                src={p.image}
-                alt={p.title}
-                className="w-full h-full object-cover"
+                src={property.image}
+                alt={property.title}
+                className="object-cover rounded-[8px]"
+                style={{
+                  width: "130px",
+                  height: "110px",
+                  margin: "14px",
+                }}
               />
-              <button className="absolute top-3 right-3 bg-white/70 backdrop-blur-sm p-2 rounded-full shadow-sm hover:bg-white">
-                <Heart size={16} className="text-[#CDA440]" />
-              </button>
             </div>
 
-            {/* Info */}
-            <div className="p-4 flex flex-col justify-between h-[150px]">
-              <div>
-                <h4 className="text-[#00082A] text-base font-semibold leading-tight">
-                  {p.company}
-                </h4>
-                <p className="text-[#00082A] text-[15px] font-bold leading-tight">
-                  {p.title}
-                </p>
+            {/* Property Info */}
+            <div className="flex flex-col justify-center w-full px-3 pr-6">
+              <h3 className="text-[15px] font-semibold text-[#00082A] leading-tight">
+                {property.company}
+              </h3>
+              <p className="text-[13px] text-[#00082A] font-medium">
+                {property.title}
+              </p>
 
-                <div className="flex gap-2 mt-2">
-                  <span className="bg-[#ECECEC] text-[#00082A] text-xs font-semibold px-2 py-[2px] rounded">
-                    {p.bedrooms} Bedroom
-                  </span>
-                  <span className="bg-[#ECECEC] text-[#00082A] text-xs font-semibold px-2 py-[2px] rounded">
-                    {p.bathrooms} Bath
-                  </span>
-                </div>
-
-                <p className="text-[#6B6B6B] text-xs mt-1">{p.sqft}</p>
+              <div className="flex flex-wrap gap-2 mt-1">
+                <span className="bg-[#E8E8E8] text-[#00082A] text-[10px] font-semibold px-2 py-[2px] rounded">
+                  {property.bedrooms} Bedroom
+                </span>
+                <span className="bg-[#E8E8E8] text-[#00082A] text-[10px] font-semibold px-2 py-[2px] rounded">
+                  {property.bathrooms} Bath
+                </span>
               </div>
 
-              <div className="text-right text-[#00082A] text-lg font-bold">
-                {p.price}
-              </div>
+              <p className="text-[11px] text-gray-600 mt-[4px]">
+                {property.sqft}
+              </p>
             </div>
-          </article>
+
+            {/* Price */}
+            <div className="absolute right-5 bottom-3 text-[#00082A] font-bold text-[16px]">
+              {property.price}
+            </div>
+
+            {/* Favourite Icon */}
+            <button className="absolute top-2 right-2 bg-white/80 p-[6px] rounded-full shadow hover:bg-white transition">
+              <Heart size={14} className="text-[#CDA440]" />
+            </button>
+          </div>
         ))}
       </div>
 
-      {/* --- View More --- */}
-      <div className="flex justify-center mt-10">
-        <button className="flex items-center gap-2 text-[#00082A] font-medium hover:underline">
-          View more properties
-          <span className="text-xl">↓</span>
-        </button>
-      </div>
-
-      {/* --- Footer --- */}
-      <p className="text-center text-xs text-gray-500 mt-6">
+      {/* Footer */}
+      <div className="text-center text-xs text-gray-500 mt-4 mb-4">
         ALL RIGHTS RESERVED. OFFERTUB 2025
-      </p>
-    </section>
+      </div>
+    </div>
   );
 };
 

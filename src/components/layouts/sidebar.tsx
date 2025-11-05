@@ -1,93 +1,100 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
-import image1 from "../../assets/images/asset_icon.png";
+import { Home, CircleUser, Building2, Settings, Menu } from "lucide-react";
 
-import {
-  Home,
-  Settings,
-  NotebookText, // Placeholder for icon
-  Building2,
-  Handshake, // Placeholder for icon
-  Layers,
-  Shapes,
-  CircleUser,
-} from "lucide-react";
+import FeaturedIcon from "../../assets/images/icon-park-outline_weixin-cards-offers.svg?react";
+import SyndicateIcon from "../../assets/images/lets-icons_form-light.svg?react";
+import ProjectIcon from "../../assets/images/lets-icons_form-light.svg?react";
+import ValueAddedIcon from "../../assets/images/lets-icons_form-light.svg?react";
 
 const Sidebar = () => {
-  // Set a default active item that matches the screenshot context
   const [activeItem, setActiveItem] = useState("Dashboard");
+  const [isOpen, setIsOpen] = useState(false);
 
   const menuItems = [
-    { name: "Dashboard", icon: <Home size={18} />, path: "" },
-    { name: "Asset Management", icon: <Settings size={18} /> },
-    { name: "Featured Offers", icon: <NotebookText size={18} /> },
-    { name: "Featured Properties", icon: <Building2 size={18} /> },
-    { name: "Syndicate Co-Invest", icon: <Handshake size={18} /> },
-    { name: "Project Partnerships", icon: <Layers size={18} /> },
-    { name: "Value Added Services", icon: <Shapes size={18} /> },
+    { name: "Dashboard", icon: Home },
+    { name: "Asset Management", icon: Settings },
+    { name: "Featured Offers", icon: FeaturedIcon },
+    { name: "Featured Properties", icon: Building2 },
+    { name: "Syndicate Co-Invest", icon: SyndicateIcon },
+    { name: "Project Partnerships", icon: ProjectIcon },
+    { name: "Value Added Services", icon: ValueAddedIcon },
   ];
 
   return (
-    <div className="flex flex-col justify-between h-screen w-[250px] bg-[#00082A] text-black fixed"> 
-      {/* Logo Section */}
-      <div>
-        <div className="flex flex-col items-center py-6 pt-[50px] mb-[32px]">
-          <img
-            src="/assets/images/dashboardLogo.svg"
-            alt="Offertub Logo"
-            className="w-[120px] h-auto"
-          />
+    <>
+      {/* ✅ MOBILE TOP BAR */}
+      <div className="lg:hidden fixed top-0 left-0 w-full bg-[#00082A] z-[1000] flex items-center justify-between px-4 py-4">
+        <img src="/assets/images/dashboardLogo.svg" alt="Logo" className="w-[120px]" />
+        <button onClick={() => setIsOpen(!isOpen)}>
+          <Menu size={28} className="text-white" />
+        </button>
+      </div>
+
+      {/* ✅ SIDEBAR */}
+      <div
+        className={`
+          fixed left-0 w-[250px] bg-[#00082A] text-white flex flex-col transition-transform duration-300
+          
+          /* Mobile → sidebar opens below top bar */
+          top-[64px] h-[calc(100vh-64px)]
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          z-[900]
+
+          /* Desktop → full height and always visible */
+          lg:top-0 lg:h-screen lg:translate-x-0 lg:z-[50]
+        `}
+      >
+        {/* ✅ DESKTOP LOGO */}
+        <div className="hidden lg:flex flex-col items-center py-[50px]">
+          <img src="/assets/images/dashboardLogo.svg" alt="Logo" className="w-[120px]" />
         </div>
 
-        {/* Menu Items */}
-        {/* Adjusted spacing to space-y-3 and removed outer px-4 from nav */}
-        {/* put this inside your sidebar component */}
-        <nav className="px-[12px] flex flex-col ">
-          {menuItems.map((item) => (
-            <NavLink
-              key={item.name}
-              to={`/${item.name.toLowerCase().replace(/\s+/g, "-")}`}
-              onClick={() => setActiveItem(item.name)}
-              className="block w-full no-underline" // keep link block-level & full width
-            >
-              {/* inner block controls padding, rounded corners and the active background */}
-              <div
-                className={`flex items-center gap-[6px] text-[14px] text-[#cfcfcf] transition-all duration-300  rounded-[10px]
-          px-[8px] py-[17px]
-          ${activeItem === item.name ? "text-[#00082A] font-medium" : " hover:text-black "}`}
-                style={
-                  activeItem === item.name
-                    ? {
-                      background:
-                        "linear-gradient(90deg, #DDC17D 37.98%, #FFE6AA 51.91%, #C69A31 100%)",
-                    }
-                    : {}
-                }
+        {/* ✅ MENU */}
+        <nav className="px-[12px] lg:gap-2 lg-xl:gap-2 xl:gap-4 flex flex-col sm:pt-[57px] pt-[56px] lg:pt-0">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeItem === item.name;
+
+            return (
+              <NavLink
+                key={item.name}
+                to={`/${item.name.toLowerCase().replace(/\s+/g, "-")}`}
+                onClick={() => setActiveItem(item.name)}
+                className="block w-full"
               >
-                <span className={`${activeItem === item.name ? "text-[#00082A]" : "text-balck/80"}`}>
-                  {item.icon}
-                </span>
-                <span className={`${activeItem === item.name ? "text-[#00082A]" : "text-balck/80"}`}>{item.name}</span>
-              </div>
-            </NavLink>
-          ))}
+                <div
+                  className={`group flex items-center gap-[10px] text-[16px] px-[10px] py-[14px] rounded-[10px] transition-all
+                    ${isActive
+                      ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
+                      : "text-[#cfcfcf] hover:text-white"
+                    }`}
+                >
+                   <Icon
+  className={`
+    w-5 h-5 transition-all 
+    [&_*]:stroke-current 
+    ${isActive
+      ? "text-black"                     
+      : "" // Normal→White, Hover→Black
+    }
+  `}
+/>
+                  <span>{item.name}</span>
+                </div>
+              </NavLink>
+            );
+          })}
         </nav>
 
-
+      <div className="mt-auto pl-[24px] pb-[40px]">
+          <NavLink to="/profile" className="flex items-center gap-[8px] text-[#E0C57E] hover:text-white no-underline">
+            <CircleUser size={30} />
+            <span>Profile</span>
+          </NavLink>
+        </div>
       </div>
-
-      {/* Profile Section */}
-      <div className="pl-[24px] pb-[40px] gap-[8px]"> {/* Used mt-auto to push to bottom if content is short */}
-        <NavLink
-          to="/profile"
-          // Using similar styling for the profile link
-          className="flex items-center gap-[8px] text-white/90 hover:text-white no-underline text-[#E0C57E]"
-        >
-          <CircleUser size={30} />
-          <span>Profile</span>
-        </NavLink>
-      </div>
-    </div>
+    </>
   );
 };
 

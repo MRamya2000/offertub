@@ -46,7 +46,7 @@ const Dashboard = () => {
 
 
             {/* ---------- FLOATING TABS SECTION ---------- */}
-            <div className="absolute left-1/2 -translate-x-1/2 top-[301px] w-[1400px] h-[145px] ml-[149px] bg-[#FCFCFC] rounded-[10px] shadow-[3px_6px_16px_0px_rgba(0,0,0,0.2)] z-20">
+            <div className="relative left-1/2 -translate-x-1/2  w-[1400px] h-[147px] mt-[-71px] bg-[#FCFCFC] rounded-[10px] shadow-[3px_6px_6px_0px_rgba(0,0,0,0.2)] z-20">
 
                 {/* Tabs Section */}
                 <div className="flex justify-around pt-[24px]">
@@ -54,7 +54,7 @@ const Dashboard = () => {
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
-                            className={`relative text-center font-semibold text-[20px] tracking-wide transition-all duration-300 border-none bg-transparent ${activeTab === tab ? "text-[-[#00082A]" : "text-[#00082A]"
+                            className={`relative text-center font-semibold text-[20px] tracking-wide transition-all duration-300 border-none bg-transparent ${activeTab === tab ? "text-[-[#000A35]" : "text-[#00082A]"
                                 }`}
                         >
                             {tab}
@@ -67,7 +67,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* Horizontal divider */}
-                <div className="w-full h-[1px] bg-[#E5E5E5] mt-[16px]" />
+                <div className="w-full h-[1px] bg-[#D9D9D9] mt-[16px]" />
 
                 {/* Search Section */}
                 <div className="flex items-center justify-between px-[32px] pt-[px]">
@@ -105,7 +105,7 @@ const Dashboard = () => {
                     </div>
 
                     {/* Vertical Line */}
-                    <div className="w-[1px] h-[77px] bg-[#E5E5E5]" />
+                    <div className="w-[1px] h-[76px] bg-[#D9D9D9]" />
 
                     {/* Search Input */}
                     <div className="flex items-center w-[60%]">
@@ -131,7 +131,15 @@ const Dashboard = () => {
 
 
             {/* ---------- TAB CONTENT SECTION ---------- */}
-            <div className="relative z-0 mt-[100px] px-10">{renderTabContent()}</div>
+            <Residential/>
+
+            <footer className=" flex flex-col items-center font-medium h-[51px]" >
+        
+            <div className="w-full h-[1px] bg-[#D9D9D9] " />
+            <p className=" text-[10px] text-[#5A5A5A] pt-[20px]">
+            ALL RIGHTS RESERVED. OFFERTUB 2025
+            </p>
+        </footer >
 
         </div >
 

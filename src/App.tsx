@@ -5,13 +5,14 @@ import "./index.css";
 import Sidebar from "./components/layouts/sidebar.tsx";
 import Dashboard from "./pages/dashboard.tsx";
 import OfferTubLanding from "./pages/home.tsx";
+import Footer from "./components/layouts/footer.tsx";
 
 function AppContent() {
   const location = useLocation();
   const hideSidebar = location.pathname === "/home"; // 👈 hide sidebar for /home
 
   return (
-    <div className="flex h-screen overflow-hidden m-0">
+    <div className="flex h-screen m-0 flex-col">
       {/* Sidebar visible only if not on /home */}
       {!hideSidebar && <Sidebar />}
 
@@ -22,6 +23,7 @@ function AppContent() {
           <Route path="/home" element={<OfferTubLanding />} />
         </Routes>
       </main>
+      {/* <Footer/> */}
     </div>
   );
 }

@@ -3,13 +3,14 @@ import "./index.css";
 import Sidebar from "./components/layouts/sidebar.tsx";
 import Dashboard from "./pages/dashboard.tsx";
 import LandingPage from "./pages/home.tsx";
+import Footer from "./components/layouts/footer.tsx";
 
 function AppContent() {
   const location = useLocation();
   const hideSidebar = location.pathname === "/home";
 
   return (
-    <div className="flex h-screen overflow-hidden m-0">
+    <div className="flex h-screen m-0 flex-col">
       {!hideSidebar && <Sidebar />}
       <main className="flex-1 overflow-auto">
         <Routes>
@@ -19,6 +20,7 @@ function AppContent() {
           <Route path="*" element={<Navigate to="/dashboard" />} />
         </Routes>
       </main>
+      {/* <Footer/> */}
     </div>
   );
 }

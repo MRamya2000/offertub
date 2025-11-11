@@ -1,9 +1,10 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "./index.css";
-import Sidebar from "./components/layouts/sidebar.tsx";
+// import Sidebar from "./components/layouts/sidebar.tsx";
 import Dashboard from "./pages/dashboard.tsx";
 import LandingPage from "./pages/home.tsx";
-import Footer from "./components/layouts/footer.tsx";
+import Sidebar from "./components/layouts/sidebar.tsx";
+// import Footer from "./components/layouts/footer.tsx";
 
 function AppContent() {
   const location = useLocation();

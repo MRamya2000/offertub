@@ -143,7 +143,7 @@ const Residential = () => {
         {properties.map((property) => (
           <div
             key={property.id}
-            className="relative bg-[#FFFFFF] bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center bg-no-repeat rounded-[10px] shadow-xl hover:shadow-lg transition-all duration-300 w-[380px] h-[138px] flex p-[14px] gap-[10px]"
+            className="relative bg-[#FFFFFF] bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center bg-no-repeat rounded-[10px] shadow-[0_0_15px_0_rgba(0,0,0,0.15)] transition-all duration-300 w-[400px] h-[138px] flex p-[14px] gap-[10px]"
           >
             {/* Property Image */}
             <img
@@ -181,7 +181,7 @@ const Residential = () => {
                     <span className="text-[14px] font-medium text-[#808080] mb-[-2px]">{property.area}</span>
                   </div>
                 </div>
-                <p className="text-[20px] font-semibold text-[#000A35] mb-[-4px]">{property.price}</p>
+                <p className="text-[20px] font-semibold text-[#000A35] mb-[-6px]">{property.price}</p>
               </div>
             </div>
 

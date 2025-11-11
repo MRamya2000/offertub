@@ -1,5 +1,5 @@
 // src/pages/dashboard.jsx
-import React, { useState } from "react";
+import { useState } from "react";
 import Residential from "../components/dashboardTabs/Residential.tsx";
 import Commercial from "../components/dashboardTabs/Commercial.tsx";
 import Farmlands from "../components/dashboardTabs/Farmlands.tsx";

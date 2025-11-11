@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "./index.css";
 // import Sidebar from "./components/layouts/sidebar.tsx";
@@ -9,10 +10,13 @@ import Sidebar from "./components/layouts/sidebar.tsx";
 function AppContent() {
   const location = useLocation();
   const hideSidebar = location.pathname === "/home";
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <div className="flex h-screen m-0 flex-col">
-      {!hideSidebar && <Sidebar />}
+      {!hideSidebar && (
+        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} /> // pass props
+      )}
       <main className="flex-1 overflow-auto">
         <Routes>
           <Route path="/" element={<Navigate to="/home" />} />

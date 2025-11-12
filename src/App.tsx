@@ -10,15 +10,17 @@ function AppContent() {
   const hideSidebar = location.pathname === "/home";
 
   return (
-    <div className="flex h-screen m-0 flex-col">
+    <div className="flex-1 bg-white pt-[64px] lg:pt-0">
       {!hideSidebar && <Sidebar />}
       <main className="flex-1 overflow-auto">
+        
         <Routes>
           <Route path="/" element={<Navigate to="/home" />} />
           <Route path="/home" element={<LandingPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
           {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
         </Routes>
+      
       </main>
       {/* <Footer/> */}
     </div>

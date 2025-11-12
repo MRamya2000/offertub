@@ -7,7 +7,6 @@ import SyndicateIcon from "../../assets/images/lets-icons_form-light.svg?react";
 import ProjectIcon from "../../assets/images/lets-icons_form-light.svg?react";
 import ValueAddedIcon from "../../assets/images/lets-icons_form-light.svg?react";
 
-// ✅ Add type for props
 interface SidebarProps {
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -35,7 +34,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
           alt="Logo"
           className="w-[120px]"
         />
-        {/* 🔥 This now updates parent state */}
         <button onClick={() => setIsOpen((prev) => !prev)}>
           <Menu size={28} className="text-white" />
         </button>

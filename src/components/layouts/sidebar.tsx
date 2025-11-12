@@ -1,3 +1,4 @@
+// import { useState } from "react";
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { Home, CircleUser, Building2, Settings, Menu } from "lucide-react";
@@ -30,11 +31,13 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
     <>
       {/* ✅ MOBILE TOP BAR */}
       <div className="lg:hidden fixed top-0 left-0 w-full bg-[#00082A] z-[1000] flex items-center justify-between px-4 py-4">
+        <a href="/home">
         <img
           src="/assets/images/dashboardLogo.svg"
           alt="Logo"
           className="w-[120px]"
         />
+        </a>
         {/* 🔥 This now updates parent state */}
         <button onClick={() => setIsOpen((prev) => !prev)}>
           <Menu size={28} className="text-white" />
@@ -53,11 +56,13 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
       >
         {/* ✅ DESKTOP LOGO */}
         <div className="hidden lg:flex flex-col items-center py-[50px]">
+          <a href="/home">
           <img
             src="/assets/images/dashboardLogo.svg"
             alt="Logo"
             className="w-[120px]"
           />
+          </a>
         </div>
 
         {/* ✅ MENU */}

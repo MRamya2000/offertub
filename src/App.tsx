@@ -19,7 +19,7 @@ function AppContent() {
       )}
       <main className="flex-1 overflow-auto">
         <Routes>
-          <Route path="/" element={<Navigate to="/home" />} />
+          <Route path="/" element={<Navigate to="/dashboard" />} />
           <Route path="/home" element={<LandingPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
           {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}

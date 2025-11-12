@@ -54,11 +54,13 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
       >
         {/* ✅ DESKTOP LOGO */}
         <div className="hidden lg:flex flex-col items-center py-[50px]">
+          <a href="/home">
           <img
             src="/assets/images/dashboardLogo.svg"
             alt="Logo"
             className="w-[120px]"
           />
+          </a>
         </div>
 
         {/* ✅ MENU */}

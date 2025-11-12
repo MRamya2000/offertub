@@ -8,7 +8,6 @@ import SyndicateIcon from "../../assets/images/lets-icons_form-light.svg?react";
 import ProjectIcon from "../../assets/images/lets-icons_form-light.svg?react";
 import ValueAddedIcon from "../../assets/images/lets-icons_form-light.svg?react";
 
-// ✅ Add type for props
 interface SidebarProps {
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;

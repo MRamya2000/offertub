@@ -5,11 +5,12 @@ import "./index.css";
 import Dashboard from "./pages/dashboard.tsx";
 import LandingPage from "./pages/home.tsx";
 import Sidebar from "./components/layouts/sidebar.tsx";
+import InvestorRegistrationPage from "./pages/Registration.tsx";
 // import Footer from "./components/layouts/footer.tsx";
 
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home";
+  const hideSidebar = location.pathname === "/home"|| location.pathname === "/registration";;
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -23,6 +24,7 @@ function AppContent() {
           <Route path="/" element={<Navigate to="/dashboard" />} />
           <Route path="/home" element={<LandingPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/registration" element={<InvestorRegistrationPage />} />
           {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
         </Routes>
       

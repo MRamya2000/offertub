@@ -1,5 +1,5 @@
 // src/pages/SyndicateCoinvestDashboard.jsx
-import React, { useState } from "react";
+// import React, { useState } from "react";
 import { Search,  LocateFixed } from "lucide-react";
 // import { Building2, MapPin, Clock, Calendar, FileCheck } from 'lucide-react';
 // import Residential from "../components/dashboardTabs/Residential";

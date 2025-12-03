@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+// import { useState } from "react";
+import React from "react";
 import { NavLink } from "react-router-dom";
 import { Home, CircleUser, Building2, Settings, Menu } from "lucide-react";
 
@@ -7,9 +8,13 @@ import SyndicateIcon from "../../assets/images/lets-icons_form-light.svg?react";
 import ProjectIcon from "../../assets/images/lets-icons_form-light.svg?react";
 import ValueAddedIcon from "../../assets/images/lets-icons_form-light.svg?react";
 
-const Sidebar = () => {
-  const [activeItem, setActiveItem] = useState("Dashboard");
-  const [isOpen, setIsOpen] = useState(false);
+interface SidebarProps {
+  isOpen: boolean;
+  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
+  const [activeItem, setActiveItem] = React.useState("Dashboard");
 
   const menuItems = [
     { name: "Dashboard", icon: Home },
@@ -25,8 +30,15 @@ const Sidebar = () => {
     <>
       {/* ✅ MOBILE TOP BAR */}
       <div className="lg:hidden fixed top-0 left-0 w-full bg-[#00082A] z-[1000] flex items-center justify-between px-4 py-4">
-        <img src="/assets/images/dashboardLogo.svg" alt="Logo" className="w-[120px]" />
-        <button onClick={() => setIsOpen(!isOpen)}>
+        <a href="/home">
+        <img
+          src="/assets/images/dashboardLogo.svg"
+          alt="Logo"
+          className="w-[120px]"
+        />
+        </a>
+        {/* 🔥 This now updates parent state */}
+        <button onClick={() => setIsOpen((prev) => !prev)}>
           <Menu size={28} className="text-white" />
         </button>
       </div>
@@ -35,19 +47,21 @@ const Sidebar = () => {
       <div
         className={`
           fixed left-0 w-[250px] bg-[#00082A] text-white flex flex-col transition-transform duration-300
-          
-          /* Mobile → sidebar opens below top bar */
           top-[64px] h-[calc(100vh-64px)]
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           z-[900]
-
-          /* Desktop → full height and always visible */
           lg:top-0 lg:h-screen lg:translate-x-0 lg:z-[50]
         `}
       >
         {/* ✅ DESKTOP LOGO */}
         <div className="hidden lg:flex flex-col items-center py-[50px]">
-          <img src="/assets/images/dashboardLogo.svg" alt="Logo" className="w-[120px]" />
+          <a href="/home">
+          <img
+            src="/assets/images/dashboardLogo.svg"
+            alt="Logo"
+            className="w-[120px]"
+          />
+          </a>
         </div>
 
         {/* ✅ MENU */}
@@ -65,21 +79,18 @@ const Sidebar = () => {
               >
                 <div
                   className={`group flex items-center gap-[10px] text-[16px] px-[10px] py-[14px] rounded-[10px] transition-all
-                    ${isActive
-                      ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
-                      : "text-[#cfcfcf] hover:text-white"
+                    ${
+                      isActive
+                        ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
+                        : "text-[#cfcfcf] hover:text-white"
                     }`}
                 >
-                   <Icon
-  className={`
-    w-5 h-5 transition-all 
-    [&_*]:stroke-current 
-    ${isActive
-      ? "text-black"                     
-      : "" // Normal→White, Hover→Black
-    }
-  `}
-/>
+                  <Icon
+                    className={`
+                      w-5 h-5 transition-all [&_*]:stroke-current
+                      ${isActive ? "text-black" : ""}
+                    `}
+                  />
                   <span>{item.name}</span>
                 </div>
               </NavLink>
@@ -87,8 +98,11 @@ const Sidebar = () => {
           })}
         </nav>
 
-      <div className="mt-auto pl-[24px] pb-[40px]">
-          <NavLink to="/profile" className="flex items-center gap-[8px] text-[#E0C57E] hover:text-white no-underline">
+        <div className="mt-auto pl-[24px] pb-[40px]">
+          <NavLink
+            to="/profile"
+            className="flex items-center gap-[8px] text-[#E0C57E] hover:text-white no-underline"
+          >
             <CircleUser size={30} />
             <span>Profile</span>
           </NavLink>

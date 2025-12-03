@@ -29,7 +29,7 @@ export default function ProfileForm() {
   return (
     <div className="bg-white shadow-lg rounded-2xl mt-8 p-10">
       {/* Heading */}
-      <h2 className="text-3xl font-semibold mb-2">Complete Investment Profile</h2>
+      <h2 className="text-3xl lg-xl:text-2xl text-[#000A35] font-semibold mb-2">Complete Investment Profile</h2>
       <p className="text-gray-500 text-md mb-8">
         Help us understand your investment goals and preferences
       </p>
@@ -42,7 +42,7 @@ export default function ProfileForm() {
         >
           <div className="flex items-center gap-3">
             <Briefcase className="w-5 h-5 text-[#B8922E]" />
-            <span className="font-semibold text-xl">Professional Details</span>
+            <span className="font-semibold text-xl text-[#000A35]">Professional Details</span>
           </div>
           {expandedSections.professional ? (
             <ChevronUp className="w-5 h-5 text-[#B8922E]" />
@@ -56,20 +56,22 @@ export default function ProfileForm() {
             <div className="space-y-6">
               {/* Professional Background */}
               <div>
-                <label className="text-lg font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-lg font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <Briefcase width={20} height={20} color="#B8922E" />
                   Professional Background/Business Occupation *
                 </label>
-                <input
-                  type="text"
-                  placeholder="e.g., Business Owner, Corporate Executive, Entrepreneur"
-                  className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]"
-                />
+                <select className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md text-gray-500 focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]">
+                  <option>Select Profession</option>
+                  <option>Entreprenear</option>
+                  <option>Lawyer</option>
+                  <option>Consultant</option>
+                  <option>Engineer</option>
+                  </select>
               </div>
 
               {/* Annual Income Range */}
               <div>
-                <label className="text-lg font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-lg font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <DollarSign width={20} height={20} color="#B8922E" />
                   Annual Income Range *
                 </label>
@@ -84,7 +86,7 @@ export default function ProfileForm() {
 
               {/* Primary Source of Wealth */}
               <div>
-                <label className="text-lg font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-lg font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <TrendingUp width={20} height={20} color="#B8922E" />
                   Primary Source of Wealth *
                 </label>
@@ -111,7 +113,7 @@ export default function ProfileForm() {
         >
           <div className="flex items-center gap-3">
             <TrendingUp className="w-5 h-5 text-[#B8922E]" />
-            <span className="font-semibold text-xl">Investment Preferences</span>
+            <span className="font-semibold text-xl text-[#000A35]">Investment Preferences</span>
           </div>
           {expandedSections.investment ? (
             <ChevronUp className="w-5 h-5 text-[#B8922E]" />
@@ -125,7 +127,7 @@ export default function ProfileForm() {
             <div className="space-y-6">
               {/* Investment Horizon */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <Target width={20} height={20} color="#B8922E" />
                   Investment Horizon *
                 </label>
@@ -139,7 +141,7 @@ export default function ProfileForm() {
 
               {/* Risk Appetite */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <TrendingUp width={20} height={20} color="#B8922E" />
                   Risk Appetite *
                 </label>
@@ -153,7 +155,7 @@ export default function ProfileForm() {
 
               {/* Preferred Investment Types */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <Target width={20} height={20} color="#B8922E" />
                   Preferred Investment Types *
                 </label>
@@ -182,7 +184,7 @@ export default function ProfileForm() {
         >
           <div className="flex items-center gap-3">
             <Landmark className="w-5 h-5 text-[#B8922E]" />
-            <span className="font-semibold text-xl">Banking Details</span>
+            <span className="font-semibold text-xl text-[#000A35]">Banking Details</span>
           </div>
           {expandedSections.banking ? (
             <ChevronUp className="w-5 h-5 text-[#B8922E]" />
@@ -196,7 +198,7 @@ export default function ProfileForm() {
             <div className="space-y-6">
               {/* Bank Name */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <Landmark width={20} height={20} color="#B8922E" />
                   Bank Name *
                 </label>
@@ -209,7 +211,7 @@ export default function ProfileForm() {
 
               {/* Account Number */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <Landmark width={20} height={20} color="#B8922E" />
                   Account Number *
                 </label>
@@ -222,7 +224,7 @@ export default function ProfileForm() {
 
               {/* IFSC Code */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <Landmark width={20} height={20} color="#B8922E" />
                   IFSC Code *
                 </label>
@@ -235,7 +237,7 @@ export default function ProfileForm() {
 
               {/* Account Type */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <Landmark width={20} height={20} color="#B8922E" />
                   Account Type *
                 </label>
@@ -256,7 +258,7 @@ export default function ProfileForm() {
           onClick={() => toggleSection("alternate")}
           className="w-full bg-[#FFF9E8] border border-[#F7E7C1] rounded-xl p-5 flex items-center justify-between hover:bg-[#FFF5D6] transition-colors"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 text-[#000A35]">
             <UserPlus className="w-5 h-5 text-[#B8922E]" />
             <span className="font-semibold text-xl">Alternate Contact (Optional)</span>
           </div>
@@ -272,7 +274,7 @@ export default function ProfileForm() {
             <div className="space-y-6">
               {/* Alternate Contact Name */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <UserPlus width={20} height={20} color="#B8922E" />
                   Contact Name
                 </label>
@@ -285,7 +287,7 @@ export default function ProfileForm() {
 
               {/* Relationship */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <UserPlus width={20} height={20} color="#B8922E" />
                   Relationship
                 </label>
@@ -298,7 +300,7 @@ export default function ProfileForm() {
 
               {/* Contact Number */}
               <div>
-                <label className="text-md font-semibold mb-2 block flex items-center gap-2">
+                <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
                   <UserPlus width={20} height={20} color="#B8922E" />
                   Contact Number
                 </label>
@@ -315,7 +317,7 @@ export default function ProfileForm() {
 
       {/* Digital Signature */}
       <div className="border border-gray-200 rounded-xl p-6 mb-8">
-        <label className="text-lg font-semibold mb-4 block flex items-center gap-2">
+        <label className="text-lg font-semibold mb-4 block flex items-center gap-2 text-[#000A35]">
           <PenTool width={20} height={20} color="#B8922E" />
           Digital Signature *
         </label>
@@ -337,7 +339,7 @@ export default function ProfileForm() {
             </p>
           ) : (
             <>
-              <p className="text-md font-semibold text-gray-700 mb-1">
+              <p className="text-md font-semibold text-gray-700 mb-1 text-[#000A35]">
                 Upload Signature Image
               </p>
               <p className="text-xs text-gray-400">
@@ -357,7 +359,7 @@ export default function ProfileForm() {
             onChange={(e) => setAgreed(e.target.checked)}
             className="w-5 h-5 text-[#5B67CA] border-gray-300 rounded focus:ring-[#5B67CA] mt-0.5 flex-shrink-0"
           />
-          <span className="text-md text-gray-700">
+          <span className="text-md text-[#000A35]">
             I confirm that all information provided is accurate and complete. I agree to the{" "}
             <a href="#" className="text-[#B8922E] underline font-medium">
               Terms & Conditions
@@ -377,7 +379,7 @@ export default function ProfileForm() {
 
       {/* Action Buttons */}
       <div className="flex gap-4">
-        <button className="px-8 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl text-md font-medium hover:bg-gray-50 transition-colors flex items-center gap-2">
+        <button className="px-8 py-3 bg-white border border-gray-300 text-[#000A35] rounded-xl text-md font-medium hover:bg-gray-50 transition-colors flex items-center gap-2">
           <ChevronLeft className="w-5 h-5" />
           Back
         </button>

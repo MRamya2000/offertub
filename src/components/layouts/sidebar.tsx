@@ -32,7 +32,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
       <div className="lg:hidden fixed top-0 left-0 w-full bg-[#00082A] z-[1000] flex items-center justify-between px-4 py-4">
         <a href="/home">
         <img
-          src="/assets/images/dashboardLogo.svg"
+          src="/assets/images/OfferTub-Logo.svg"
           alt="Logo"
           className="w-[120px]"
         />
@@ -57,7 +57,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
         <div className="hidden lg:flex flex-col items-center py-[50px]">
           <a href="/home">
           <img
-            src="/assets/images/dashboardLogo.svg"
+            src="/assets/images/OfferTub-Logo.svg"
             alt="Logo"
             className="w-[120px]"
           />

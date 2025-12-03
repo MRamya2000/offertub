@@ -5,6 +5,7 @@ import ValidationForm from "../../components/InvestorTabs/FinancialValidation";
 import ProfileForm from "../../components/InvestorTabs/InvestmentProfile";
 import CircleAllocationForm from "../../components/InvestorTabs/CircleAllocation";
 
+
 type TabType = "registration" | "validation" | "profile" | "circle";
 
 export default function InvestorRegistrationPage() {
@@ -33,8 +34,8 @@ export default function InvestorRegistrationPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#FAFAFA] flex font-inter flex-col md:flex-row 
-                    md:gap-12 lg:gap-20 lg-xl:gap-14 xl:gap-24">
+    <div className="w-full min-h-screen bg-[#FAFAFA] flex  flex-col md:flex-row 
+                    md:gap-12 lg:gap-20 lg-xl:gap-14 xl:gap-24" style={{ fontFamily:  "Onset, sans-serif" }}>
 
       {/* LEFT LOGO PANEL */}
       <div className="md:w-[220px] lg:w-[240px] xl:w-[260px] w-full 
@@ -42,7 +43,7 @@ export default function InvestorRegistrationPage() {
                       pt-6 md:pt-10">
 
         <img
-          src="/assets/images/dashboardLogo.svg"
+          src="/assets/images/OfferTub-Logo.svg"
           alt="Logo"
           className="h-16 sm:h-20 md:h-24 mb-4 md:mb-6"
         />

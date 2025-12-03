@@ -6,6 +6,9 @@ import Farmlands from "../components/dashboardTabs/Farmlands.tsx";
 import Industrial from "../components/dashboardTabs/Industrial.tsx";
 import { Search, ChevronDown, LocateFixed } from "lucide-react";
 
+import { Building2, MapPin, Clock, Calendar, FileCheck } from 'lucide-react';
+
+
 const Dashboard = () => {
     const [activeTab, setActiveTab] = useState("Residential");
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -23,6 +26,43 @@ const Dashboard = () => {
                 return <Residential />;
         }
     };
+
+     const projectDetails = [
+    {
+      icon: Building2,
+      label: 'Property Type',
+      value: 'Commercial'
+    },
+    {
+      icon: MapPin,
+      label: 'Location',
+      value: '123 Maple Avenue Street...'
+    },
+    {
+      icon: Clock,
+      label: 'Project Status',
+      value: 'Under Construction'
+    },
+    {
+      icon: Calendar,
+      label: 'Launch Date',
+      value: 'March 2026'
+    },
+    {
+      icon: FileCheck,
+      label: 'RERA Registration',
+      value: 'RERA/GGM/450/2024'
+    }
+  ];
+
+  const statistics = [
+    { value: '5.2', label: 'Total Land Area' },
+    { value: '4', label: 'Towers' },
+    { value: '356', label: 'Total Units' },
+    { value: '65%', label: 'Open Space' },
+    { value: 'G+15', label: 'Total Floors' },
+    { value: '450', label: 'Parking Spaces' }
+  ];
 
     return (
         <div className="flex flex-col bg-[#f9f9f9] ml-[250px]">
@@ -128,18 +168,13 @@ const Dashboard = () => {
                     </button>
                 </div>
             </div>
+            
 
 
             {/* ---------- TAB CONTENT SECTION ---------- */}
             <Residential/>
 
-            <footer className=" flex flex-col items-center font-medium h-[51px]" >
-        
-            <div className="w-full h-[1px] bg-[#D9D9D9] " />
-            <p className=" text-[10px] text-[#5A5A5A] pt-[20px]">
-            ALL RIGHTS RESERVED. OFFERTUB 2025
-            </p>
-        </footer >
+            
 
         </div >
 

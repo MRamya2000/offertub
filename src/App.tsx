@@ -17,7 +17,7 @@ function AppContent() {
   return (
     <div className="flex h-screen m-0 flex-col">
       {!hideSidebar && (
-        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} /> // pass props
+        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} /> 
       )}
       <main className="flex-1 overflow-auto">
         

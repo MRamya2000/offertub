@@ -43,7 +43,7 @@ export default function LandingPage() {
           <img
             src="/assets/images/OfferTub-Logo.svg"
             alt="Offertub Logo"
-            className="w-[235px] h-[172.2px] object-contain"
+            className="w-[230px] h-[172.2px] object-contain"
           />
         </div>
 

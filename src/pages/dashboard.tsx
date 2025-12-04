@@ -7,9 +7,9 @@ import Farmlands from "../components/dashboardTabs/Farmlands";
 import Industrial from "../components/dashboardTabs/Industrial";
 import { Search, ChevronDown, LocateFixed } from "lucide-react";
 
-const Dashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<string>("Residential");
-  const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
+const Dashboard = () => {
+  const [activeTab, setActiveTab] = useState("Residential");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
   const renderTabContent = () => {
@@ -68,23 +68,25 @@ const Dashboard: React.FC = () => {
         {/* ---------- FLOATING TABS SECTION ---------- */}
         <div className="relative z-20 flex justify-center -mt-[71px] px-4">
           <div className="w-full max-w-[1400px] bg-[#FCFCFC] rounded-[10px] shadow-[3px_6px_6px_0px_rgba(0,0,0,0.2)] flex flex-col">
-
             {/* Tabs Section */}
             <div className="flex justify-around pt-[24px] flex-wrap gap-y-4 px-4">
-              {["Residential", "Commercial", "Farmlands", "Industrial"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`relative text-center font-semibold text-[18px] sm:text-[20px] tracking-wide transition-all duration-300 border-none bg-transparent ${activeTab === tab ? "text-[#000A35]" : "text-[#00082A]"
+              {["Residential", "Commercial", "Farmlands", "Industrial"].map(
+                (tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`relative text-center font-semibold text-[18px] sm:text-[20px] tracking-wide transition-all duration-300 border-none bg-transparent ${
+                      activeTab === tab ? "text-[#000A35]" : "text-[#00082A]"
                     }`}
-                >
-                  {tab}
-                  {/* Underline for active tab */}
-                  {activeTab === tab && (
-                    <span className="absolute left-1/2 -translate-x-1/2 bottom-[-16px] w-[100px] sm:w-[120px] h-[4px] bg-[#CDA440] rounded-full"></span>
-                  )}
-                </button>
-              ))}
+                  >
+                    {tab}
+                    {/* Underline for active tab */}
+                    {activeTab === tab && (
+                      <span className="absolute left-1/2 -translate-x-1/2 bottom-[-16px] w-[100px] sm:w-[120px] h-[4px] bg-[#CDA440] rounded-full"></span>
+                    )}
+                  </button>
+                )
+              )}
             </div>
 
             {/* Horizontal divider */}
@@ -101,28 +103,32 @@ const Dashboard: React.FC = () => {
                   All {activeTab}
                   <ChevronDown
                     size={14}
-                    className={`text-gray-500 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""
-                      }`}
+                    className={`text-gray-500 transition-transform duration-200 ${
+                      dropdownOpen ? "rotate-180" : ""
+                    }`}
                   />
                 </button>
 
                 {/* Dropdown Menu */}
                 {dropdownOpen && (
                   <div className="absolute top-[30px] left-0 bg-white rounded-lg shadow-lg w-44 z-30">
-                    {["All " + activeTab, "Option 1", "Option 2", "Option 3"].map(
-                      (option) => (
-                        <div
-                          key={option}
-                          onClick={() => {
-                            console.log("Selected:", option);
-                            setDropdownOpen(false);
-                          }}
-                          className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
-                        >
-                          {option}
-                        </div>
-                      )
-                    )}
+                    {[
+                      "All " + activeTab,
+                      "Option 1",
+                      "Option 2",
+                      "Option 3",
+                    ].map((option) => (
+                      <div
+                        key={option}
+                        onClick={() => {
+                          console.log("Selected:", option);
+                          setDropdownOpen(false);
+                        }}
+                        className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
+                      >
+                        {option}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -152,7 +158,6 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
         </div>
-
 
         {/* ---------- TAB CONTENT SECTION ---------- */}
         <div className=" px-4 sm:px-8">{renderTabContent()}</div>

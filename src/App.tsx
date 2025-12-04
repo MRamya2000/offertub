@@ -6,7 +6,10 @@ import LandingPage from "./pages/home.tsx";
 import Sidebar from "./components/layouts/sidebar.tsx";
 import InvestorRegistrationPage from "./pages/auth/InvestorRegistrationPage.tsx";
 import SignupPage from "./pages/auth/signup.tsx";
-// import Footer from "./components/layouts/footer.tsx";
+import LakesideVillasDashboard from '././pages/LakesideVillasDashboard.tsx';
+import SyndicateCoinvestDashboard from "./pages/SyndicateCoinvestDashboard.tsx";
+import SyndicateResidential from "./components/dashboardTabs/SyndicateResidential.tsx";
+import AssetManagementDashboard from "./pages/AssestManagemnetdashboard.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -16,7 +19,7 @@ function AppContent() {
   return (
     <div className="flex h-screen m-0 flex-col">
       {!hideSidebar && (
-        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} /> // pass props
+        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} /> 
       )}
       <main className="flex-1 overflow-auto">
         
@@ -26,7 +29,11 @@ function AppContent() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/investor-registration" element={<InvestorRegistrationPage />} />
-          {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
+          <Route path="/lakeside-villas" element={<LakesideVillasDashboard />} />
+          <Route path="/syndicate-coinvest" element={<SyndicateCoinvestDashboard />} />
+          <Route path="/syndicate-residential" element={<SyndicateResidential />} />
+          <Route path="/asset-management" element={<AssetManagementDashboard/>} />
+          <Route path="*" element={<Navigate to="/dashboard" />} />
         </Routes>
       
       </main>

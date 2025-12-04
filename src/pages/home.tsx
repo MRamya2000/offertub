@@ -41,7 +41,7 @@ export default function LandingPage() {
         {/* Logo */}
         <div className="mb-[81px] mt-[87.81px] flex justify-center">
           <img
-            src="/assets/images/dashboardLogo.svg"
+            src="/assets/images/OfferTub-Logo.svg"
             alt="Offertub Logo"
             className="w-[230px] h-[172.2px] object-contain"
           />

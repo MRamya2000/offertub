@@ -4,6 +4,8 @@ import "./index.css";
 import Dashboard from "./pages/dashboard.tsx";
 import LandingPage from "./pages/home.tsx";
 import Sidebar from "./components/layouts/sidebar.tsx";
+import InvestorRegistrationPage from "./pages/auth/InvestorRegistrationPage.tsx";
+import SignupPage from "./pages/auth/signup.tsx";
 import LakesideVillasDashboard from '././pages/LakesideVillasDashboard.tsx';
 import SyndicateCoinvestDashboard from "./pages/SyndicateCoinvestDashboard.tsx";
 import SyndicateResidential from "./components/dashboardTabs/SyndicateResidential.tsx";
@@ -11,7 +13,7 @@ import AssetManagementDashboard from "./pages/AssestManagemnetdashboard.tsx";
 
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home";
+  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup";
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -25,6 +27,8 @@ function AppContent() {
           <Route path="/" element={<Navigate to="/dashboard" />} />
           <Route path="/home" element={<LandingPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/investor-registration" element={<InvestorRegistrationPage />} />
           <Route path="/lakeside-villas" element={<LakesideVillasDashboard />} />
           <Route path="/syndicate-coinvest" element={<SyndicateCoinvestDashboard />} />
           <Route path="/syndicate-residential" element={<SyndicateResidential />} />

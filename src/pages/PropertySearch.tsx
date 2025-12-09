@@ -178,7 +178,7 @@ const PropertySearch = () => {
             ALL RIGHTS RESERVED. OFFERTUB 2025
           </p>
         </footer>
-      </div>
+      </div>``
     </>
   );
 };

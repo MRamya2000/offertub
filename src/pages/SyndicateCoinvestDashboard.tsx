@@ -8,17 +8,6 @@ import SyndicateResidential from "../components/PropertySearchtabs/SyndicateResi
 const SyndicateCoinvestDashboard = () => {
    
 
-   
-
-
-    // const statistics = [
-    //     { value: '5.2', label: 'Total Land Area' },
-    //     { value: '4', label: 'Towers' },
-    //     { value: '356', label: 'Total Units' },
-    //     { value: '65%', label: 'Open Space' },
-    //     { value: 'G+15', label: 'Total Floors' },
-    //     { value: '450', label: 'Parking Spaces' }
-    // ];
 
     return (
         <div className="flex flex-col bg-[#f9f9f9] ml-[250px]">

@@ -38,6 +38,7 @@ export default function InvestorRegistrationPage() {
                     md:gap-12 lg:gap-20 lg-xl:gap-14 xl:gap-24" style={{ fontFamily:  "Onset, sans-serif" }}>
 
       {/* LEFT LOGO PANEL */}
+      <a href="/dashboard">
       <div className="md:w-[220px] lg:w-[240px] xl:w-[260px] w-full 
                       flex justify-center md:items-start items-center 
                       pt-6 md:pt-10">
@@ -48,6 +49,7 @@ export default function InvestorRegistrationPage() {
           className="h-16 sm:h-20 md:h-24 mb-4 md:mb-6"
         />
       </div>
+      </a>
 
       {/* RIGHT MAIN CONTENT */}
       <div className="flex-1 flex flex-col 

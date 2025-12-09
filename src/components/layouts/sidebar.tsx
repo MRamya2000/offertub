@@ -14,29 +14,28 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
-  const [activeItem, setActiveItem] = React.useState("Dashboard");
-
   const menuItems = [
-    { name: "Dashboard", icon: Home },
-    { name: "Asset Management", icon: Settings },
-    { name: "Featured Offers", icon: FeaturedIcon },
-    { name: "Featured Properties", icon: Building2 },
-    { name: "Syndicate Co-Invest", icon: SyndicateIcon },
-    { name: "Project Partnerships", icon: ProjectIcon },
-    { name: "Value Added Services", icon: ValueAddedIcon },
+    { name: "Property Search", icon: Home, path: "/dashboard" },
+    { name: "Asset Management", icon: Settings, path: "/asset-management" },
+    { name: "Early Bird Offers", icon: FeaturedIcon, path: "/early-bird-offers" },
+    { name: "Featured Properties", icon: Building2, path: "/featured-properties" },
+    { name: "Syndicate Co-Invest", icon: SyndicateIcon, path: "/syndicate-coinvest" },
+    { name: "UDS", icon: SyndicateIcon, path: "/uds" },
+    { name: "Project Partnerships", icon: ProjectIcon, path: "/project-partnerships" },
+    { name: "Value Added Services", icon: ValueAddedIcon, path: "/value-added-services" },
   ];
 
   return (
     <>
       {/* ✅ MOBILE TOP BAR */}
       <div className="lg:hidden fixed top-0 left-0 w-full bg-[#00082A] z-[1000] flex items-center justify-between px-4 py-4">
-        <a href="/home">
-        <img
-          src="/assets/images/OfferTub-Logo.svg"
-          alt="Logo"
-          className="w-[120px]"
-        />
-        </a>
+        <NavLink to="/mydashboard">
+          <img
+            src="/assets/images/OfferTub-Logo.svg"
+            alt="Logo"
+            className="w-[120px]"
+          />
+        </NavLink>
         {/* 🔥 This now updates parent state */}
         <button onClick={() => setIsOpen((prev) => !prev)}>
           <Menu size={28} className="text-white" />
@@ -55,44 +54,44 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
       >
         {/* ✅ DESKTOP LOGO */}
         <div className="hidden lg:flex flex-col items-center py-[50px]">
-          <a href="/home">
-          <img
-            src="/assets/images/OfferTub-Logo.svg"
-            alt="Logo"
-            className="w-[120px]"
-          />
-          </a>
+          <NavLink to="/mydashboard">
+            <img
+              src="/assets/images/OfferTub-Logo.svg"
+              alt="Logo"
+              className="w-[120px]"
+            />
+          </NavLink>
         </div>
 
         {/* ✅ MENU */}
-        <nav className="px-[12px] lg:gap-2 lg-xl:gap-2 xl:gap-4 flex flex-col sm:pt-[57px] pt-[56px] lg:pt-0">
+        <nav className="px-[12px] lg:gap-2 lg-xl:gap-0 xl:gap-0 flex flex-col sm:pt-[57px] pt-[56px] lg:pt-0">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeItem === item.name;
 
             return (
               <NavLink
                 key={item.name}
-                to={`/${item.name.toLowerCase().replace(/\s+/g, "-")}`}
-                onClick={() => setActiveItem(item.name)}
-                className="block w-full"
+                to={item.path}
+                className={({ isActive }) =>
+                  `group flex items-center gap-[10px] text-[16px] px-[10px] py-[14px] rounded-[10px] transition-all
+                  ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
+                      : "text-[#cfcfcf] hover:text-white"
+                  }`
+                }
               >
-                <div
-                  className={`group flex items-center gap-[10px] text-[16px] px-[10px] py-[14px] rounded-[10px] transition-all
-                    ${
-                      isActive
-                        ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
-                        : "text-[#cfcfcf] hover:text-white"
-                    }`}
-                >
-                  <Icon
-                    className={`
-                      w-5 h-5 transition-all [&_*]:stroke-current
-                      ${isActive ? "text-black" : ""}
-                    `}
-                  />
-                  <span>{item.name}</span>
-                </div>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`
+                        w-5 h-5 transition-all [&_*]:stroke-current
+                        ${isActive ? "text-black" : ""}
+                      `}
+                    />
+                    <span>{item.name}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
@@ -100,7 +99,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
 
         <div className="mt-auto pl-[24px] pb-[40px]">
           <NavLink
-            to="/profile"
+            to="/mydashboard"
             className="flex items-center gap-[8px] text-[#E0C57E] hover:text-white no-underline"
           >
             <CircleUser size={30} />

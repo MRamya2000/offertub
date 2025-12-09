@@ -1,13 +1,14 @@
 // src/pages/dashboard.tsx
 import React, { useState } from "react";
+import { Upload } from "lucide-react";
 import Sidebar from "../components/layouts/sidebar";
-import Residential from "../components/dashboardTabs/Residential";
-import Commercial from "../components/dashboardTabs/Commercial";
-import Farmlands from "../components/dashboardTabs/Farmlands";
-import Industrial from "../components/dashboardTabs/Industrial";
+import Residential from "../components/PropertySearchtabs/Residential";
+import Commercial from "../components/PropertySearchtabs/Commercial";
+import Farmlands from "../components/PropertySearchtabs/Farmlands";
+import Industrial from "../components/PropertySearchtabs/Industrial";
 import { Search, ChevronDown, LocateFixed } from "lucide-react";
 
-const Dashboard = () => {
+const PropertySearch = () => {
   const [activeTab, setActiveTab] = useState("Residential");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
@@ -158,6 +159,14 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
+        <div className="flex justify-end item-end mr-10 mt-5 " > 
+          <a href="/upload-property">
+        <button className="bg-[#C69A31] rounded-md text-sm px-4 py-2 text-white" >
+          <Upload  className="inline-block mr-2 w-4 h-4 " />
+          Upload Property
+          </button>
+          </a>
+        </div> 
 
         {/* ---------- TAB CONTENT SECTION ---------- */}
         <div className=" px-4 sm:px-8">{renderTabContent()}</div>
@@ -174,4 +183,4 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+export default PropertySearch;

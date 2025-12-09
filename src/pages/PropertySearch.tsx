@@ -7,7 +7,7 @@ import Farmlands from "../components/PropertySearchtabs/Farmlands";
 import Industrial from "../components/PropertySearchtabs/Industrial";
 import { Search, ChevronDown, LocateFixed } from "lucide-react";
 
-const Dashboard = () => {
+const PropertySearch = () => {
   const [activeTab, setActiveTab] = useState("Residential");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
@@ -174,4 +174,4 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+export default PropertySearch;

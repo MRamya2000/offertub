@@ -38,7 +38,7 @@ export default function InvestorRegistrationPage() {
                     md:gap-12 lg:gap-20 lg-xl:gap-14 xl:gap-24" style={{ fontFamily:  "Onset, sans-serif" }}>
 
       {/* LEFT LOGO PANEL */}
-      <a href="/dashboard">
+      <a href="/property-search">
       <div className="md:w-[220px] lg:w-[240px] xl:w-[260px] w-full 
                       flex justify-center md:items-start items-center 
                       pt-6 md:pt-10">

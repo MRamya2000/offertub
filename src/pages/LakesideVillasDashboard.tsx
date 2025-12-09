@@ -290,7 +290,7 @@ const projectDetails = [
 
             {/* Nearby Facilities */}
             <div>
-              <h3 className="text-lg font-semibold text-[#000A35] mb-4">Nearby Facilities</h3>
+              <h3 className="text-lg font-semibold text-[#000A35] mb-4">Nearby Facilities</h3> 
               <div className="grid grid-cols-4 gap-6">
                 {nearbyFacilities.map((item, idx) => (
                   <div key={idx}>
@@ -300,7 +300,7 @@ const projectDetails = [
                     <div className="text-sm text-gray-500">{item.distance}</div>
                   </div>
                 ))}
-              </div>
+              </div> 
             </div>
           </div>
         </div>

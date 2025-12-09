@@ -8,6 +8,7 @@ import LakesideVillasDashboard from '././pages/LakesideVillasDashboard.tsx';
 import SyndicateCoinvestDashboard from "./pages/SyndicateCoinvestDashboard.tsx";
 import SyndicateResidential from "./components/dashboardTabs/SyndicateResidential.tsx";
 import AssetManagementDashboard from "./pages/AssestManagemnetdashboard.tsx";
+import EarlyBirdOffers from "./pages/EarlyBirdOffers.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -29,6 +30,7 @@ function AppContent() {
           <Route path="/syndicate-coinvest" element={<SyndicateCoinvestDashboard />} />
           <Route path="/syndicate-residential" element={<SyndicateResidential />} />
           <Route path="/asset-management" element={<AssetManagementDashboard/>} />
+          <Route path="/earlybirdoffers" element= {<EarlyBirdOffers/>}/>
           <Route path="*" element={<Navigate to="/dashboard" />} />
         </Routes>
       

@@ -72,12 +72,16 @@ export default function LandingPage() {
 
         {/* Buttons */}
         <div className="flex justify-center gap-[56px] mt-[102px] mb-[114px]">
+          <a href="/property-search">
           <button className="w-[252px] h-[84.45px] px-12 py-4 text-[26.85px] border-[3.36px] border-[#E0C480] text-[#E0C480] rounded-[11.19px] cursor-pointer font-medium transition-all hover:bg-[#E0C480] hover:text-[#0B0B0B]" style={{ fontStyle: 'italic' }}>
             Login
           </button>
+          </a>
+          <a href="/signup">
           <button className="w-[252px] h-[84.45px] text-[26.85px] bg-[#E0C480] border-[#E0C480] border-[3.36px] text-[#0B0B0B] rounded-[11.19px] cursor-pointer font-medium transition-all hover:bg-transparent hover:text-[#E0C480]" style={{ fontStyle: 'italic' }}>
             Sign Up
           </button>
+          </a>
         </div>
       </div>
     </div>

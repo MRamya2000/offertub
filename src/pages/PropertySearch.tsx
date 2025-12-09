@@ -1,13 +1,13 @@
 // src/pages/dashboard.tsx
 import React, { useState } from "react";
 import Sidebar from "../components/layouts/sidebar";
-import Residential from "../components/dashboardTabs/Residential";
-import Commercial from "../components/dashboardTabs/Commercial";
-import Farmlands from "../components/dashboardTabs/Farmlands";
-import Industrial from "../components/dashboardTabs/Industrial";
+import Residential from "../components/PropertySearchtabs/Residential";
+import Commercial from "../components/PropertySearchtabs/Commercial";
+import Farmlands from "../components/PropertySearchtabs/Farmlands";
+import Industrial from "../components/PropertySearchtabs/Industrial";
 import { Search, ChevronDown, LocateFixed } from "lucide-react";
 
-const Dashboard = () => {
+const PropertySearch = () => {
   const [activeTab, setActiveTab] = useState("Residential");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
@@ -174,4 +174,4 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+export default PropertySearch;

@@ -1,307 +1,183 @@
-// FeaturedProperties.tsx
 import React from "react";
-import { Heart } from "lucide-react";
+import { Calendar, Heart, TrendingUp } from "lucide-react";
 
-interface Property {
-  id: string;
-  title: string;
-  category: string;
-  image: string;
-  guaranteedReturns: string;
-  returnRate: string;
-  sqft: string;
-  bedrooms: number;
-  bathrooms: number;
-  price: string;
-  earnings: {
-    amount: string;
-    period: string;
-  };
-  fileDetails: {
-    type: string;
-    lockIn: string;
-  };
-  benefits: string[];
-  isFavorite?: boolean;
+export default function FeaturedPropertiesPage() {
+    const properties = [
+        {
+            id: 1,
+            badge: "GUARANTEED RETURNS\n8% P.A.",
+            category: "Luxury Apartments",
+            title: "Elite Residency",
+            bedrooms: 3,
+            bathrooms: 2,
+            area: "1800 Sq Ft",
+            pricePerSqFt: "₹111/sq ft",
+            totalPrice: "₹2.0 Cr",
+            earnings: "Earn ₹80 Lakhs over 5 years",
+            yearlyReturn: "₹16 Lakhs/year • Lock-in: 5 years",
+            taxBenefit: "Returns guaranteed by developer • Tax benefits applicable",
+            image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400"
+        },
+        {
+            id: 2,
+            badge: "GUARANTEED RETURNS\n8% P.A.",
+            category: "Luxury Apartments",
+            title: "Elite Residency",
+            bedrooms: 3,
+            bathrooms: 2,
+            area: "1800 Sq Ft",
+            pricePerSqFt: "₹111/sq ft",
+            totalPrice: "₹2.0 Cr",
+            earnings: "Earn ₹80 Lakhs over 5 years",
+            yearlyReturn: "₹16 Lakhs/year • Lock-in: 5 years",
+            taxBenefit: "Returns guaranteed by developer • Tax benefits applicable",
+            image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400"
+        },
+        {
+            id: 3,
+            badge: "GUARANTEED RETURNS\n8% P.A.",
+            category: "Luxury Apartments",
+            title: "Elite Residency",
+            bedrooms: 3,
+            bathrooms: 2,
+            area: "1800 Sq Ft",
+            pricePerSqFt: "₹111/sq ft",
+            totalPrice: "₹2.0 Cr",
+            earnings: "Earn ₹80 Lakhs over 5 years",
+            yearlyReturn: "₹16 Lakhs/year • Lock-in: 5 years",
+            taxBenefit: "Returns guaranteed by developer • Tax benefits applicable",
+            image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400"
+        }
+    ];
+
+    return (
+        <div className="w-full min-h-screen flex bg-[#F5F6FA]">
+            {/* Content Area - Optimized responsive margin for all resolutions */}
+            <div className="ml-0 sm:ml-0 md:ml-[200px] lg:ml-[250px] xl:ml-[250px] flex-1 p-4 sm:p-5 md:p-6">
+                <h2 className="text-[18px] font-semibold text-[#1A1A1A] mb-5">Featured</h2>
+
+                {/* Property Cards Grid - Optimized for 1440px and all resolutions */}
+                <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+                    {properties.map((property) => (
+                        <PropertyCard key={property.id} {...property} />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
 }
 
-// Static data
-const FEATURED_PROPERTIES: Property[] = [
-  {
-    id: "1",
-    title: "Elite Residency",
-    category: "Luxury Apartments",
-    image: "/assets/images/property-1.jpg",
-    guaranteedReturns: "GUARANTEED RETURNS",
-    returnRate: "8% P.A.",
-    sqft: "1800 Sq Ft",
-    bedrooms: 3,
-    bathrooms: 2,
-    price: "₹2.0 Cr",
-    earnings: {
-      amount: "₹80 Lakhs",
-      period: "over 5 years",
-    },
-    fileDetails: {
-      type: "FH Lakhs/year",
-      lockIn: "Lock-in: 5 years",
-    },
-    benefits: [
-      "Returns guaranteed by developer",
-      "Tax benefits applicable",
-    ],
-    isFavorite: false,
-  },
-  {
-    id: "2",
-    title: "Elite Residency",
-    category: "Luxury Apartments",
-    image: "/assets/images/property-2.jpg",
-    guaranteedReturns: "GUARANTEED RETURNS",
-    returnRate: "8% P.A.",
-    sqft: "1800 Sq Ft",
-    bedrooms: 3,
-    bathrooms: 2,
-    price: "₹2.0 Cr",
-    earnings: {
-      amount: "₹80 Lakhs",
-      period: "over 5 years",
-    },
-    fileDetails: {
-      type: "FH Lakhs/year",
-      lockIn: "Lock-in: 5 years",
-    },
-    benefits: [
-      "Returns guaranteed by developer",
-      "Tax benefits applicable",
-    ],
-    isFavorite: false,
-  },
-  {
-    id: "3",
-    title: "Elite Residency",
-    category: "Luxury Apartments",
-    image: "/assets/images/property-3.jpg",
-    guaranteedReturns: "GUARANTEED RETURNS",
-    returnRate: "8% P.A.",
-    sqft: "1800 Sq Ft",
-    bedrooms: 3,
-    bathrooms: 2,
-    price: "₹2.0 Cr",
-    earnings: {
-      amount: "₹80 Lakhs",
-      period: "over 5 years",
-    },
-    fileDetails: {
-      type: "FH Lakhs/year",
-      lockIn: "Lock-in: 5 years",
-    },
-    benefits: [
-      "Returns guaranteed by developer",
-      "Tax benefits applicable",
-    ],
-    isFavorite: false,
-  },
-];
-
-const FeaturedProperties: React.FC = () => {
-  const [properties, setProperties] = React.useState<Property[]>(FEATURED_PROPERTIES);
-
-  const toggleFavorite = (id: string) => {
-    setProperties((prev) =>
-      prev.map((property) =>
-        property.id === id
-          ? { ...property, isFavorite: !property.isFavorite }
-          : property
-      )
-    );
-  };
-
-  const handleInvestNow = (propertyId: string) => {
-    console.log("Invest in property:", propertyId);
-    // Add navigation or modal logic here
-  };
-
-  return (
-    <div className="min-h-screen bg-white">
-      {/* Header */}
-      <div className="px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">Featured</h1>
-      </div>
-
-      {/* Properties Grid */}
-      <div className="px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {properties.map((property) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              onToggleFavorite={toggleFavorite}
-              onInvest={handleInvestNow}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Footer */}
-      <footer className="mt-auto py-6 text-center text-sm text-gray-500 border-t">
-        ALL RIGHTS RESERVED. OFFERTUB 2025
-      </footer>
-    </div>
-  );
-};
-
+/* Property Card Component - Optimized for 1440px with full responsiveness */
 interface PropertyCardProps {
-  property: Property;
-  onToggleFavorite: (id: string) => void;
-  onInvest: (id: string) => void;
+    badge: string;
+    category: string;
+    title: string;
+    bedrooms: number;
+    bathrooms: number;
+    area: string;
+    pricePerSqFt: string;
+    totalPrice: string;
+    earnings: string;
+    yearlyReturn: string;
+    taxBenefit: string;
+    image: string;
 }
 
 const PropertyCard: React.FC<PropertyCardProps> = ({
-  property,
-  onToggleFavorite,
-  onInvest,
+    badge,
+    category,
+    title,
+    bedrooms,
+    bathrooms,
+    area,
+    pricePerSqFt,
+    totalPrice,
+    earnings,
+    yearlyReturn,
+    taxBenefit,
+    image
 }) => {
-  return (
-    <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
-      {/* Image Section */}
-      <div className="relative h-48 sm:h-56">
-        <img
-          src={property.image}
-          alt={property.title}
-          className="w-full h-full object-cover"
-        />
-        
-        {/* Guaranteed Returns Badge */}
-        <div className="absolute top-3 left-3 bg-green-600 text-white px-3 py-2 rounded-lg shadow-md">
-          <div className="text-[10px] font-semibold tracking-wide">
-            {property.guaranteedReturns}
-          </div>
-          <div className="text-sm font-bold">{property.returnRate}</div>
+    return (
+        <div className="w-full max-w-[400px] mx-auto bg-white rounded-[16px] shadow-md overflow-hidden flex flex-col hover:shadow-lg transition-shadow duration-300">
+            {/* Top Section with Badge and Heart */}
+            <div className="flex flex-col sm:flex-row p-4 gap-3 sm:gap-0 relative">
+                {/* Image Section with Badge */}
+                <div className="relative w-full sm:w-[50%] flex-shrink-0">
+                    <img
+                        src={image}
+                        alt={title}
+                        className="w-full h-[180px] object-cover rounded-[8px]"
+                    />
+
+                    {/* Badge - Positioned at top-left corner of image */}
+                    <div className="absolute -top-5 -left-5">
+                        <div className="text-white text-[9px] font-semibold px-3 py-2 leading-tight whitespace-pre-line shadow-sm rounded-tl-[4px] rounded-br-[4px] bg-gradient-to-b from-[#2E7D32] to-[#4CAF50]">
+                            {badge}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Property Details */}
+                <div className="flex-1 px-0 sm:px-4 pt-1 pb-3">
+                    <p className="text-[11px] text-[#8A8A8A] mb-1">{category}</p>
+                    <h3 className="text-[15px] font-semibold text-[#000A35] mb-2.5 line-clamp-1">{title}</h3>
+                    
+                    {/* Bedroom/Bath Tags */}
+                    <div className="flex gap-2 mb-3 flex-wrap">
+                        <span className="bg-[#000A35] text-white text-[10px] font-medium px-2.5 py-1 rounded-[8px] whitespace-nowrap">
+                            {bedrooms} Bedroom
+                        </span>
+                        <span className="bg-[#000A35] text-white text-[10px] font-medium px-2.5 py-1 rounded-[8px] whitespace-nowrap">
+                            {bathrooms} Bath
+                        </span>
+                    </div>
+
+                    {/* Area with Icon */}
+                    <div className="flex items-center gap-2 mb-1">
+                        <img src="assets/images/PixelarticonsScale.svg" alt="Area Icon" className="w-[14px] h-[12px]" />
+                        <span className="text-[12px] text-[#4A4A4A]">{area}</span>
+                    </div>
+                    <p className="text-[11px] text-[#8A8A8A] mb-3">{pricePerSqFt}</p>
+
+                    {/* Total Price */}
+                    <p className="text-[20px] font-bold text-[#000A35]">{totalPrice}</p>
+                </div>
+
+                {/* Heart Icon - Always in top-right */}
+                <div className="absolute top-4 right-4">
+                    <Heart 
+                        size={20} 
+                        className="text-[#C69A31] cursor-pointer hover:fill-[#C69A31] transition-all" 
+                    />
+                </div>
+            </div>
+
+            {/* Investment Info Section */}
+            <div className="bg-[#E8F5E9] px-4 py-3 mt-auto">
+                {/* Earnings */}
+                <div className="flex items-center gap-2 mb-2.5">
+                    <TrendingUp size={16} className="text-[#000A35]" />
+                    <span className="text-[12px] font-semibold text-[#000A35]">{earnings}</span>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                        {/* Calendar Info and Button - Responsive stacking */}
+                        <div className="flex flex-col lg:flex-row lg:justify-between gap-2 lg:gap-0">
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                                <Calendar size={12} className="text-[#2E7D32]" />
+                                <p className="text-[10px] text-[#6B6B6B] font-medium">{yearlyReturn}</p>
+                            </div>
+                            
+                            {/* Button - Responsive width */}
+                            <button className="bg-[#2E7D32] hover:bg-[#159C5F] text-white text-[11px] font-semibold px-4 py-2 rounded-[6px] transition-colors whitespace-nowrap w-full lg:w-auto lg:ml-3">
+                                INVEST NOW
+                            </button>
+                        </div>
+                        <p className="text-[9px] text-[#8A8A8A] leading-tight mt-2">• {taxBenefit}</p>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        {/* Favorite Button */}
-        <button
-          onClick={() => onToggleFavorite(property.id)}
-          className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors shadow-md"
-          aria-label="Add to favorites"
-        >
-          <Heart
-            size={18}
-            className={`transition-colors ${
-              property.isFavorite
-                ? "fill-red-500 text-red-500"
-                : "text-gray-400"
-            }`}
-          />
-        </button>
-      </div>
-
-      {/* Content Section */}
-      <div className="p-4">
-        {/* Category & Title */}
-        <div className="mb-3">
-          <p className="text-xs text-gray-500 mb-1">{property.category}</p>
-          <h3 className="text-lg font-bold text-gray-900">{property.title}</h3>
-        </div>
-
-        {/* Property Details */}
-        <div className="flex items-center gap-2 mb-3 flex-wrap">
-          {/* Square Feet */}
-          <div className="flex items-center gap-1 text-sm text-gray-600">
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
-              />
-            </svg>
-            <span>{property.sqft}</span>
-          </div>
-
-          {/* Bedrooms */}
-          <div className="bg-[#00082A] text-white px-3 py-1 rounded-full text-xs font-medium">
-            {property.bedrooms} Bedroom
-          </div>
-
-          {/* Bathrooms */}
-          <div className="bg-[#00082A] text-white px-3 py-1 rounded-full text-xs font-medium">
-            {property.bathrooms} Bath
-          </div>
-        </div>
-
-        {/* Price */}
-        <div className="mb-4">
-          <p className="text-xs text-gray-500 mb-1">STARTING AT</p>
-          <p className="text-2xl font-bold text-gray-900">{property.price}</p>
-        </div>
-
-        {/* Earnings Info */}
-        <div className="flex items-start gap-2 mb-3">
-          <svg
-            className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-            />
-          </svg>
-          <p className="text-sm text-gray-700">
-            Earn <span className="font-semibold">{property.earnings.amount}</span>{" "}
-            {property.earnings.period}
-          </p>
-        </div>
-
-        {/* File Details */}
-        <div className="flex items-center gap-2 mb-3 text-sm text-gray-600">
-          <svg
-            className="w-4 h-4 flex-shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
-          <span>
-            {property.fileDetails.type} • {property.fileDetails.lockIn}
-          </span>
-        </div>
-
-        {/* Benefits */}
-        <div className="mb-4 space-y-1">
-          {property.benefits.map((benefit, index) => (
-            <p key={index} className="text-xs text-gray-600">
-              • {benefit}
-            </p>
-          ))}
-        </div>
-
-        {/* Invest Button */}
-        <button
-          onClick={() => onInvest(property.id)}
-          className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition-colors"
-        >
-          INVEST NOW
-        </button>
-      </div>
-    </div>
-  );
+    );
 };
-
-export default FeaturedProperties;

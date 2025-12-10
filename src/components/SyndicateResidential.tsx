@@ -44,19 +44,7 @@ const PropertyCard = () => {
       progress: 45,
       investors: "8/15 Investors"
     },
-    {
-      id: 4,
-      title: "Bloom Realty",
-      subtitle: "Garden Grove",
-      bedrooms: 4,
-      bathrooms: 3,
-      price: "₹1.8 Cr",
-      pricePerSqFt: "₹11,600/Sq Ft",
-      area: "1600 Sq Ft",
-      image: "/assets/images/gardenGrove.svg",
-      progress: 80,
-      investors: "22/25 Investors"
-    }
+    
   ];
   const navigate = useNavigate();
   

@@ -14,6 +14,8 @@ import UploadNewProperty from "./pages/UploadNewProperty.tsx";
 import FeaturedProperties from "./pages/featuredproperties.tsx";
 import EarlyBirdOffers from "./pages/EarlyBirdOffers.tsx";
 import UDSPage from "./pages/UDS.tsx";
+import Footer from "./components/layouts/footer.tsx";
+import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -43,10 +45,11 @@ function AppContent() {
           <Route path="/featured-properties" element={<FeaturedProperties/>} />
           <Route path="/uds" element={<UDSPage/>} />
           
+          <Route path="/project-partnerships" element={<ProjectPartnerships/>} />
         </Routes>
       
       </main>
-      {/* <Footer/> */}
+      <Footer/>
     </div>
   );
 }

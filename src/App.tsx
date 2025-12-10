@@ -1,19 +1,23 @@
 import { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "./index.css";
-import Dashboard from "./pages/dashboard.tsx";
+import PropertySearch from "./pages/PropertySearch.tsx";
 import LandingPage from "./pages/home.tsx";
 import Sidebar from "./components/layouts/sidebar.tsx";
 import InvestorRegistrationPage from "./pages/auth/InvestorRegistrationPage.tsx";
 import SignupPage from "./pages/auth/signup.tsx";
 import LakesideVillasDashboard from '././pages/LakesideVillasDashboard.tsx';
 import SyndicateCoinvestDashboard from "./pages/SyndicateCoinvestDashboard.tsx";
-import SyndicateResidential from "./components/dashboardTabs/SyndicateResidential.tsx";
-import AssetManagementDashboard from "./pages/AssestManagemnetdashboard.tsx";
+import SyndicateResidential from "./components/PropertySearchtabs/SyndicateResidential.tsx";
+import MyDashboard from "./pages/MyDashboard.tsx";
+import UploadNewProperty from "./pages/publishproperty.tsx";
+import FeaturedProperties from "./pages/featuredproperties.tsx";
+import EarlyBirdOffers from "./pages/EarlyBirdOffers.tsx";
+import UDSPage from "./pages/UDS.tsx";
 
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup";
+  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" ;
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -24,16 +28,21 @@ function AppContent() {
       <main className="flex-1 overflow-auto">
         
         <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" />} />
+          <Route path="/" element={<Navigate to="/home" />} />
           <Route path="/home" element={<LandingPage />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/property-search" element={<PropertySearch />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/investor-registration" element={<InvestorRegistrationPage />} />
           <Route path="/lakeside-villas" element={<LakesideVillasDashboard />} />
           <Route path="/syndicate-coinvest" element={<SyndicateCoinvestDashboard />} />
           <Route path="/syndicate-residential" element={<SyndicateResidential />} />
-          <Route path="/asset-management" element={<AssetManagementDashboard/>} />
+          <Route path="/mydashboard" element={<MyDashboard/>} />
+          <Route path="/earlybirdoffers" element= {<EarlyBirdOffers/>}/>
           <Route path="*" element={<Navigate to="/dashboard" />} />
+          <Route path="/upload-property" element={<UploadNewProperty/>} />
+          <Route path="/featured-properties" element={<FeaturedProperties/>} />
+          <Route path="/uds" element={<UDSPage/>} />
+          
         </Routes>
       
       </main>

@@ -1,6 +1,6 @@
 
 import { Heart, Maximize2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 
 const Residential = () => {
@@ -138,7 +138,7 @@ const Residential = () => {
       image: "/assets/images/downtownStudios.svg",
     },
   ];
-const navigate = useNavigate();
+// const navigate = useNavigate();
 
   return (
     <div className="flex flex-col items-center w-full bg-[#F9F9F9] mt-[42px] px-4">

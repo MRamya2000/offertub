@@ -3,7 +3,7 @@
 import { Search,  LocateFixed } from "lucide-react";
 // import { Building2, MapPin, Clock, Calendar, FileCheck } from 'lucide-react';
 // import Residential from "../components/dashboardTabs/Residential";
-import SyndicateResidential from "../components/PropertySearchtabs/SyndicateResidential";
+import SyndicateResidential from "../components/SyndicateResidential";
 
 const SyndicateCoinvestDashboard = () => {
    

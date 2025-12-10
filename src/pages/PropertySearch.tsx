@@ -1,5 +1,5 @@
 // src/pages/dashboard.tsx
-import React, { useState } from "react";
+import { useState } from "react";
 import { Upload } from "lucide-react";
 import Sidebar from "../components/layouts/sidebar";
 import Residential from "../components/PropertySearchtabs/Residential";

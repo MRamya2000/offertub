@@ -8,9 +8,9 @@ import InvestorRegistrationPage from "./pages/auth/InvestorRegistrationPage.tsx"
 import SignupPage from "./pages/auth/signup.tsx";
 import LakesideVillasDashboard from '././pages/LakesideVillasDashboard.tsx';
 import SyndicateCoinvestDashboard from "./pages/SyndicateCoinvestDashboard.tsx";
-import SyndicateResidential from "./components/PropertySearchtabs/SyndicateResidential.tsx";
+import SyndicateResidential from "./components/SyndicateResidential.tsx";
 import MyDashboard from "./pages/MyDashboard.tsx";
-import UploadNewProperty from "./pages/publishproperty.tsx";
+import UploadNewProperty from "./pages/UploadNewProperty.tsx";
 import FeaturedProperties from "./pages/featuredproperties.tsx";
 import EarlyBirdOffers from "./pages/EarlyBirdOffers.tsx";
 import UDSPage from "./pages/UDS.tsx";

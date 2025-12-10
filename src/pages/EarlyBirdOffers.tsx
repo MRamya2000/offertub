@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Heart, Menu, X } from 'lucide-react';
 
@@ -120,10 +121,8 @@ const EarlyBirdOffers: React.FC = () => {
   }, {} as Record<string, Property[]>);
 
   return (
-    <div className="min-h-screen bg-gray-50 ml-[150px] mr-[20px] mb-[-10px]">
+    <div className="min-h-screen bg-gray-50 ml-[250px]">
       
-      
-
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div
@@ -133,9 +132,9 @@ const EarlyBirdOffers: React.FC = () => {
       )}
 
       {/* Main Content Container */}
-      <div className="lg:ml-[100px] lg:mr-[20px]">
-        <div className="p-3 sm:p-4 md:p-6 lg:p-8 pt-16 lg:pt-8">
-          <h1 className="text-xl sm:text-1xl font-bold text-gray-800 mb-4 sm:mb-6">Early Bird</h1>
+      <div className="w-full ">
+        <div className="p-3 sm:p-4 md:p-6 lg:p-8 pt-16 lg:pt-8 max-w-[1920px] w-full ">
+          <h1 className="text-[16px] sm:text-[16px] font-bold text-gray-800 mb-4 sm:mb-6">Early Bird</h1>
 
           {loading ? (
             <div className="flex justify-center items-center h-64">
@@ -144,14 +143,32 @@ const EarlyBirdOffers: React.FC = () => {
           ) : (
             <>
               {Object.entries(groupedProperties).map(([builder, props]) => (
-                <div key={builder} className="mb-6 sm:mb-8 border border-gray-200 rounded-xl p-3 sm:p-4 md:p-6 bg-white shadow-sm w-[1800px] max-w-full">
-                  <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 sm:mb-6">{builder}</h2>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-                    {props.map((property) => (
-                      <div key={property.id} className="rounded-xl sm:rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-gray-300">
-                        {/* Card Content */}
-                        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 p-3 sm:p-4 w-full">
+                <div key={builder} className="mb-6 sm:mb-8 border border-gray-200 rounded-xl p-3 sm:p-4 md:p-6 bg-white shadow-sm w-full">
+                   
+                    <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 ">
+                        {builder}
+                    </h2>
+                   <hr className="border-t border-gray-200 mb-10 " />
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 md:gap-4 lg:gap-[250px]">
+                        {props.map((property) => (
+                        <div key={property.id} className="relative rounded-xl sm:rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-gray-300 w-[400px] max-w-[500px] mx-auto">
+                            {/* EARLY BIRD Badge - Now attached to main card div */}
+                            <div 
+                            className="absolute top-0 left-0 text-white px-3 py-2 rounded-tr-0 rounded-br-2xl rounded-bl-sm rounded-tl-sm shadow-lg z-10"
+                            style={{ 
+                                background: 'linear-gradient(180deg, #C69A31 0%, #E8C468 100%)',
+                                width: '100px'
+                            }}
+                            >
+                            <div className="text-center">
+                                <div className="text-[11px] font-bold tracking-wider">EARLY BIRD</div>
+                                <div className="text-xs sm:text-sm font-bold mt-0.5">{property.discount}</div>
+                            </div>
+                            </div>
+                            
+                            {/* Card Content */}
+                            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 p-3 sm:p-4 w-full">
                             {/* Image Section */}
                             <div className="relative w-full sm:w-32 md:w-36 h-40 sm:h-44 flex-shrink-0">
                                 <img 
@@ -159,20 +176,17 @@ const EarlyBirdOffers: React.FC = () => {
                                 alt={property.title}
                                 className="w-full h-full object-cover rounded-lg sm:rounded-xl"
                                 />
-                                <div className="absolute top-2 left-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-2 sm:px-2.5 py-1 rounded-md sm:rounded-lg text-[9px] sm:text-[10px] font-bold leading-tight shadow-lg">
-                                EARLY BIRD<br/>{property.discount}
-                                </div>
                             </div>
 
                             {/* Content Section - Now takes full remaining width */}
                             <div className="flex-1 flex flex-col min-w-0 w-full">
                                 <div className="flex justify-between items-start mb-2 gap-2 w-full">
-                                <div className="flex-1 w-full">
-                                <p className="text-[10px] sm:text-[11px] text-gray-600 mb-0.5 w-full overflow-visible whitespace-normal">{property.project}</p>
-                                <h3 className="text-sm sm:text-medium font-bold text-gray-900 leading-tight mb-2 w-full overflow-visible whitespace-normal">{property.title}</h3>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-[10px] sm:text-[11px] text-gray-600 mb-0.5 w-full overflow-visible whitespace-normal">{property.project}</p>
+                                    <h3 className="text-sm sm:text-base font-bold text-gray-900 leading-tight mb-2 w-full overflow-visible whitespace-normal">{property.title}</h3>
                                 </div>
                                 <button className="flex-shrink-0">
-                                    <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 hover:fill-amber-500 transition-all" />
+                                    <Heart className="w-3 h-3 sm:w-4 sm:h-4 text-[#C69A31] hover:fill-[#C69A31] transition-all" />
                                 </button>
                                 </div>
 
@@ -203,28 +217,29 @@ const EarlyBirdOffers: React.FC = () => {
                             </div>
                             </div>
 
-                        {/* Bottom Section */}
-                       <div className="px-3 sm:px-4 pb-3 sm:pb-4 flex flex-col justify-between items-start bg-gradient-to-b from-[#FFF9E6] to-[#FFF5D6] w-full">
+                            {/* Bottom Section */}
+                           <div className="px-3 sm:px-4 pb-3 sm:pb-4 flex flex-col justify-between items-start bg-gradient-to-b from-[#FFF9E6] to-[#FFF5D6] w-full h-auto border-t border-[#E8C468]/30">
                             <div className="flex flex-row justify-between items-center w-full mb-1">
                                 <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] text-amber-700 font-semibold flex-1 min-w-0">
-                                <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                </svg>
-                                <span className="line-clamp-1">Offer valid till {property.offerValidTill}</span>
+                           <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="#C69A31" strokeWidth="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" stroke="#C69A31" fill="none" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
+                            </svg>
+                                <span className="line-clamp-1 text-[#000A35]">Offer valid till {property.offerValidTill}</span>
                                 </div>
                                 
-                                <button className="flex-shrink-0 bg-gradient-to-r from-amber-500 to-orange-500 text-white py-1 sm:py-1.5 px-3 rounded-md sm:rounded-lg text-[9px] sm:text-[10px] font-bold hover:from-amber-600 hover:to-orange-600 transition-all shadow-md hover:shadow-lg ml-2 sm:ml-3 whitespace-nowrap mt-2">
-                                INVEST NOW
-                                </button>
+                                <button className="flex-shrink-0 bg-[#C69A31] text-white py-1.5 sm:py-2 px-4 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold hover:bg-[#D4A93C] transition-all shadow-md hover:shadow-lg ml-3 sm:ml-3 whitespace-nowrap mt-2">
+                                    INVEST NOW
+                                    </button>
                             </div>
                             
-                            <p className="text-[10px] sm:text-[10px] text-gray-600 leading-relaxed w-full text-start mt-1">
+                            <p className="text-[9px] sm:text-[10px] text-gray-600 leading-relaxed w-full text-start mt-1">
                                 • {property.savings} • {property.availability}
                             </p>
                             </div>
-                      </div>
-                    ))}
-                  </div>
+                        </div>
+                        ))}
+                    </div>
                 </div>
               ))}
             </>

@@ -8,12 +8,15 @@ import InvestorRegistrationPage from "./pages/auth/InvestorRegistrationPage.tsx"
 import SignupPage from "./pages/auth/signup.tsx";
 import LakesideVillasDashboard from '././pages/LakesideVillasDashboard.tsx';
 import SyndicateCoinvestDashboard from "./pages/SyndicateCoinvestDashboard.tsx";
-import SyndicateResidential from "./components/PropertySearchtabs/SyndicateResidential.tsx";
+import SyndicateResidential from "./components/SyndicateResidential.tsx";
 import MyDashboard from "./pages/MyDashboard.tsx";
-import UploadNewProperty from "./pages/publishproperty.tsx";
+import UploadNewProperty from "./pages/UploadNewProperty.tsx";
+import FeaturedProperties from "./pages/featuredproperties.tsx";
 import EarlyBirdOffers from "./pages/EarlyBirdOffers.tsx";
-import AssetManagement from "./pages/AssetManagement.tsx";
+import UDSPage from "./pages/UDS.tsx";
 import Footer from "./components/layouts/footer.tsx";
+import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
+import AssetManagement from "./pages/AssetManagement.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -40,6 +43,10 @@ function AppContent() {
           <Route path="/earlybirdoffers" element= {<EarlyBirdOffers/>}/>
           <Route path="*" element={<Navigate to="/dashboard" />} />
           <Route path="/upload-property" element={<UploadNewProperty/>} />
+          <Route path="/featured-properties" element={<FeaturedProperties/>} />
+          <Route path="/uds" element={<UDSPage/>} />
+          
+          <Route path="/project-partnerships" element={<ProjectPartnerships/>} />
           <Route path="/asset-management" element={<AssetManagement/>} />
         </Routes>
       

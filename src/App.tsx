@@ -12,6 +12,8 @@ import SyndicateResidential from "./components/PropertySearchtabs/SyndicateResid
 import MyDashboard from "./pages/MyDashboard.tsx";
 import UploadNewProperty from "./pages/publishproperty.tsx";
 import EarlyBirdOffers from "./pages/EarlyBirdOffers.tsx";
+import AssetManagement from "./pages/AssetManagement.tsx";
+import Footer from "./components/layouts/footer.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -38,10 +40,11 @@ function AppContent() {
           <Route path="/earlybirdoffers" element= {<EarlyBirdOffers/>}/>
           <Route path="*" element={<Navigate to="/dashboard" />} />
           <Route path="/upload-property" element={<UploadNewProperty/>} />
+          <Route path="/asset-management" element={<AssetManagement/>} />
         </Routes>
       
       </main>
-      {/* <Footer/> */}
+      <Footer/>
     </div>
   );
 }

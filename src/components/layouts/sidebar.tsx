@@ -17,7 +17,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
   const menuItems = [
     { name: "Property Search", icon: Home, path: "/property-search" },
     { name: "Asset Management", icon: Settings, path: "/asset-management" },
-    { name: "Early Bird Offers", icon: FeaturedIcon, path: "/early-bird-offers" },
+    { name: "Early Bird Offers", icon: FeaturedIcon, path: "/earlybirdoffers" },
     { name: "Featured Properties", icon: Building2, path: "/featured-properties" },
     { name: "Syndicate Co-Invest", icon: SyndicateIcon, path: "/syndicate-coinvest" },
     { name: "UDS", icon: SyndicateIcon, path: "/uds" },

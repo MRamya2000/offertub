@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Heart, Menu, X } from 'lucide-react';
+import { Heart } from 'lucide-react';
 
 interface Property {
   id: string;

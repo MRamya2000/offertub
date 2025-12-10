@@ -14,6 +14,7 @@ import UploadNewProperty from "./pages/UploadNewProperty.tsx";
 import FeaturedProperties from "./pages/featuredproperties.tsx";
 import EarlyBirdOffers from "./pages/EarlyBirdOffers.tsx";
 import UDSPage from "./pages/UDS.tsx";
+import InvestorEnrollment from "./pages/ProjectPartnershipInvestor.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -42,6 +43,7 @@ function AppContent() {
           <Route path="/upload-property" element={<UploadNewProperty/>} />
           <Route path="/featured-properties" element={<FeaturedProperties/>} />
           <Route path="/uds" element={<UDSPage/>} />
+          <Route path="/project-partnership-investor" element={<InvestorEnrollment/>} />
           
         </Routes>
       

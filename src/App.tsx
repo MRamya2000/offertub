@@ -17,6 +17,7 @@ import UDSPage from "./pages/UDS.tsx";
 import Footer from "./components/layouts/footer.tsx";
 import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
 import AssetManagement from "./pages/AssetManagement.tsx";
+import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -48,6 +49,7 @@ function AppContent() {
           
           <Route path="/project-partnerships" element={<ProjectPartnerships/>} />
           <Route path="/asset-management" element={<AssetManagement/>} />
+          <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard/>} />
         </Routes>
       
       </main>

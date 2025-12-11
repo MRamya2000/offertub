@@ -18,6 +18,7 @@ import Footer from "./components/layouts/footer.tsx";
 import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
 import AssetManagement from "./pages/AssetManagement.tsx";
 import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
+import Partnerships from "./pages/Partnerships.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -46,10 +47,10 @@ function AppContent() {
           <Route path="/upload-property" element={<UploadNewProperty/>} />
           <Route path="/featured-properties" element={<FeaturedProperties/>} />
           <Route path="/uds" element={<UDSPage/>} />
-          
           <Route path="/project-partnerships" element={<ProjectPartnerships/>} />
           <Route path="/asset-management" element={<AssetManagement/>} />
           <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard/>} />
+          <Route path="/partnerships" element={<Partnerships/>} />
         </Routes>
       
       </main>

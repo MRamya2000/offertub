@@ -18,10 +18,14 @@ export default function InvestorRegistrationPage() {
     { id: "circle" as TabType, label: "Circle Allocation", icon: Circle },
   ];
 
+  const handleRegistrationSuccess = () => {
+    setActiveTab("validation");
+  };
+
   const renderTabContent = () => {
     switch (activeTab) {
       case "registration":
-        return <RegistrationForm />;
+        return <RegistrationForm onRegistrationSuccess={handleRegistrationSuccess} />;
       case "validation":
         return <ValidationForm />;
       case "profile":

@@ -189,7 +189,7 @@ const Residential = () => {
                 </p>
               </div>
 
-              <div className="flex gap-[6px] flex-wrap">
+              <div className="flex gap-[6px] flex-wrap mt-1">
                 <div className="flex items-center gap-[4px] bg-[#000A35] text-white text-[10px] xl:text-[9px] lg:text-[9px] px-[6px] py-[2px] rounded-[12px] font-medium">
                   <span>{property.bedrooms} Bedroom{property.bedrooms > 1 ? 's' : ''}</span>
                 </div>
@@ -204,7 +204,7 @@ const Residential = () => {
                   <p className="text-[#808080] font-medium text-[12px] xl:text-[11px] lg:text-[11px]">
                     {formatPricePerSqFt(property.price_per_sqft)}
                   </p>
-                  <div className="flex items-center gap-[4px] text-[#808080]">
+                  <div className="flex items-center gap-[4px] text-[#808080] mt-1">
                     <Maximize2 size={14} className="xl:w-[13px] lg:w-[12px]" />
                     <span className="text-[14px] xl:text-[13px] lg:text-[12px] font-medium text-[#808080] mb-[-2px]">
                       {property.sq_feet} Sq Ft

@@ -36,7 +36,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
             className="w-[120px]"
           />
         </NavLink>
-        {/* 🔥 This now updates parent state */}
+
         <button onClick={() => setIsOpen((prev) => !prev)}>
           <Menu size={28} className="text-white" />
         </button>
@@ -74,10 +74,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
                 to={item.path}
                 className={({ isActive }) =>
                   `group flex items-center gap-[10px] text-[16px] px-[10px] py-[14px] rounded-[10px] transition-all
-                  ${
-                    isActive
-                      ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
-                      : "text-[#cfcfcf] hover:text-white"
+                  ${isActive
+                    ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
+                    : "text-[#cfcfcf] hover:text-white"
                   }`
                 }
               >
@@ -97,13 +96,26 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
           })}
         </nav>
 
-        <div className="mt-auto pl-[24px] pb-[40px]">
+        <div className="mt-auto px-[20px] pb-[40px]">
           <NavLink
             to="/mydashboard"
-            className="flex items-center gap-[8px] text-[#E0C57E] hover:text-white no-underline"
+            className={({ isActive }) =>
+              ` flex items-center gap-[10px] text-[16px] px-[10px] py-[12px] rounded-[10px] transition-all
+                  ${isActive
+                ? "bg-gradient-to-r from-[#DDC17D] via-[#FFE6AA] to-[#C69A31] text-[#00082A] font-semibold"
+                : "text-[#cfcfcf] hover:text-white"
+              }`
+            }
           >
-            <CircleUser size={30} />
-            <span>Profile</span>
+            {({ isActive }) => (
+              <>
+                <CircleUser
+                  size={30}
+                  className={`${isActive ? "text-black" : ""}`}
+                />
+                <span>Profile</span>
+              </>
+            )}
           </NavLink>
         </div>
       </div>

@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Heart, Maximize2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";

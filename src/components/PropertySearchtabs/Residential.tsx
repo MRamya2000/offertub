@@ -122,61 +122,17 @@ const Residential = () => {
     <div className="flex flex-col items-center w-full bg-[#F9F9F9] mt-[42px] px-4">
       {/* Responsive Grid */}
       <div
-        className="
-          grid 
-          2xl:grid-cols-4 
-          xl:grid-cols-3 
-          lg:grid-cols-2 
-          md:grid-cols-2 
-          sm:grid-cols-2 
-          gap-x-[14px] gap-y-[16px] 
-          justify-items-center
-          w-full max-w-[1600px]
-        "
-      >
+        className="grid 2xl:grid-cols-4 xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-2 gap-x-[14px] gap-y-[16px] justify-items-center w-full max-w-[1600px]">
         {properties.map((property) => (
           <div
             key={property.id}
-            className="
-              relative 
-              bg-[#FFFFFF] 
-              bg-[url('/assets/images/residental_bg_img.svg')] 
-              bg-cover bg-center bg-no-repeat 
-              rounded-[10px] 
-              shadow-[0_0_15px_0_rgba(0,0,0,0.15)] 
-              transition-all duration-300 
-              w-full max-w-[400px] min-h-[138px] h-auto
-              flex p-[14px] gap-[10px] items-start
-              2xl:scale-100 xl:scale-[0.96] lg:scale-[0.93] md:scale-[0.9]
-              xl:p-[12px] lg:p-[10px] md:p-[8px]
-              cursor-pointer hover:shadow-[0_0_20px_0_rgba(0,0,0,0.2)]
-            "
-            onClick={() => navigate(`/property/${property.id}`)}
-          >
+            className="relative bg-[#FFFFFF] bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center bg-no-repeat rounded-[10px] shadow-[0_0_15px_0_rgba(0,0,0,0.15)] 
+              transition-all duration-300 w-full max-w-[400px] min-h-[138px] h-auto flex p-[14px] gap-[10px] items-start 2xl:scale-100 xl:scale-[0.96] lg:scale-[0.93] md:scale-[0.9] xl:p-[12px] lg:p-[10px] md:p-[8px]">
             {/* Property Image */}
-            {!failedImages.has(property.id) && (
-              <img
-                src={property.image_url}
-                alt={property.building_name}
-                className="
-                  object-cover rounded-[8px] flex-shrink-0
-                  w-[130px] h-auto 2xl:h-[110px]
-                  xl:w-[120px] lg:w-[110px] md:w-[100px] sm:w-[90px]
-                  max-w-[130px] min-w-[80px]
-                "
-                onError={() => handleImageError(property.id)}
-              />
-            )}
-
-            {/* Blank space if image failed */}
-            {failedImages.has(property.id) && (
-              <div className="
-                rounded-[8px] flex-shrink-0
-                w-[130px] h-auto 2xl:h-[110px]
-                xl:w-[120px] lg:w-[110px] md:w-[100px] sm:w-[90px]
-                max-w-[130px] min-w-[80px]
-              " />
-            )}
+            <img
+              src={property.image_url}
+              alt={property.building_name}
+              className="object-cover rounded-[8px] flex-shrink-0 w-[130px] h-auto 2xl:h-[110px] xl:w-[120px] lg:w-[110px] md:w-[100px] sm:w-[90px] max-w-[130px] min-w-[80px]"/>
 
             {/* Content Section */}
             <div className="flex flex-col justify-between flex-1 overflow-hidden h-auto">

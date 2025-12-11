@@ -5,6 +5,10 @@ import STEP1_BasicProfileSetup from '../components/ProjectPartnershipInvestorTab
 import STEP2_InvestmentStylePreferences from '../components/ProjectPartnershipInvestorTabs/InvestmentStylePreferences';
 import STEP3_InvestmentCapacityDeclaration from '../components/ProjectPartnershipInvestorTabs/InvestmentCapacityDeclaration';
 import STEP5_FinancialStrengthSources from '../components/ProjectPartnershipInvestorTabs/InvestorFinancialstrengthSource';
+import STEP6_ExperienceBackground from '../components/ProjectPartnershipInvestorTabs/InvestorExperiencebackground';
+import STEP7_MatchmakingPreferences from '../components/ProjectPartnershipInvestorTabs/InvestorMatchmakingpreferences';
+import STEP8_LegalComplianceDeclarations from '../components/ProjectPartnershipInvestorTabs/InvestorLegalCompliancedeclaration';
+import STEP9_ReviewSubmitApplication from '../components/ProjectPartnershipInvestorTabs/InvestorReviewSubmitApplication';
 
 interface FormData {
     // Step 1
@@ -60,6 +64,31 @@ interface FormData {
     creditFacilities: string;
     undrawnLimits: string;
     existingObligations: string;
+    
+    // Step 6
+    pastProjectsBacked: string;
+    totalRealEstateDeals: string;
+    projectTypesExperience: string[];
+    primaryOccupation: string;
+    relevantIndustryExperience: string[];
+    riskAppetite: string;
+    
+    // Step 7
+    minimumInvestmentPerProject: string;
+    maximumInvestmentPerProject: string;
+    preferredTicketSizeRange: string[];
+    tier1Cities: string[];
+    tier2Cities: string[];
+    otherLocations: string;
+    projectTypePreferences: string[];
+    exitTimelinePreference: string;
+    specificDealBreakers: string;
+    
+    // Step 8
+    amlCompliance: boolean;
+    legalFunds: boolean;
+    backgroundVerification: boolean;
+    termsAcceptance: boolean;
 }
 
 const InvestorEnrollment: React.FC = () => {
@@ -108,7 +137,26 @@ const InvestorEnrollment: React.FC = () => {
         otherSources: '',
         creditFacilities: '',
         undrawnLimits: '',
-        existingObligations: ''
+        existingObligations: '',
+        pastProjectsBacked: '',
+        totalRealEstateDeals: '',
+        projectTypesExperience: [],
+        primaryOccupation: '',
+        relevantIndustryExperience: [],
+        riskAppetite: '',
+        minimumInvestmentPerProject: '',
+        maximumInvestmentPerProject: '',
+        preferredTicketSizeRange: [],
+        tier1Cities: [],
+        tier2Cities: [],
+        otherLocations: '',
+        projectTypePreferences: [],
+        exitTimelinePreference: '',
+        specificDealBreakers: '',
+        amlCompliance: false,
+        legalFunds: false,
+        backgroundVerification: false,
+        termsAcceptance: false
     });
 
     const handleInputChange = (field: keyof FormData, value: any) => {
@@ -211,37 +259,39 @@ const InvestorEnrollment: React.FC = () => {
                     />
                 )}
 
-                {/* Placeholder for Steps 6-9 */}
-                {currentStep >= 6 && currentStep <= 9 && (
-                    <div className="max-w-5xl mx-auto bg-white rounded-lg p-8">
-                        <h2 className="text-3xl font-bold text-gray-900 mb-2">
-                            {currentStep === 6 && 'Experience & Background'}
-                            {currentStep === 7 && 'Matchmaking Preferences'}
-                            {currentStep === 8 && 'Legal & Compliance Declarations'}
-                            {currentStep === 9 && 'Review & Submit Application'}
-                        </h2>
-                        <p className="text-sm text-gray-500 mb-8">
-                            {currentStep === 6 && 'Tell us about your investment experience'}
-                            {currentStep === 7 && 'Set your project preferences and filters'}
-                            {currentStep === 8 && 'Important legal declarations and consents'}
-                            {currentStep === 9 && 'Please verify all information before submission'}
-                        </p>
+                {currentStep === 6 && (
+                    <STEP6_ExperienceBackground
+                        formData={formData}
+                        onInputChange={handleInputChange}
+                        onNext={handleNext}
+                        onPrevious={handlePrevious}
+                    />
+                )}
 
-                        {/* Placeholder content */}
-                        <div className="bg-gray-50 rounded-lg p-8 text-center">
-                            <p className="text-gray-600">Step {currentStep} content will be implemented here</p>
-                        </div>
+                {currentStep === 7 && (
+                    <STEP7_MatchmakingPreferences
+                        formData={formData}
+                        onInputChange={handleInputChange}
+                        onNext={handleNext}
+                        onPrevious={handlePrevious}
+                    />
+                )}
 
-                        <div className="flex items-center justify-between mt-8 pt-6 border-t">
-                            <button onClick={handlePrevious} className="px-6 py-2.5 text-sm font-medium text-gray-700">
-                                ← Previous
-                            </button>
-                            <span className="text-sm text-gray-400">Last saved: Just now</span>
-                            <button onClick={handleNext} className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] rounded-lg">
-                                {currentStep === 9 ? 'Submit Application' : 'Save & Continue'}
-                            </button>
-                        </div>
-                    </div>
+                {currentStep === 8 && (
+                    <STEP8_LegalComplianceDeclarations
+                        formData={formData}
+                        onInputChange={handleInputChange}
+                        onNext={handleNext}
+                        onPrevious={handlePrevious}
+                    />
+                )}
+
+                {currentStep === 9 && (
+                    <STEP9_ReviewSubmitApplication
+                        formData={formData}
+                        onInputChange={handleInputChange}
+                        onPrevious={handlePrevious}
+                    />
                 )}
             </div>
         </div>

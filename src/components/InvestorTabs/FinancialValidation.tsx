@@ -11,14 +11,41 @@ import {
   Download
 } from "lucide-react";
 
+interface UploadedDoc {
+  file: File;
+  uploaded: boolean;
+}
+
+interface PresignedUrlResponse {
+  presigned: {
+    [key: string]: {
+      url: string;
+      key: string;
+      expires_in: number;
+    };
+  };
+}
+
 export default function ValidationForm() {
   const [uploadedDocs, setUploadedDocs] = useState({
-    taxReturns: null as File | null,
-    netWorth: null as File | null,
-    bankStatement: null as File | null,
-    clubMembership: null as File | null,
-    referralLetter: null as File | null,
+    taxReturns: null as UploadedDoc | null,
+    netWorth: null as UploadedDoc | null,
+    bankStatement: null as UploadedDoc | null,
+    clubMembership: null as UploadedDoc | null,
+    referralLetter: null as UploadedDoc | null,
   });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
+
+  // Map frontend doc IDs to backend field names
+  const docFieldMapping: { [key: string]: string } = {
+    taxReturns: "income_tax_returns",
+    netWorth: "ca_certified_net_worth",
+    bankStatement: "bank_balance_statement",
+    clubMembership: "club_membership_proof",
+    referralLetter: "referral_letter",
+  };
 
   const handleFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -26,11 +53,124 @@ export default function ValidationForm() {
   ) => {
     const file = e.target.files?.[0];
     if (file) {
-      setUploadedDocs((prev) => ({ ...prev, [docType]: file }));
+      // Validate file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        alert("File size must be less than 5MB");
+        return;
+      }
+
+      // Validate file type
+      const allowedTypes = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
+      if (!allowedTypes.includes(file.type)) {
+        alert("Only PDF, JPG, and PNG files are allowed");
+        return;
+      }
+
+      setUploadedDocs((prev) => ({
+        ...prev,
+        [docType]: { file, uploaded: false },
+      }));
     }
   };
 
-  const uploadedCount = Object.values(uploadedDocs).filter(Boolean).length;
+  const uploadedCount = Object.values(uploadedDocs).filter(
+    (doc) => doc !== null
+  ).length;
+
+  const handleSubmit = async () => {
+    if (uploadedCount < 3) {
+      alert("Please upload at least 3 documents");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Step 1: Prepare files object for presigned URL request
+      const filesData: { [key: string]: any } = {};
+
+      Object.entries(uploadedDocs).forEach(([key, doc]) => {
+        if (doc) {
+          const backendFieldName = docFieldMapping[key];
+          filesData[backendFieldName] = {
+            filename: doc.file.name,
+            content_type: doc.file.type,
+            size: doc.file.size,
+          };
+        }
+      });
+
+      // Step 2: Get presigned URLs from backend
+      const presignedResponse = await fetch(
+        "http://127.0.0.1:8000/api/investor/financial-validation/upload/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            // Add authorization header if needed
+            // "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({ files: filesData }),
+        }
+      );
+
+      if (!presignedResponse.ok) {
+        throw new Error("Failed to get presigned URLs");
+      }
+
+      const presignedData: PresignedUrlResponse = await presignedResponse.json();
+
+      // Step 3: Upload files to S3 using presigned URLs
+      const uploadPromises = Object.entries(uploadedDocs).map(
+        async ([key, doc]) => {
+          if (doc) {
+            const backendFieldName = docFieldMapping[key];
+            const presignedInfo = presignedData.presigned[backendFieldName];
+
+            if (!presignedInfo) {
+              console.error(`No presigned URL for ${backendFieldName}`);
+              return;
+            }
+
+            // Upload to S3
+            const s3Response = await fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: {
+                "Content-Type": doc.file.type,
+              },
+              body: doc.file,
+            });
+
+            if (!s3Response.ok) {
+              throw new Error(`Failed to upload ${doc.file.name} to S3`);
+            }
+
+            // Mark as uploaded
+            setUploadedDocs((prev) => ({
+              ...prev,
+              [key]: { ...doc, uploaded: true },
+            }));
+
+            console.log(`Successfully uploaded ${doc.file.name}`);
+          }
+        }
+      );
+
+      await Promise.all(uploadPromises);
+
+      // Step 4: Notify user of success
+      alert("Documents uploaded successfully! Your submission is under review.");
+      
+      // Optional: Navigate to next page or dashboard
+      // navigate("/dashboard");
+
+    } catch (error) {
+      console.error("Error uploading documents:", error);
+      alert("Failed to upload documents. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const documents = [
     {
@@ -72,7 +212,6 @@ export default function ValidationForm() {
 
   return (
     <div className="bg-white border border-gray-300 shadow-lg rounded-2xl mt-8 p-6 md:p-10">
-
       {/* Heading */}
       <h2 className="text-2xl md:text-3xl lg-xl:text-2xl text-[#000A35] font-semibold mb-2">
         Financial Validation
@@ -114,8 +253,8 @@ export default function ValidationForm() {
       >
         {documents.map((doc) => {
           const Icon = doc.icon;
-          const isUploaded =
-            uploadedDocs[doc.id as keyof typeof uploadedDocs];
+          const docData = uploadedDocs[doc.id as keyof typeof uploadedDocs];
+          const isUploaded = docData !== null;
 
           return (
             <div
@@ -129,13 +268,13 @@ export default function ValidationForm() {
                   <p className="text-sm md:text-md text-gray-500">{doc.subtitle}</p>
                   {!doc.required && (
                     <div className="mt-2 flex justify-between items-center gap-4">
-                    <span className="inline-block mt-2 bg-[#2196F233] text-blue-700 px-3 py-1 rounded text-xs font-medium">
-                      OPTIONAL
-                    </span>
-                    <button className="text-[#4C4C4C] bg-[#E4E4E4] text-xs font-medium border border-[0.p6px] border-[#00000033] rounded-md px-3 py-1  mt-2">
-                      Download Template
-                      <Download className="w-4 h-4 inline-block ml-1" />
-                    </button>
+                      <span className="inline-block mt-2 bg-[#2196F233] text-blue-700 px-3 py-1 rounded text-xs font-medium">
+                        OPTIONAL
+                      </span>
+                      <button className="text-[#4C4C4C] bg-[#E4E4E4] text-xs font-medium border border-[0.p6px] border-[#00000033] rounded-md px-3 py-1 mt-2">
+                        Download Template
+                        <Download className="w-4 h-4 inline-block ml-1" />
+                      </button>
                     </div>
                   )}
                 </div>
@@ -162,6 +301,7 @@ export default function ValidationForm() {
                     handleFileUpload(e, doc.id as keyof typeof uploadedDocs)
                   }
                   className="hidden"
+                  disabled={isSubmitting}
                 />
 
                 <Upload
@@ -171,10 +311,15 @@ export default function ValidationForm() {
                   className="mb-2"
                 />
 
-                {isUploaded ? (
-                  <p className="text-sm font-semibold text-[#B8922E] break-all">
-                    ✓ {isUploaded.name}
-                  </p>
+                {isUploaded && docData ? (
+                  <div className="text-center">
+                    <p className="text-sm font-semibold text-[#B8922E] break-all">
+                      ✓ {docData.file.name}
+                    </p>
+                    {docData.uploaded && (
+                      <p className="text-xs text-green-600 mt-1">Uploaded to S3</p>
+                    )}
+                  </div>
                 ) : (
                   <>
                     <p className="text-sm md:text-md font-semibold text-[#000A35] mb-1">
@@ -204,23 +349,27 @@ export default function ValidationForm() {
 
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <button className="px-8 py-3 bg-white border border-gray-300 text-[#000A35] rounded-xl text-md font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2">
+        <button 
+          className="px-8 py-3 bg-white border border-gray-300 text-[#000A35] rounded-xl text-md font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2"
+          disabled={isSubmitting}
+        >
           <ChevronLeft className="w-5 h-5" />
           Back
         </button>
 
         <button
-          disabled={uploadedCount < 3}
+          onClick={handleSubmit}
+          disabled={uploadedCount < 3 || isSubmitting}
           className={`
             flex-1 py-3 rounded-xl text-md font-medium transition-colors 
             ${
-              uploadedCount >= 3
+              uploadedCount >= 3 && !isSubmitting
                 ? "bg-[#C8A042] hover:bg-[#B8922E] text-white"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }
           `}
         >
-          Submit for Review
+          {isSubmitting ? "Uploading..." : "Submit for Review"}
         </button>
       </div>
     </div>

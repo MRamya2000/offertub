@@ -14,68 +14,65 @@ const Step8_LegalComplianceDeclarations: React.FC<Step8Props> = ({ formData, onI
 
     return (
         <div className="max-w-5xl mx-auto">
-            <div className="bg-white rounded-lg p-8">
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Legal & Compliance Declarations</h2>
+            <div className=" p-8">
+                <h2 className="text-3xl font-bold text-[#000A35] mb-2">Legal & Compliance Declarations</h2>
                 <p className="text-sm text-gray-500 mb-8">Important legal declarations and consents</p>
 
                 {/* Declarations */}
                 <div className="p-6 border border-gray-200 rounded-lg">
                     <div className="space-y-4">
-                        <label className="flex items-start gap-3 cursor-pointer group">
-                            <input
-                                type="checkbox"
-                                checked={formData.amlCompliance || false}
-                                onChange={() => toggleDeclaration('amlCompliance')}
-                                className="w-5 h-5 mt-0.5 text-[#D4A953] border-gray-300 rounded focus:ring-[#D4A953]"
-                            />
-                            <span className="text-sm text-gray-900 group-hover:text-gray-700">
-                                I confirm that my funds are from legitimate sources and I comply with AML regulations
-                            </span>
-                        </label>
 
-                        <label className="flex items-start gap-3 cursor-pointer group">
-                            <input
-                                type="checkbox"
-                                checked={formData.legalFunds || false}
-                                onChange={() => toggleDeclaration('legalFunds')}
-                                className="w-5 h-5 mt-0.5 text-[#D4A953] border-gray-300 rounded focus:ring-[#D4A953]"
-                            />
-                            <span className="text-sm text-gray-900 group-hover:text-gray-700">
-                                I declare that the investment funds are from legal and disclosed sources
-                            </span>
-                        </label>
+                        {[
+                            {
+                                key: 'amlCompliance',
+                                label: 'I confirm that my funds are from legitimate sources and I comply with AML regulations'
+                            },
+                            {
+                                key: 'legalFunds',
+                                label: 'I declare that the investment funds are from legal and disclosed sources'
+                            },
+                            {
+                                key: 'backgroundVerification',
+                                label: 'I consent to background verification and due diligence checks'
+                            },
+                            {
+                                key: 'termsAcceptance',
+                                label: 'I accept the platform\'s Terms of Service and Partnership Agreement'
+                            }
+                        ].map(({ key, label }) => {
+                            const isChecked = formData[key];
 
-                        <label className="flex items-start gap-3 cursor-pointer group">
-                            <input
-                                type="checkbox"
-                                checked={formData.backgroundVerification || false}
-                                onChange={() => toggleDeclaration('backgroundVerification')}
-                                className="w-5 h-5 mt-0.5 text-[#D4A953] border-gray-300 rounded focus:ring-[#D4A953]"
-                            />
-                            <span className="text-sm text-gray-900 group-hover:text-gray-700">
-                                I consent to background verification and due diligence checks
-                            </span>
-                        </label>
+                            return (
+                                <label key={key} className="flex items-start gap-3 cursor-pointer group">
 
-                        <label className="flex items-start gap-3 cursor-pointer group">
-                            <input
-                                type="checkbox"
-                                checked={formData.termsAcceptance || false}
-                                onChange={() => toggleDeclaration('termsAcceptance')}
-                                className="w-5 h-5 mt-0.5 text-[#D4A953] border-gray-300 rounded focus:ring-[#D4A953]"
-                            />
-                            <span className="text-sm text-gray-900 group-hover:text-gray-700">
-                                I accept the platform's Terms of Service and Partnership Agreement
-                            </span>
-                        </label>
+                                    {/* Custom Checkbox */}
+                                    <div
+                                        onClick={() => toggleDeclaration(key)}
+                                        className={`w-5 h-5 mt-0.5 flex items-center justify-center border rounded transition-all
+                            ${isChecked
+                                                ? 'bg-[#5E5E5E]'
+                                                : 'bg-white border-gray-300'
+                                            }`}
+                                    >
+                                        
+                                    </div>
+
+                                    {/* Label text */}
+                                    <span className="text-sm text-[#000A35] group-hover:text-[#000A35]">
+                                        {label}
+                                    </span>
+                                </label>
+                            );
+                        })}
                     </div>
                 </div>
+
 
                 {/* Navigation */}
                 <div className="flex items-center justify-between mt-8 pt-6 border-t">
                     <button
                         onClick={onPrevious}
-                        className="px-6 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900"
+                        className="px-6 py-2.5 text-sm font-medium text-[#000A35] hover:text-[#000A35] bg-white rounded-lg"
                     >
                         ← Previous
                     </button>

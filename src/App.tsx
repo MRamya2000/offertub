@@ -18,10 +18,12 @@ import InvestorEnrollment from "./pages/ProjectPartnershipInvestor.tsx";
 import Footer from "./components/layouts/footer.tsx";
 import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
 import AssetManagement from "./pages/AssetManagement.tsx";
+import ProjectOwnerPartnership from "./pages/ProjectPartnershipProjectOwner.tsx";
 
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" ;
+  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
+  const hideFooter = location.pathname === "/project-partnership-investor";
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -50,10 +52,12 @@ function AppContent() {
           
           <Route path="/project-partnerships" element={<ProjectPartnerships/>} />
           <Route path="/asset-management" element={<AssetManagement/>} />
+          <Route path="/project-partnership-project-owner" element={<ProjectOwnerPartnership/>} />
         </Routes>
       
       </main>
-      <Footer/>
+      {!hideFooter &&(<Footer />)}
+      
     </div>
   );
 }

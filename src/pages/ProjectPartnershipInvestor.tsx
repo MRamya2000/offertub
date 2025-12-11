@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Save } from 'lucide-react';
 import STEP4_PhaseWiseInvestmentCapacity from '../components/ProjectPartnershipInvestorTabs/InvestorPhasewiseinvestmentcapacity';
-import STEP1_BasicProfileSetup from '../components/ProjectPartnershipInvestorTabs/Basicprofilesetup'; 
+import STEP1_BasicProfileSetup from '../components/ProjectPartnershipInvestorTabs/Basicprofilesetup';
 import STEP2_InvestmentStylePreferences from '../components/ProjectPartnershipInvestorTabs/InvestmentStylePreferences';
 import STEP3_InvestmentCapacityDeclaration from '../components/ProjectPartnershipInvestorTabs/InvestmentCapacityDeclaration';
 import STEP5_FinancialStrengthSources from '../components/ProjectPartnershipInvestorTabs/InvestorFinancialstrengthSource';
@@ -27,12 +27,12 @@ interface FormData {
     cinNumber: string;
     contactPersonName: string;
     designation: string;
-    
+
     // Step 2
     partnershipRole: 'silent' | 'active' | '';
     investmentStructures: string[];
     sectorPreferences: string[];
-    
+
     // Step 3
     maxLumpSum: string;
     comfortableChequeMin: string;
@@ -41,7 +41,7 @@ interface FormData {
     maxExposureBuilder: string;
     maxExposureProject: string;
     maxExposureCity: string;
-    
+
     // Step 4
     approvalCapacity: string;
     approvalPercent: string;
@@ -49,7 +49,7 @@ interface FormData {
     constructionPercent: string;
     marketingCapacity: string;
     marketingPercent: string;
-    
+
     // Step 5
     declaredNetWorth: string;
     verificationMethod: string;
@@ -64,7 +64,7 @@ interface FormData {
     creditFacilities: string;
     undrawnLimits: string;
     existingObligations: string;
-    
+
     // Step 6
     pastProjectsBacked: string;
     totalRealEstateDeals: string;
@@ -72,7 +72,7 @@ interface FormData {
     primaryOccupation: string;
     relevantIndustryExperience: string[];
     riskAppetite: string;
-    
+
     // Step 7
     minimumInvestmentPerProject: string;
     maximumInvestmentPerProject: string;
@@ -83,7 +83,7 @@ interface FormData {
     projectTypePreferences: string[];
     exitTimelinePreference: string;
     specificDealBreakers: string;
-    
+
     // Step 8
     amlCompliance: boolean;
     legalFunds: boolean;
@@ -182,26 +182,30 @@ const InvestorEnrollment: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-50 ">
             {/* Header */}
             <div className="bg-white border-b border-gray-200">
-                <div className="max-w-7xl mx-auto px-6 py-4">
+                <div className="max-w-8xl mx-auto px-14 py-4 ">
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-4">
-                            <button className="text-gray-600 hover:text-gray-900 flex items-center gap-2 text-sm">
+                            <button className="text-gray-600 hover:text-[#000A35] flex items-center gap-2 text-sm">
                                 ← Back
                             </button>
-                            <span className="text-sm text-gray-400">Partnership › Enrollment</span>
+                            <span className="text-sm">
+                                <span className="text-gray-400">Partnership › </span>
+                                <span className="text-[#000A35] font-medium">Enrollment</span>
+                            </span>
+
                         </div>
                         <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">
                             <Save className="w-4 h-4" />
                             Save as Draft
                         </button>
                     </div>
-                    
+
                     {/* Progress Bar */}
                     <div className="flex items-center gap-4">
-                        <span className="text-sm font-medium text-gray-900">Step {currentStep} of 9</span>
+                        <span className="text-sm font-medium text-[#000A35]">Step {currentStep} of 9</span>
                         <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                             <div
                                 className="h-full bg-[#D4A953] transition-all duration-300"
@@ -214,7 +218,7 @@ const InvestorEnrollment: React.FC = () => {
             </div>
 
             {/* Main Content */}
-            <div className="py-8 px-6">
+            <div className="py-8 px-6 max-w-8xl mx-auto w-full">
                 {currentStep === 1 && (
                     <STEP1_BasicProfileSetup
                         formData={formData}

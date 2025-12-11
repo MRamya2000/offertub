@@ -19,44 +19,44 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
 
     return (
         <div className="max-w-5xl mx-auto">
-            <div className="bg-white rounded-lg p-8">
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Matchmaking Preferences</h2>
+            <div className=" p-8">
+                <h2 className="text-3xl font-bold text-[#000A35] mb-2">Matchmaking Preferences</h2>
                 <p className="text-sm text-gray-500 mb-8">Set your project preferences and filters</p>
 
                 {/* Investment Ticket Size */}
-                <div className="mb-8 p-6 border border-gray-200 rounded-lg">
-                    <h3 className="text-base font-semibold text-gray-900 mb-6">Investment Ticket Size</h3>
+                <div className="mb-8 p-6 border border-gray-200 rounded-lg bg-white">
+                    <h3 className="text-base font-semibold text-[#000A35] mb-6">Investment Ticket Size</h3>
                     
                     <div className="grid grid-cols-2 gap-6 mb-6">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Minimum Investment Per Project <span className="text-red-500">*</span>
+                            <label className="block text-sm font-medium text-[#000A35] mb-2">
+                                Minimum Investment Per Project <span className="text-[#000A35]">*</span>
                             </label>
                             <input
                                 type="text"
                                 placeholder="e.g., 5,00,00,000"
                                 value={formData.minimumInvestmentPerProject || ''}
                                 onChange={(e) => onInputChange('minimumInvestmentPerProject', e.target.value)}
-                                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
+                                className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Maximum Investment Per Project <span className="text-red-500">*</span>
+                            <label className="block text-sm font-medium text-[#000A35] mb-2">
+                                Maximum Investment Per Project <span className="text-[#000A35]">*</span>
                             </label>
                             <input
                                 type="text"
                                 placeholder="e.g., 50,00,00,000"
                                 value={formData.maximumInvestmentPerProject || ''}
                                 onChange={(e) => onInputChange('maximumInvestmentPerProject', e.target.value)}
-                                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
+                                className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-3">
-                            Preferred Ticket Size Range <span className="text-red-500">*</span>
+                        <label className="block text-sm font-medium text-[#000A35] mb-3">
+                            Preferred Ticket Size Range <span className="text-[#000A35]">*</span>
                         </label>
                         <div className="grid grid-cols-2 gap-4">
                             {[
@@ -75,7 +75,7 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                                             : 'bg-white border-gray-200 hover:border-gray-300'
                                     }`}
                                 >
-                                    <p className="text-sm font-medium text-gray-900">{range.label}</p>
+                                    <p className="text-sm font-medium text-[#000A35]">{range.label}</p>
                                 </div>
                             ))}
                         </div>
@@ -83,12 +83,12 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                 </div>
 
                 {/* Geographic Preferences */}
-                <div className="mb-8 p-6 border border-gray-200 rounded-lg">
-                    <h3 className="text-base font-semibold text-gray-900 mb-2">Geographic Preferences</h3>
+                <div className="mb-8 p-6 border border-gray-200 rounded-lg bg-white">
+                    <h3 className="text-base font-semibold text-[#000A35] mb-2">Geographic Preferences</h3>
                     <p className="text-xs text-gray-500 mb-6">Select cities and regions where you prefer to invest</p>
                     
                     <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-3">Tier 1 Cities</label>
+                        <label className="block text-sm font-medium text-[#000A35] mb-3">Tier 1 Cities</label>
                         <div className="grid grid-cols-3 gap-3">
                             {['Mumbai', 'Delhi NCR', 'Bangalore', 'Hyderabad', 'Chennai', 'Pune'].map((city) => (
                                 <div
@@ -100,14 +100,14 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                                             : 'bg-white border-gray-200 hover:border-gray-300'
                                     }`}
                                 >
-                                    <p className="text-sm text-gray-900">{city}</p>
+                                    <p className="text-sm text-[#000A35]">{city}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
 
                     <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-3">Tier 2 Cities</label>
+                        <label className="block text-sm font-medium text-[#000A35] mb-3">Tier 2 Cities</label>
                         <div className="grid grid-cols-3 gap-3">
                             {['Ahmedabad', 'Kochi', 'Jaipur', 'Lucknow', 'Chandigarh', 'Coimbatore'].map((city) => (
                                 <div
@@ -119,14 +119,14 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                                             : 'bg-white border-gray-200 hover:border-gray-300'
                                     }`}
                                 >
-                                    <p className="text-sm text-gray-900">{city}</p>
+                                    <p className="text-sm text-[#000A35]">{city}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
 
                     <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-3">Other Tier 2</label>
+                        <label className="block text-sm font-medium text-[#000A35] mb-3">Other Tier 2</label>
                         <div className="grid grid-cols-1 gap-3">
                             <div
                                 onClick={() => toggleArrayValue('tier2Cities', 'Other Tier 2')}
@@ -136,13 +136,13 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                                         : 'bg-white border-gray-200 hover:border-gray-300'
                                 }`}
                             >
-                                <p className="text-sm text-gray-900">Other Tier 2</p>
+                                <p className="text-sm text-[#000A35]">Other Tier 2</p>
                             </div>
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Other Locations/Regions (Optional)
                         </label>
                         <input
@@ -150,14 +150,14 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                             placeholder="e.g., Goa, Gujarat, NCR outskirts"
                             value={formData.otherLocations || ''}
                             onChange={(e) => onInputChange('otherLocations', e.target.value)}
-                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
+                            className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                         />
                     </div>
                 </div>
 
                 {/* Project Type Preferences */}
-                <div className="mb-8 p-6 border border-gray-200 rounded-lg">
-                    <h3 className="text-base font-semibold text-gray-900 mb-2">Project Type Preferences</h3>
+                <div className="mb-8 p-6 border border-gray-200 rounded-lg bg-white">
+                    <h3 className="text-base font-semibold text-[#000A35] mb-2">Project Type Preferences</h3>
                     <p className="text-xs text-gray-500 mb-6">Select the types of projects you want to partner in</p>
                     
                     <div className="grid grid-cols-2 gap-3">
@@ -180,15 +180,15 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                                         : 'bg-white border-gray-200 hover:border-gray-300'
                                 }`}
                             >
-                                <p className="text-sm text-gray-900">{type}</p>
+                                <p className="text-sm text-[#000A35]">{type}</p>
                             </div>
                         ))}
                     </div>
                 </div>
 
                 {/* Exit Timeline Preference */}
-                <div className="mb-8 p-6 border border-gray-200 rounded-lg">
-                    <h3 className="text-base font-semibold text-gray-900 mb-2">Exit Timeline Preference</h3>
+                <div className="mb-8 p-6 border border-gray-200 rounded-lg bg-white">
+                    <h3 className="text-base font-semibold text-[#000A35] mb-2">Exit Timeline Preference</h3>
                     <p className="text-xs text-gray-500 mb-6">What is your preferred investment horizon?</p>
                     
                     <div className="grid grid-cols-2 gap-4">
@@ -207,7 +207,7 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                                         : 'bg-white border-gray-200 hover:border-gray-300'
                                 }`}
                             >
-                                <h4 className="text-sm font-semibold text-gray-900 mb-1">{timeline.label}</h4>
+                                <h4 className="text-sm font-semibold text-[#000A35] mb-1">{timeline.label}</h4>
                                 <p className="text-xs text-gray-500">{timeline.desc}</p>
                             </div>
                         ))}
@@ -215,11 +215,11 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                 </div>
 
                 {/* Additional Preferences */}
-                <div className="mb-8 p-6 border border-gray-200 rounded-lg">
-                    <h3 className="text-base font-semibold text-gray-900 mb-6">Additional Preferences</h3>
+                <div className="mb-8 p-6 border border-gray-200 rounded-lg bg-white">
+                    <h3 className="text-base font-semibold text-[#000A35] mb-6">Additional Preferences</h3>
                     
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Any Specific Deal-breakers? (Optional)
                         </label>
                         <textarea
@@ -228,7 +228,7 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                             onChange={(e) => onInputChange('specificDealBreakers', e.target.value)}
                             rows={4}
                             maxLength={300}
-                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953] resize-none"
+                            className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953] resize-none"
                         />
                         <p className="text-xs text-gray-500 mt-1">0 / 300 characters</p>
                     </div>
@@ -238,7 +238,7 @@ const Step7_MatchmakingPreferences: React.FC<Step7Props> = ({ formData, onInputC
                 <div className="flex items-center justify-between mt-8 pt-6 border-t">
                     <button
                         onClick={onPrevious}
-                        className="px-6 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900"
+                        className="px-6 py-2.5 text-sm font-medium text-[#000A35] hover:text-[#000A35] bg-white rounded-lg"
                     >
                         ← Previous
                     </button>

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { MoveLeft, MoveRight, Eye, Pen, Download, Maximize2 } from 'lucide-react';
-// import Sidebar from './components/layouts/sidebar';
 
 interface Proposal {
   name: {
@@ -223,7 +222,6 @@ const AssetManagement: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-[#FFFFFF]">
-      {/* <Sidebar /> */}
 
       <div className="flex-1 ml-0 lg:ml-60">
         <div className="p-6 max-w-[1600px] mx-auto">
@@ -302,7 +300,7 @@ const AssetManagement: React.FC = () => {
             </div>
           </div>
 
-          {/* Managed Properties - 4 cards per row for 1920, 1440, 1024 */}
+          {/* Managed Properties  */}
           <div className="bg-white rounded-xl border border-[#D3D3D3] shadow-sm mb-5">
             <h2 className="text-lg font-semibold text-[#181D27] mb-5 pt-5 pl-6">Managed Properties</h2>
 
@@ -310,20 +308,9 @@ const AssetManagement: React.FC = () => {
               {properties.map((property) => (
                 <div
                   key={property.id}
-                  className="
-                      relative 
-                      bg-[#FFFFFF]
-                      bg-[url('/assets/images/residental_bg_img.svg')]
-                      bg-cover bg-center bg-no-repeat 
-                      rounded-[10px] 
-                      shadow-[0_0_15px_0_rgba(0,0,0,0.15)] 
-                      transition-all duration-300 
-                      w-full max-w-[400px] min-h-[138px] h-auto
-                      flex p-[14px] gap-[10px] items-start
-                      2xl:scale-100 xl:scale-[0.96] lg:scale-[0.93] md:scale-[0.9]
-                      xl:p-[12px] lg:p-[10px] md:p-[8px]
-                    "
-                >
+                  className="relative bg-[#FFFFFF]
+                      bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center bg-no-repeat rounded-[10px] shadow-[0_0_15px_0_rgba(0,0,0,0.15)] transition-all duration-300 
+                      w-full max-w-[400px] min-h-[138px] h-auto flex p-[14px] gap-[10px] items-start 2xl:scale-100 xl:scale-[0.96] lg:scale-[0.93] md:scale-[0.9] xl:p-[12px] lg:p-[10px] md:p-[8px]">
                   {/* Property Image */}
                   <img
                     src={property.image}
@@ -331,13 +318,7 @@ const AssetManagement: React.FC = () => {
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23ddd" width="100" height="100"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-size="12"%3EProperty%3C/text%3E%3C/svg%3E';
                     }}
-                    className="
-                        object-cover rounded-[8px] flex-shrink-0
-                        w-[130px] h-auto 2xl:h-[110px]
-                        xl:w-[120px] lg:w-[110px] md:w-[100px] sm:w-[90px]
-                        max-w-[130px] min-w-[80px]
-                      "
-                  />
+                    className="object-cover rounded-[8px] flex-shrink-0 w-[130px] h-auto 2xl:h-[110px] xl:w-[120px] lg:w-[110px] md:w-[100px] sm:w-[90px] max-w-[130px] min-w-[80px]"/>
 
                   {/* Content Section */}
                   <div className="flex flex-col justify-between flex-1 overflow-hidden h-auto">
@@ -425,8 +406,6 @@ const AssetManagement: React.FC = () => {
                           </span>
                         </div>
                       </div>
-
-                      {/* 3 Years */}
                       <span className="text-md font-semibold text-[#009224] whitespace-nowrap mb-8">
                         3 Yrs
                       </span>
@@ -434,8 +413,6 @@ const AssetManagement: React.FC = () => {
                   </div>
                 ))}
               </div>
-
-              {/* Footer */}
               <div className="p-6 pt-4 pb-5 flex justify-end">
                 <button className="flex items-center gap-2 text-sm font-medium text-[#414651] border border-[#D5D7DA] px-4 py-2 rounded-lg">
                   View all →

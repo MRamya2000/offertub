@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Eye, Heart, Target, Wallet, MapPin, Share2, Shield } from 'lucide-react';
-// import Sidebar from '../components/layouts/sidebar';
 
 interface StatsCard {
     icon: React.ReactNode;
@@ -31,14 +30,13 @@ interface ProjectCard {
 }
 
 const InvestorPartnershipDashboard: React.FC = () => {
-    const [activeTab, setActiveTab] = useState<'all' | 'my'>('all');
 
     const statsCards: StatsCard[] = [
         {
             icon: <Eye className="w-5 h-5" />,
             value: '24',
             label: 'Projects Viewed',
-            badge: 'Last 90 days',
+            badge: 'Last 30 days',
             bgColor: 'bg-[#F5F5F5]',    
             iconColor: 'text-[#C69A31]',
             badgeColor: 'text-[#656565]'
@@ -190,12 +188,10 @@ const InvestorPartnershipDashboard: React.FC = () => {
 
                         <div className="ml-auto flex gap-3">
                             <button
-                                onClick={() => setActiveTab('all')}
                                 className={`px-4 py-2 rounded-lg text-sm font-medium bg-white border-2 border-[#C69A31] text-[#C69A31] `}>
                                 View All Projects
                             </button>
                             <button
-                                onClick={() => setActiveTab('my')}
                                 className={`px-4 py-2 rounded-lg text-sm font-medium bg-white border-1 border-[#E5E5E5] text-[#E5E5E5]' : 'bg-white border border-gray-200 text-slate-700'}`}>
                                 My Applications
                             </button>
@@ -205,18 +201,13 @@ const InvestorPartnershipDashboard: React.FC = () => {
                     {/* Projects grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 max-w-[1600px] mx-auto px-6 lg:px-8 py-8">
                         {projectCards.map((project) => (
-                            <article key={project.id} className="rounded-xl border bg-white border-[#E5E5E5] overflow-hidden shadow-sm hover:shadow-md transition-all duration-200">
+                            <article key={project.id} className="rounded-xl border bg-white border-[#E5E5E5] overflow-hidden shadow-sm  transition-all duration-200">
                                 {/* image */}
                                 <div className="relative h-48 md:h-52 lg:h-48 xl:h-56 bg-slate-100">
                                     <img
                                         src={project.image}
                                         alt={project.title}
-                                        className="w-full h-full object-cover"
-                                        onError={(e) => {
-                                            (e.target as HTMLImageElement).src =
-                                                'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"%3E%3Crect fill="%23e6e7eb" width="1200" height="600" /%3E%3Ctext fill="%23999" x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="36"%3EProject Image%3C/text%3E%3C/svg%3E';
-                                        }}
-                                    />
+                                        className="w-full h-full object-cover"/>
 
                                     {/* badges */}
                                     <div className="absolute top-3 left-3 flex items-center gap-2">
@@ -224,8 +215,7 @@ const InvestorPartnershipDashboard: React.FC = () => {
                                             <span
                                                 key={idx}
                                                 className={`${b.color} text-xs font-medium px-2 py-1 rounded-md `}
-                                                style={b.color.includes('border') ? { padding: '6px 10px' } : undefined}
-                                            >
+                                                style={b.color.includes('border') ? { padding: '6px 10px' } : undefined}>
                                                 {b.label}
                                             </span>
                                         ))}
@@ -277,8 +267,7 @@ const InvestorPartnershipDashboard: React.FC = () => {
                                         <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                                             <div
                                                 className="h-full bg-[#C69A31] "
-                                                style={{ width: `${project.fundingStatus}%` }}
-                                            />
+                                                style={{ width: `${project.fundingStatus}%` }}/>
                                         </div>
                                         <div className="text-xs text-slate-500 mt-2">{project.seekingAmount}</div>
                                     </div>
@@ -317,7 +306,6 @@ const InvestorPartnershipDashboard: React.FC = () => {
                             </article>
                         ))}
                     </div>
-
                     <div className="h-10" />
                     </div>
                 </div>

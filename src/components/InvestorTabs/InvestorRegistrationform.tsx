@@ -11,6 +11,25 @@ import {
   Upload,
 } from "lucide-react";
 
+interface PresignedUrlResponse {
+  message: string;
+  investor_id: number;
+  pan_verified: boolean;
+  presigned_uploads?: {
+    photo_id?: {
+      url: string;
+      key: string;
+      expires_in: number;
+    };
+    passport_photo?: {
+      url: string;
+      key: string;
+      expires_in: number;
+    };
+  };
+  warning?: string;
+}
+
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void; // Callback to navigate to ValidationForm
 }
@@ -33,6 +52,8 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
 
   const [photoId, setPhotoId] = useState<File | null>(null);
   const [passportPhoto, setPassportPhoto] = useState<File | null>(null);
+  const [photoIdUploaded, setPhotoIdUploaded] = useState(false);
+  const [passportPhotoUploaded, setPassportPhotoUploaded] = useState(false);
   const [isCorporate, setIsCorporate] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,13 +70,43 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     }));
   };
 
-  // Handle file upload
+  // Handle file upload with validation
   const handleFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
-    setFile: React.Dispatch<React.SetStateAction<File | null>>
+    setFile: React.Dispatch<React.SetStateAction<File | null>>,
+    fileType: 'photo_id' | 'passport_photo'
   ) => {
     const file = e.target.files?.[0];
-    if (file) setFile(file);
+    if (file) {
+      // Validate file size
+      const maxSize = fileType === 'photo_id' ? 5 * 1024 * 1024 : 2 * 1024 * 1024; // 5MB for photo_id, 2MB for passport
+      if (file.size > maxSize) {
+        alert(`File size must be less than ${maxSize / (1024 * 1024)}MB`);
+        return;
+      }
+
+      // Validate file type
+      const allowedTypes = fileType === 'photo_id' 
+        ? ["application/pdf", "image/jpeg", "image/jpg", "image/png"]
+        : ["image/jpeg", "image/jpg", "image/png"];
+      
+      if (!allowedTypes.includes(file.type)) {
+        const allowedExtensions = fileType === 'photo_id' ? "PDF, JPG, PNG" : "JPG, PNG";
+        alert(`Only ${allowedExtensions} files are allowed`);
+        return;
+      }
+
+      setFile(file);
+      
+      // Reset upload status when new file is selected
+      if (fileType === 'photo_id') {
+        setPhotoIdUploaded(false);
+      } else {
+        setPassportPhotoUploaded(false);
+      }
+      
+      setError(null);
+    }
   };
 
   // Handle corporate toggle
@@ -99,10 +150,13 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     setError(null);
 
     try {
+      // Step 1: Submit registration with file names to get presigned URLs
+      console.log("Step 1: Submitting registration data...");
+
       const requestBody = {
         ...formData,
-        photo_filename: photoId?.name || "",
-        passport_filename: passportPhoto?.name || "",
+        photo_id: photoId?.name || "",
+        passport_photo: passportPhoto?.name || "",
       };
 
       const response = await fetch("http://127.0.0.1:8000/api/investor/register/", {
@@ -113,32 +167,117 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
         body: JSON.stringify(requestBody),
       });
 
-      
       if (!response.ok) {
         const errorData = await response.json();
+        console.error("Registration error response:", errorData);
 
         if (errorData.error) {
-          setError(errorData.error); 
-          return;
+          throw new Error(errorData.error);
+        }
+
+        if (errorData.errors) {
+          const errorMessages = Object.entries(errorData.errors)
+            .map(([field, errors]: [string, any]) => `${field}: ${errors.join(", ")}`)
+            .join("\n");
+          throw new Error(errorMessages);
         }
 
         throw new Error("Registration failed");
       }
 
       const data = await response.json();
-      console.log("Registration successful:", data);
-      setSuccess(true);
+      console.log("Step 1 Complete: Registration successful:", data);
 
-      // Show success message for 2 seconds, then navigate to validation
-      setTimeout(() => {
+      // Check if presigned URLs are available
+      if (!data.presigned_uploads) {
+        console.warn("No presigned URLs received, registration completed without file upload");
+        setSuccess(true);
+        alert("Registration successful! A verification link has been sent to your email. Please check your inbox.");
+        
         if (onRegistrationSuccess) {
           onRegistrationSuccess();
         }
-      }, 2000);
+        return;
+      }
+
+      // Step 2: Upload files to S3 using presigned URLs
+      console.log("Step 2: Uploading files to S3...");
+      console.log("Presigned URLs:", data.presigned_uploads);
+
+      const uploadPromises: Promise<void>[] = [];
+
+      // Upload photo_id
+      if (photoId && data.presigned_uploads.photo_id) {
+        const presignedInfo = data.presigned_uploads.photo_id;
+        console.log(`  Uploading ${photoId.name} to S3...`);
+
+        uploadPromises.push(
+          fetch(presignedInfo.url, {
+            method: "PUT",
+            headers: {
+              "Content-Type": photoId.type,
+            },
+            body: photoId,
+          }).then(async (s3Response) => {
+            if (!s3Response.ok) {
+              console.error(`S3 upload failed for ${photoId.name}:`, {
+                status: s3Response.status,
+                statusText: s3Response.statusText
+              });
+              throw new Error(`Failed to upload ${photoId.name} to S3 (Status: ${s3Response.status})`);
+            }
+
+            setPhotoIdUploaded(true);
+            console.log(`  ✓ ${photoId.name} uploaded successfully to S3`);
+            console.log(`  S3 Key: ${presignedInfo.key}`);
+          })
+        );
+      }
+
+      // Upload passport_photo
+      if (passportPhoto && data.presigned_uploads.passport_photo) {
+        const presignedInfo = data.presigned_uploads.passport_photo;
+        console.log(`  Uploading ${passportPhoto.name} to S3...`);
+
+        uploadPromises.push(
+          fetch(presignedInfo.url, {
+            method: "PUT",
+            headers: {
+              "Content-Type": passportPhoto.type,
+            },
+            body: passportPhoto,
+          }).then(async (s3Response) => {
+            if (!s3Response.ok) {
+              console.error(`S3 upload failed for ${passportPhoto.name}:`, {
+                status: s3Response.status,
+                statusText: s3Response.statusText
+              });
+              throw new Error(`Failed to upload ${passportPhoto.name} to S3 (Status: ${s3Response.status})`);
+            }
+
+            setPassportPhotoUploaded(true);
+            console.log(`  ✓ ${passportPhoto.name} uploaded successfully to S3`);
+            console.log(`  S3 Key: ${presignedInfo.key}`);
+          })
+        );
+      }
+
+      await Promise.all(uploadPromises);
+      console.log("Step 2 Complete: All files uploaded to S3 successfully!");
+
+      // Step 3: Show success message
+      setSuccess(true);
+      alert("Registration successful! Files uploaded to S3. A verification link has been sent to your email. Please check your inbox.");
+      
+      if (onRegistrationSuccess) {
+        onRegistrationSuccess();
+      }
 
     } catch (err: any) {
-      setError(err.message || "An error occurred during registration");
       console.error("Registration error:", err);
+      const errorMessage = err.message || "An error occurred during registration";
+      setError(errorMessage);
+      alert(`Registration Failed:\n\n${errorMessage}`);
     } finally {
       setIsLoading(false);
     }
@@ -404,15 +543,23 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                 id="photoIdUpload"
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png"
-                onChange={(e) => handleFileUpload(e, setPhotoId)}
+                onChange={(e) => handleFileUpload(e, setPhotoId, 'photo_id')}
                 className="hidden"
+                disabled={isLoading}
               />
               <Upload width={48} height={48} color="#B8922E" className="mb-4" />
 
               {photoId ? (
-                <p className="text-md font-semibold text-[#B8922E] mb-1">
-                  ✓ {photoId.name}
-                </p>
+                <div className="text-center">
+                  <p className="text-md font-semibold text-[#B8922E] mb-1 break-all">
+                    ✓ {photoId.name}
+                  </p>
+                  {photoIdUploaded && (
+                    <p className="text-xs text-green-600 mt-1">
+                      Uploaded Successfully
+                    </p>
+                  )}
+                </div>
               ) : (
                 <>
                   <p className="text-md font-semibold text-[#000A35] mb-1">
@@ -439,15 +586,23 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                 id="passportPhotoUpload"
                 type="file"
                 accept=".jpg,.jpeg,.png"
-                onChange={(e) => handleFileUpload(e, setPassportPhoto)}
+                onChange={(e) => handleFileUpload(e, setPassportPhoto, 'passport_photo')}
                 className="hidden"
+                disabled={isLoading}
               />
               <Upload width={48} height={48} color="#B8922E" className="mb-4" />
 
               {passportPhoto ? (
-                <p className="text-md font-semibold text-[#B8922E] mb-1">
-                  ✓ {passportPhoto.name}
-                </p>
+                <div className="text-center">
+                  <p className="text-md font-semibold text-[#B8922E] mb-1 break-all">
+                    ✓ {passportPhoto.name}
+                  </p>
+                  {passportPhotoUploaded && (
+                    <p className="text-xs text-green-600 mt-1">
+                      Uploaded Successfully
+                    </p>
+                  )}
+                </div>
               ) : (
                 <>
                   <p className="text-md font-semibold text-[#000A35] mb-1">

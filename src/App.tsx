@@ -17,6 +17,7 @@ import UDSPage from "./pages/UDS.tsx";
 import Footer from "./components/layouts/footer.tsx";
 import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
 import AssetManagement from "./pages/AssetManagement.tsx";
+// import EmailVerification from "./components/InvestorTabs/EmailVerification.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -36,6 +37,7 @@ function AppContent() {
           <Route path="/property-search" element={<PropertySearch />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/investor-registration" element={<InvestorRegistrationPage />} />
+          {/* <Route path="/verify-email" element={<EmailVerification />} /> */}
           <Route path="/lakeside-villas" element={<LakesideVillasDashboard />} />
           <Route path="/syndicate-coinvest" element={<SyndicateCoinvestDashboard />} />
           <Route path="/syndicate-residential" element={<SyndicateResidential />} />

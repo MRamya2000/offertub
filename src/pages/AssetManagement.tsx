@@ -196,7 +196,7 @@ const AssetManagement: React.FC = () => {
 
   const renderPagination = (currentPage: number, totalPages: number, onPageChange: (page: number) => void) => (
     <div className="flex items-center justify-between mb-5 pt-4 ">
-      <button onClick={() => onPageChange(Math.max(1, currentPage - 1))} className="flex items-center gap-1.5 px-4 py-2 text-sm text-[#414651] border rounded-[8px] ml-6">
+      <button onClick={() => onPageChange(Math.max(1, currentPage - 1))} className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-[#414651] border rounded-[8px] ml-6">
         <MoveLeft size={16} />
         Previous
       </button>
@@ -213,7 +213,7 @@ const AssetManagement: React.FC = () => {
           </button>
         ))}
       </div>
-      <button onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))} className="flex items-center gap-1.5 px-4 py-2 text-sm text-gray-600 border rounded-[8px] mr-6">
+      <button onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))} className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 border rounded-[8px] mr-6">
         Next
         <MoveRight size={16} />
       </button>
@@ -226,7 +226,7 @@ const AssetManagement: React.FC = () => {
       <div className="flex-1 ml-0 lg:ml-60">
         <div className="p-6 max-w-[1600px] mx-auto">
           <div className="mb-6">
-            <h1 className="text-2xl font-semibold text-[#00082A]">Management</h1>
+            <h1 className="text-xl font-semibold text-[#00082A]">Management</h1>
           </div>
 
           {/* Top Row: Proposals and My Documents */}
@@ -285,14 +285,14 @@ const AssetManagement: React.FC = () => {
             </div>
 
             <div className="bg-[#F9F9FA] rounded-xl border border-[#D3D3D3] shadow-sm">
-              <h2 className="text-lg font-semibold text-[#000000] mb-2 pt-6 pl-6">My Documents</h2>
+              <h2 className="text-md font-semibold text-[#000000] mb-2 pt-6 pl-6">My Documents</h2>
               <div className="space-y-1">
                 {documents.map((doc, idx) => (
                   <div key={idx} className="flex items-center justify-between py-3 px-6 rounded-lg">
                     <span className="text-sm text-[#000000]">{doc.name}</span>
                     <button className="flex items-center gap-1.5 text-[#000000]">
                       <span className="text-sm font-medium">Download</span>
-                      <Download size={12} className='rounded-full bg-[#506AE0] text-[white] w-5 h-5' />
+                      <Download size={6} className='rounded-full bg-[#506AE0] text-[white] w-5 h-5' />
                     </button>
                   </div>
                 ))}
@@ -365,7 +365,7 @@ const AssetManagement: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
             <div className="lg:col-span-2 bg-[#F9F9FA] rounded-xl border border-[#D3D3D3] shadow-sm">
               <div className="p-6 pb-4">
-                <h2 className="text-lg font-semibold text-black">
+                <h2 className="text-md font-semibold text-black">
                   Asset Lifecycle Timeline
                 </h2>
               </div>
@@ -385,7 +385,7 @@ const AssetManagement: React.FC = () => {
                           <div className="absolute top-1/2 left-0 w-full h-1.5 -translate-y-1/2 bg-[#E5E7EB] rounded-full" />
                           {/* Progress line */}
                           <div
-                            className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-full"
+                            className="absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full"
                             style={{ width: "100%", background: "linear-gradient(90deg, #AFD5FF 0%, #5C9EEA 45%, #009224 100%)", }} />
                           {/* Dots */}
                           <div className="absolute left-[6%] top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#AFD5FF]" />
@@ -394,14 +394,14 @@ const AssetManagement: React.FC = () => {
                           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#009224]" />
                         </div>
                         {/* Labels */}
-                        <div className="relative mt-4 h-4">
-                          <span className="absolute left-[6%] -translate-x-1/2 text-sm text-[#3F3F3F]">
+                        <div className="relative mt-2 h-4">
+                          <span className="absolute left-[7%] -translate-x-1/2 text-sm text-[#4F4F4F]">
                             Acquisition
                           </span>
-                          <span className="absolute left-[28%] -translate-x-1/2 text-sm text-[#3F3F3F]">
+                          <span className="absolute left-[28%] -translate-x-1/2 text-sm text-[#4F4F4F]">
                             Operation
                           </span>
-                          <span className="absolute left-[50%] -translate-x-1/2 text-sm text-[#3F3F3F]">
+                          <span className="absolute left-[50%] -translate-x-1/2 text-sm text-[#4F4F4F]">
                             Maintenance
                           </span>
                         </div>
@@ -414,14 +414,14 @@ const AssetManagement: React.FC = () => {
                 ))}
               </div>
               <div className="p-6 pt-4 pb-5 flex justify-end">
-                <button className="flex items-center gap-2 text-sm font-medium text-[#414651] border border-[#D5D7DA] px-4 py-2 rounded-lg">
+                <button className="flex items-center gap-2 text-sm font-semibold text-[#414651] border border-[#D5D7DA] px-4 py-2 rounded-lg">
                   View all →
                 </button>
               </div>
             </div>
 
             <div className="lg:col-span-3 bg-white rounded-xl border border-[#D3D3D3] shadow-sm">
-              <h2 className="text-lg font-semibold text-[#181D27] mb-5 pt-5 pl-6">Ledger</h2>
+              <h2 className="text-md font-semibold text-[#181D27] mb-5 pt-5 pl-6">Ledger</h2>
               <hr className="border-[#D3D3D3]" />
               <div className="overflow-x-auto">
                 <table className="w-full">
@@ -442,7 +442,7 @@ const AssetManagement: React.FC = () => {
                     {ledgerEntries.map((entry, idx) => (
                       <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
                         <td className="py-3.5 px-3 text-xs text-[#535862]">{entry.date}</td>
-                        <td className="py-3.5 px-3 text-xs text-[#535862]">{entry.transactionId}</td>
+                        <td className="py-3.5 px-4 text-xs text-[#535862]">{entry.transactionId}</td>
                         <td className="py-3.5 px-3">
                           <div className="flex flex-col">
                             <span className="text-xs text-[#535862]">

@@ -9,6 +9,7 @@ interface StatsCard {
     bgColor: string;
     iconColor: string;
     badgeColor: string;
+    valueColor?: string;
 }
 
 interface ProjectCard {
@@ -37,9 +38,10 @@ const InvestorPartnershipDashboard: React.FC = () => {
             value: '24',
             label: 'Projects Viewed',
             badge: 'Last 30 days',
-            bgColor: 'bg-[#F5F5F5]',    
+            bgColor: 'bg-[#F5F5F5]',
             iconColor: 'text-[#C69A31]',
-            badgeColor: 'text-[#656565]'
+            badgeColor: 'text-[#656565]',
+            // No valueColor - will use default
         },
         {
             icon: <Heart className="w-5 h-5" />,
@@ -48,25 +50,28 @@ const InvestorPartnershipDashboard: React.FC = () => {
             badge: 'Active',
             bgColor: 'bg-[#F5F5F5]',
             iconColor: 'text-[#C69A31]',
-            badgeColor: 'text-[#656565]'
+            badgeColor: 'text-[#656565]',
+            // No valueColor - will use default
         },
         {
             icon: <Target className="w-5 h-5" />,
             value: '12',
             label: 'Matched Projects',
             badge: 'AI Matched',
-            bgColor: 'bg-[#FFF9E6]',     
+            bgColor: 'bg-[#FFF9E6]',
             iconColor: 'text-[#C69A31]',
-            badgeColor: 'text-[#C69A31]'
+            badgeColor: 'text-[#C69A31]',
+            valueColor: 'text-[#C69A31]'
         },
         {
             icon: <Wallet className="w-5 h-5" />,
             value: '₹25 Cr',
             label: 'Investment Capacity',
             badge: 'Available',
-            bgColor: 'bg-[#E8F5E9]',            
+            bgColor: 'bg-[#E8F5E9]',
             iconColor: 'text-[#2E7D32]',
-            badgeColor: 'text-[#2E7D32]'
+            badgeColor: 'text-[#2E7D32]',
+            valueColor: 'text-[#2E7D32]'
         }
     ];
 
@@ -161,7 +166,7 @@ const InvestorPartnershipDashboard: React.FC = () => {
                                     </span>
                                 </div>
                                 {/* Value */}
-                                <div className="text-[28px] font-semibold text-[#0A142F] leading-tight">
+                                <div className={`text-[28px] font-semibold ${card.valueColor || 'text-[#0A142F]'} leading-tight`}>
                                     {card.value}
                                 </div>
                                 {/* Label */}
@@ -175,138 +180,140 @@ const InvestorPartnershipDashboard: React.FC = () => {
 
                     {/* Recommended header */}
                     <div className="bg-[#FCFCFC]">
-                    <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 max-w-[1600px] mx-auto px-6 lg:px-8 py-8 ">
-                        <div>
-                            <h2 className="text-lg lg:text-xl font-semibold text-[#000A35]">
-                                Recommended Based on Your Preferences
-                            </h2>
-                            <div className="mt-2 inline-flex px-3 py-1 rounded-md bg-[#C69A31] text-[#FFFFFF] text-sm font-medium">
-                                <span className="text-xs">OT MATCHED</span>
-                            </div>
-                            <span className="text-sm text-[#656565]">These projects align with your investment profile</span>
-                        </div>
-
-                        <div className="ml-auto flex gap-3">
-                            <button
-                                className={`px-4 py-2 rounded-lg text-sm font-medium bg-white border-2 border-[#C69A31] text-[#C69A31] `}>
-                                View All Projects
-                            </button>
-                            <button
-                                className={`px-4 py-2 rounded-lg text-sm font-medium bg-white border-1 border-[#E5E5E5] text-[#E5E5E5]' : 'bg-white border border-gray-200 text-slate-700'}`}>
-                                My Applications
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Projects grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 max-w-[1600px] mx-auto px-6 lg:px-8 py-8">
-                        {projectCards.map((project) => (
-                            <article key={project.id} className="rounded-xl border bg-white border-[#E5E5E5] overflow-hidden shadow-sm  transition-all duration-200">
-                                {/* image */}
-                                <div className="relative h-48 md:h-52 lg:h-48 xl:h-56 bg-slate-100">
-                                    <img
-                                        src={project.image}
-                                        alt={project.title}
-                                        className="w-full h-full object-cover"/>
-
-                                    {/* badges */}
-                                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                                        {project.badges.map((b, idx) => (
-                                            <span
-                                                key={idx}
-                                                className={`${b.color} text-xs font-medium px-2 py-1 rounded-md `}
-                                                style={b.color.includes('border') ? { padding: '6px 10px' } : undefined}>
-                                                {b.label}
-                                            </span>
-                                        ))}
+                        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 max-w-[1600px] mx-auto px-6 lg:px-8 py-8 ">
+                            <div>
+                                <h2 className="text-lg lg:text-xl font-semibold text-[#000A35]">
+                                    Recommended Based on Your Preferences
+                                </h2>
+                                <div className="mt-2 flex items-center gap-2">
+                                    <div className="inline-flex px-3 py-1 rounded-md bg-[#C69A31] text-[#FFFFFF] text-sm font-medium">
+                                        <span className="text-xs">OT MATCHED</span>
                                     </div>
-
-                                    {/* rating pill */}
-                                    <div className="absolute top-3 right-3">
-                                        <div className="bg-white px-3 py-1 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm">
-                                            <span className="text-[#C69A31] ">★</span>
-                                            <span className='text-[#000A35]'>{project.rating}</span>
-                                        </div>
-                                    </div>
+                                    <span className="text-sm text-[#656565]">These projects align with your investment profile</span>
                                 </div>
+                            </div>
 
-                                {/* content */}
-                                <div className="p-5">
-                                    <div className="flex items-start gap-2">
-                                        <MapPin size={16} className="text-[#C69A31]" />
-                                        <div>
-                                            <div className="text-sm font-semibold text-[#000A35]">{project.location}</div>
-                                        </div>
-                                    </div>
+                            <div className="ml-auto flex gap-3">
+                                <button
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium bg-white border-2 border-[#C69A31] text-[#C69A31] `}>
+                                    View All Projects
+                                </button>
+                                <button
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium bg-white border-1 border-[#E5E5E5] text-[#E5E5E5]' : 'bg-white border border-gray-200 text-slate-700'}`}>
+                                    My Applications
+                                </button>
+                            </div>
+                        </div>
 
-                                    <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
-                                        <div>
-                                            <div className="text-xs text-[#656565]">Ticket Size</div>
-                                            <div className="text-sm font-semibold text-[#000A35]">{project.ticketSize}</div>
-                                        </div>
-                                        <div>
-                                            <div className="text-xs text-[#656565]">Partnership Type</div>
-                                            <div className="text-sm font-semibold text-[#000A35]">{project.partnershipType}</div>
-                                        </div>
-                                        <div>
-                                            <div className="text-xs text-[#656565]">Expected Returns</div>
-                                            <div className="text-sm font-semibold text-[#2E7D32]">{project.expectedReturns}</div>
-                                        </div>
-                                        <div>
-                                            <div className="text-xs text-[#656565]">Timeline</div>
-                                            <div className="text-sm font-semibold text-[#000A35]">{project.timeline}</div>
-                                        </div>
-                                    </div>
+                        {/* Projects grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 max-w-[1600px] mx-auto px-6 lg:px-8 py-8">
+                            {projectCards.map((project) => (
+                                <article key={project.id} className="rounded-xl border bg-white border-[#E5E5E5] overflow-hidden shadow-sm  transition-all duration-200">
+                                    {/* image */}
+                                    <div className="relative h-48 md:h-52 lg:h-48 xl:h-56 bg-slate-100">
+                                        <img
+                                            src={project.image}
+                                            alt={project.title}
+                                            className="w-full h-full object-cover" />
 
-                                    {/* funding */}
-                                    <div className="mt-4">
-                                        <div className="flex items-center justify-between text-xs text-[#656565] mb-2">
-                                            <span>Funding Status</span>
-                                            <span className="text-xs font-semibold text-[#C69A31]">{project.fundingLabel}</span>
-                                        </div>
-                                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-[#C69A31] "
-                                                style={{ width: `${project.fundingStatus}%` }}/>
-                                        </div>
-                                        <div className="text-xs text-slate-500 mt-2">{project.seekingAmount}</div>
-                                    </div>
-
-                                    {/* highlights */}
-                                    <div className="mt-4">
-                                        <div className="text-xs font-semibold text-[#000A35] mb-2">Key Highlights:</div>
-                                        <div className="space-y-2">
-                                            {project.highlights.map((h, i) => (
-                                                <div key={i} className="flex items-center gap-3">
-                                                    <div className="w-2 h-2 rounded-full border-2 border-[#C69A31]" />
-                                                    <div className="text-xs text-[#656565]">{h}</div>
-                                                </div>
+                                        {/* badges */}
+                                        <div className="absolute top-3 left-3 flex items-center gap-2">
+                                            {project.badges.map((b, idx) => (
+                                                <span
+                                                    key={idx}
+                                                    className={`${b.color} text-xs font-medium px-2 py-1 rounded-md `}
+                                                    style={b.color.includes('border') ? { padding: '6px 10px' } : undefined}>
+                                                    {b.label}
+                                                </span>
                                             ))}
                                         </div>
-                                    </div>
 
-                                    {/* info box */}
-                                    <div className="mt-4">
-                                        <div className="bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-3 flex items-start gap-3 text-xs text-slate-600">
-                                            <Shield size={16} className="text-[#656565]" />
-                                            <div className='text-[#656565]'>{project.detailInfo}</div>
+                                        {/* rating pill */}
+                                        <div className="absolute top-3 right-3">
+                                            <div className="bg-white px-3 py-1 rounded-lg flex items-center gap-2 text-sm font-semibold shadow-sm">
+                                                <span className="text-[#C69A31] ">★</span>
+                                                <span className='text-[#000A35]'>{project.rating}</span>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    {/* actions */}
-                                    <div className="mt-4 flex items-center gap-3">
-                                        <button className="flex-1 bg-[#C69A31] text-white py-3 rounded-lg font-semibold text-sm transition-colors">
-                                            Express Interest
-                                        </button>
-                                        <button className="w-10 h-10 rounded-md border border-[#E5E5E5] flex items-center justify-center bg-white">
-                                            <Share2 size={18} className="text-[#656565]" />
-                                        </button>
+                                    {/* content */}
+                                    <div className="p-5">
+                                        <div className="flex items-start gap-2">
+                                            <MapPin size={16} className="text-[#C69A31]" />
+                                            <div>
+                                                <div className="text-sm font-semibold text-[#000A35]">{project.location}</div>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
+                                            <div>
+                                                <div className="text-xs text-[#656565]">Ticket Size</div>
+                                                <div className="text-sm font-semibold text-[#000A35]">{project.ticketSize}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-xs text-[#656565]">Partnership Type</div>
+                                                <div className="text-sm font-semibold text-[#000A35]">{project.partnershipType}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-xs text-[#656565]">Expected Returns</div>
+                                                <div className="text-sm font-semibold text-[#2E7D32]">{project.expectedReturns}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-xs text-[#656565]">Timeline</div>
+                                                <div className="text-sm font-semibold text-[#000A35]">{project.timeline}</div>
+                                            </div>
+                                        </div>
+
+                                        {/* funding */}
+                                        <div className="mt-4">
+                                            <div className="flex items-center justify-between text-xs text-[#656565] mb-2">
+                                                <span>Funding Status</span>
+                                                <span className="text-xs font-semibold text-[#C69A31]">{project.fundingLabel}</span>
+                                            </div>
+                                            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                <div
+                                                    className="h-full bg-[#C69A31] "
+                                                    style={{ width: `${project.fundingStatus}%` }} />
+                                            </div>
+                                            <div className="text-xs text-slate-500 mt-2">{project.seekingAmount}</div>
+                                        </div>
+
+                                        {/* highlights */}
+                                        <div className="mt-4">
+                                            <div className="text-xs font-semibold text-[#000A35] mb-2">Key Highlights:</div>
+                                            <div className="space-y-2">
+                                                {project.highlights.map((h, i) => (
+                                                    <div key={i} className="flex items-center gap-3">
+                                                        <div className="w-2 h-2 rounded-full border-2 border-[#C69A31]" />
+                                                        <div className="text-xs text-[#656565]">{h}</div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* info box */}
+                                        <div className="mt-4">
+                                            <div className="bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-3 flex items-start gap-3 text-xs text-slate-600">
+                                                <Shield size={16} className="text-[#656565]" />
+                                                <div className='text-[#656565]'>{project.detailInfo}</div>
+                                            </div>
+                                        </div>
+
+                                        {/* actions */}
+                                        <div className="mt-4 flex items-center gap-3">
+                                            <button className="flex-1 bg-[#C69A31] text-white py-3 rounded-lg font-semibold text-sm transition-colors">
+                                                Express Interest
+                                            </button>
+                                            <button className="w-10 h-10 rounded-md border border-[#E5E5E5] flex items-center justify-center bg-white">
+                                                <Share2 size={18} className="text-[#656565]" />
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            </article>
-                        ))}
-                    </div>
-                    <div className="h-10" />
+                                </article>
+                            ))}
+                        </div>
+                        <div className="h-10" />
                     </div>
                 </div>
             </div>

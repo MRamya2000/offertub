@@ -81,7 +81,7 @@ const Residential = () => {
     return `₹${numPrice.toLocaleString()}/Sq Ft`;
   };
 
-  // Handle image error - only fires once per image
+  // Handle image error 
   const handleImageError = (propertyId: number) => {
     if (!failedImages.has(propertyId)) {
       setFailedImages(prev => new Set(prev).add(propertyId));

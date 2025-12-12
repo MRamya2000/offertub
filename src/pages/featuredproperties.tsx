@@ -54,7 +54,7 @@ export default function FeaturedPropertiesPage() {
         <div className="w-full min-h-screen flex bg-[#F5F6FA]">
             {/* Content Area - Optimized responsive margin for all resolutions */}
             <div className="ml-0 sm:ml-0 md:ml-[200px] lg:ml-[250px] xl:ml-[250px] flex-1 p-4 sm:p-5 md:p-6">
-                <h2 className="text-[18px] font-semibold text-[#1A1A1A] mb-5">Featured</h2>
+                <h2 className="text-[18px] font-semibold text-[#00082A] mb-5">Featured</h2>
 
                 {/* Property Cards Grid - Optimized for 1440px and all resolutions */}
                 <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
@@ -106,12 +106,12 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
                     <img
                         src={image}
                         alt={title}
-                        className="w-full h-[180px] object-cover rounded-[8px]"
+                        className="w-full h-[180px] object-cover rounded-[10px]"
                     />
 
                     {/* Badge - Positioned at top-left corner of image */}
                     <div className="absolute -top-5 -left-5">
-                        <div className="text-white text-[9px] font-semibold px-3 py-2 leading-tight whitespace-pre-line shadow-sm rounded-tl-[4px] rounded-br-[4px] bg-gradient-to-b from-[#2E7D32] to-[#4CAF50]">
+                        <div className="text-white text-[9px] font-semibold px-3 py-2 leading-tight whitespace-pre-line shadow-sm rounded-tl-[4px] rounded-br-[12px] bg-gradient-to-b from-[#2E7D32] to-[#4CAF50]">
                             {badge}
                         </div>
                     </div>
@@ -119,15 +119,15 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
 
                 {/* Property Details */}
                 <div className="flex-1 px-0 sm:px-4 pt-1 pb-3">
-                    <p className="text-[11px] text-[#8A8A8A] mb-1">{category}</p>
+                    <p className="text-[11px] text-[#656565] mb-1">{category}</p>
                     <h3 className="text-[15px] font-semibold text-[#000A35] mb-2.5 line-clamp-1">{title}</h3>
                     
                     {/* Bedroom/Bath Tags */}
                     <div className="flex gap-2 mb-3 flex-wrap">
-                        <span className="bg-[#000A35] text-white text-[10px] font-medium px-2.5 py-1 rounded-[8px] whitespace-nowrap">
+                        <span className="bg-[#000A35] text-white text-[10px] font-medium px-2.5 py-1 rounded-[12px] whitespace-nowrap">
                             {bedrooms} Bedroom
                         </span>
-                        <span className="bg-[#000A35] text-white text-[10px] font-medium px-2.5 py-1 rounded-[8px] whitespace-nowrap">
+                        <span className="bg-[#000A35] text-white text-[10px] font-medium px-2.5 py-1 rounded-[12px] whitespace-nowrap">
                             {bathrooms} Bath
                         </span>
                     </div>
@@ -135,9 +135,9 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
                     {/* Area with Icon */}
                     <div className="flex items-center gap-2 mb-1">
                         <img src="assets/images/PixelarticonsScale.svg" alt="Area Icon" className="w-[14px] h-[12px]" />
-                        <span className="text-[12px] text-[#4A4A4A]">{area}</span>
+                        <span className="text-[12px] text-[#808080]">{area}</span>
                     </div>
-                    <p className="text-[11px] text-[#8A8A8A] mb-3">{pricePerSqFt}</p>
+                    <p className="text-[11px] text-[#808080] mb-3">{pricePerSqFt}</p>
 
                     {/* Total Price */}
                     <p className="text-[20px] font-bold text-[#000A35]">{totalPrice}</p>
@@ -166,15 +166,15 @@ const PropertyCard: React.FC<PropertyCardProps> = ({
                         <div className="flex flex-col lg:flex-row lg:justify-between gap-2 lg:gap-0">
                             <div className="flex items-center gap-1.5 mb-0.5">
                                 <Calendar size={12} className="text-[#2E7D32]" />
-                                <p className="text-[10px] text-[#6B6B6B] font-medium">{yearlyReturn}</p>
+                                <p className="text-[10px] text-[#656565] font-medium">{yearlyReturn}</p>
                             </div>
                             
                             {/* Button - Responsive width */}
-                            <button className="bg-[#2E7D32] hover:bg-[#159C5F] text-white text-[11px] font-semibold px-4 py-2 rounded-[6px] transition-colors whitespace-nowrap w-full lg:w-auto lg:ml-3">
+                            <button className="bg-[#2E7D32] hover:bg-[#159C5F] text-white text-[11px] font-semibold px-4 py-2 rounded-[8px] transition-colors whitespace-nowrap w-full lg:w-auto lg:ml-3">
                                 INVEST NOW
                             </button>
                         </div>
-                        <p className="text-[9px] text-[#8A8A8A] leading-tight mt-2">• {taxBenefit}</p>
+                        <p className="text-[9px] text-[#656565] leading-tight mt-2">• {taxBenefit}</p>
                     </div>
                 </div>
             </div>

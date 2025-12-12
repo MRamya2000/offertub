@@ -35,7 +35,7 @@ const StatsSection = () => {
         {
             label: "Total Properties",
             value: "156",
-            bgColor: "bg-[#E8E8E8]",
+            bgColor: "bg-[#EBEBEB]",
             border: "border border-[#E8C46833]"
         },
         {
@@ -49,7 +49,7 @@ const StatsSection = () => {
         {
             label: "Clear Titles",
             value: "98%",
-            bgColor: "bg-[#E8E8E8]",
+            bgColor: "bg-[#EBEBEB]",
             border: "border border-[#E8C46833]"
         },
         {
@@ -209,14 +209,14 @@ const UDSPropertyCard: React.FC<UDSPropertyCardProps> = ({
 
                 {/* UDS Badge - Bottom Left */}
                 <div className="absolute bottom-3 left-3">
-                    <span className=" text-white text-[10px] font-semibold px-2.5 py-1 rounded-[4px] bg-gradient-to-b from-[#C69A31] to-[#E8C468]">
+                    <span className=" text-white text-[10px] font-semibold px-2.5 py-2 rounded-[6px] bg-gradient-to-b from-[#C69A31] to-[#E8C468]">
                         {badge}
                     </span>
                 </div>
 
                 {/* Appreciation Badge - Bottom Right */}
                 <div className="absolute bottom-3 right-3">
-                    <span className="bg-[#2E7D32E5] text-white text-[10px] font-semibold px-2.5 py-1 rounded-[4px] flex items-center gap-1">
+                    <span className="bg-[#2E7D32E5] text-white text-[10px] font-semibold px-2.5 py-1 rounded-[5px] flex items-center gap-1">
                         <TrendingUp size={10} />
                         {appreciationBadge}
                     </span>

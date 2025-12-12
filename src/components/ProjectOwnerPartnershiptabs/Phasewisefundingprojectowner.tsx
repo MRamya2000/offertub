@@ -49,18 +49,18 @@ const STEP7_PhaseFunding: React.FC<Step7Props> = ({
 
     return (
         <div className="space-y-8">
-            <div>
-                <h2 className="text-xl font-bold text-gray-900">Stage/Phase-wise Funding Requirement</h2>
+            {/* <div>
+                <h2 className="text-xl font-bold text-[#000A35]">Stage/Phase-wise Funding Requirement</h2>
                 <p className="text-sm text-gray-500 mt-1">Break down your funding needs by project stage</p>
-            </div>
+            </div> */}
 
             <div className="space-y-4">
                 {phases.map((phase, index) => (
-                    <div key={phase.id} className="border border-gray-200 rounded-lg p-6">
-                        <h3 className="text-base font-semibold text-gray-900 mb-4">{phase.name}</h3>
+                    <div key={phase.id} className="border border-[#E5E5E5] rounded-lg p-6 bg-white space-y-4">
+                        <h3 className="text-base font-semibold text-[#000A35] mb-4">{phase.name}</h3>
                         <div className="grid grid-cols-2 gap-6">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#000A35] mb-2">
                                     Funding Required (₹)
                                 </label>
                                 <input
@@ -68,11 +68,11 @@ const STEP7_PhaseFunding: React.FC<Step7Props> = ({
                                     placeholder="Amount needed for this phase"
                                     value={phase.fundingRequired}
                                     onChange={(e) => updatePhase(index, 'fundingRequired', e.target.value)}
-                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31]"
+                                    className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31]"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#000A35] mb-2">
                                     Duration (months)
                                 </label>
                                 <input
@@ -80,7 +80,7 @@ const STEP7_PhaseFunding: React.FC<Step7Props> = ({
                                     placeholder="Timeline for this phase"
                                     value={phase.duration}
                                     onChange={(e) => updatePhase(index, 'duration', e.target.value)}
-                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31]"
+                                    className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31]"
                                 />
                             </div>
                         </div>
@@ -90,7 +90,7 @@ const STEP7_PhaseFunding: React.FC<Step7Props> = ({
                 <button
                     type="button"
                     onClick={addCustomPhase}
-                    className="w-full py-3 border-2 border-dashed border-[#C69A31] rounded-lg text-[#C69A31] font-medium hover:bg-[#FFF9E6] transition"
+                    className="w-full py-3 border-2  border-[#C69A31] rounded-lg text-[#C69A31] font-medium hover:bg-[#FFF9E6] transition"
                 >
                     + Add Custom Phase
                 </button>

@@ -25,7 +25,7 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
                 <p className="text-sm text-gray-500 mb-8">Tell us about your investment experience</p>
 
                 {/* Real Estate Experience */}
-                <div className="mb-8 p-6 bg-white border border-gray-200 rounded-lg">
+                <div className="mb-8 p-6 bg-white border border-[#E5E5E5] rounded-lg">
                     <h3 className="text-base font-semibold text-[#000A35] mb-6">Real Estate Experience</h3>
 
                     <div className="grid grid-cols-2 gap-6 mb-6">
@@ -77,7 +77,7 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
                                 return (
                                     <label
                                         key={type}
-                                        className="flex items-center gap-3 p-3 bg-[#F5F5F5] rounded-lg border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
+                                        className="flex items-center gap-3 p-3 bg-[#F5F5F5] rounded-lg border border-[#E5E5E5] cursor-pointer hover:bg-gray-100 transition-colors"
                                     >
                                         {/* Custom Checkbox */}
                                         <div
@@ -101,7 +101,7 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
                 </div>
 
                 {/* Professional Background */}
-                <div className="mb-8 p-6 bg-white border border-gray-200 rounded-lg">
+                <div className="mb-8 p-6 bg-white border border-[#E5E5E5] rounded-lg">
                     <h3 className="text-base font-semibold text-[#000A35] mb-6">Professional Background</h3>
 
                     <div className="mb-6">
@@ -144,7 +144,7 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
                                 return (
                                     <label
                                         key={industry}
-                                        className="flex items-center gap-3 p-3 bg-[#F5F5F5] rounded-lg border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
+                                        className="flex items-center gap-3 p-3 bg-[#F5F5F5] rounded-lg border border-[#E5E5E5] cursor-pointer hover:bg-gray-100 transition-colors"
                                     >
                                         {/* Custom Checkbox */}
                                         <div
@@ -169,14 +169,14 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
 
 
                 {/* Investment Philosophy */}
-                <div className="mb-8 p-6 border border-gray-200 rounded-lg bg-white">
+                <div className="mb-8 p-6 border border-[#E5E5E5] rounded-lg bg-white">
                     <h3 className="text-base font-semibold text-[#000A35] mb-6">
                         Investment Philosophy
                     </h3>
 
                     <div className="space-y-4">
                         {/* Conservative */}
-                        <div className="p-4 rounded-lg border-2 bg-white border-gray-200 hover:border-gray-300 transition-all">
+                        <div className="p-4 rounded-lg border-2 bg-white border-[#E5E5E5] hover:border-gray-300 transition-all">
                             <div className="flex items-start gap-3">
 
                                 {/* Icon Box */}
@@ -199,7 +199,7 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
                         </div>
 
                         {/* Moderate */}
-                        <div className="p-4 rounded-lg border-2 bg-white border-gray-200 hover:border-gray-300 transition-all">
+                        <div className="p-4 rounded-lg border-2 bg-white border-[#E5E5E5] hover:border-gray-300 transition-all">
                             <div className="flex items-start gap-3">
 
                                 {/* Icon */}
@@ -222,7 +222,7 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
                         </div>
 
                         {/* Aggressive */}
-                        <div className="p-4 rounded-lg border-2 bg-white border-gray-200 hover:border-gray-300 transition-all">
+                        <div className="p-4 rounded-lg border-2 bg-white border-[#E5E5E5] hover:border-gray-300 transition-all">
                             <div className="flex items-start gap-3">
 
                                 {/* Icon */}
@@ -262,7 +262,7 @@ const Step6_ExperienceBackground: React.FC<Step6Props> = ({ formData, onInputCha
                             ].map((priority, index) => (
                                 <div
                                     key={priority}
-                                    className="flex items-center gap-3 p-3 bg-[#F5F5F5] rounded-lg border border-gray-200"
+                                    className="flex items-center gap-3 p-3 bg-[#F5F5F5] rounded-lg border border-[#E5E5E5]"
                                 >
                                     <div className="w-6 h-6 bg-[#D4A953] text-white rounded-full flex items-center justify-center text-xs font-semibold">
                                         {index + 1}

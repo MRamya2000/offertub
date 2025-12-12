@@ -25,7 +25,7 @@ import Partnerships from "./pages/Partnerships.tsx";
 function AppContent() {
   const location = useLocation();
   const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
-  const hideFooter = location.pathname === "/project-partnership-investor";
+  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
   const [isOpen, setIsOpen] = useState(true);
 
   return (

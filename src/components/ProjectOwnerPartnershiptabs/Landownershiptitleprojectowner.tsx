@@ -1,5 +1,5 @@
 import React from 'react';
-import { Upload } from 'lucide-react';
+import { Upload, FileText , Shield } from 'lucide-react';
 
 interface Step3Props {
     formData: {
@@ -27,28 +27,32 @@ const STEP3_LandOwnership: React.FC<Step3Props> = ({
     onPrevious,
 }) => {
     const ownershipTypes = [
-        { 
-            value: 'outright', 
-            label: 'Outright Ownership', 
+        {
+            value: 'outright',
+            label: 'Outright Ownership',
             tag: 'Most Preferred',
             tagColor: 'text-green-600',
             description: 'Full ownership with clear title',
+            description2: 'Most Preferred',
             highlight: true
         },
-        { 
-            value: 'joint', 
-            label: 'Joint Development (JD)', 
-            description: 'Agreement with landowner'
+        {
+            value: 'joint',
+            label: 'Joint Development (JD)',
+            description: 'Agreement with landowner',
+            description2: 'JD Agreement Required',
         },
-        { 
-            value: 'leasehold', 
-            label: 'Leasehold', 
-            description: 'Long-term lease/rental' 
+        {
+            value: 'leasehold',
+            label: 'Leasehold',
+            description: 'Long-term lease/rental',
+            description2: 'Lease Period Required',
         },
-        { 
-            value: 'poa', 
-            label: 'Power of Attorney', 
-            description: 'Granted with Irrevoc. Only with documentation'
+        {
+            value: 'poa',
+            label: 'Power of Attorney',
+            description: 'Granted with Irrevoc. Only with documentation',
+            description2: 'GPA/SPA Documentation',
         },
     ];
 
@@ -85,92 +89,101 @@ const STEP3_LandOwnership: React.FC<Step3Props> = ({
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div>
-                <h2 className="text-xl font-bold text-gray-900">Land Ownership & Title</h2>
-                <p className="text-sm text-gray-500 mt-1">Clear land title is crucial for investor confidence</p>
-            </div>
-
             {/* Warning Banner */}
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3">
-                <span className="text-yellow-600 text-xl">⚠️</span>
+            <div className="bg-[#FFF9E6] border border-[#E8C46866] rounded-lg p-4 flex items-start gap-3">
+                <Shield className="text-yellow-600 w-5 h-5 mt-1" />
                 <div>
-                    <p className="text-sm font-medium text-yellow-800">Document with Shield</p>
-                    <p className="text-xs text-yellow-700 mt-1">
+                    <p className="text-sm font-medium text-[#000A35]">Document with Shield</p>
+                    <p className="text-xs text-[#000A35] mt-1">
                         Clean and title is crucial for required confidence. Please provide accurate information.
                     </p>
                 </div>
             </div>
 
             {/* Ownership Structure */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Ownership Structure</h3>
-                
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Ownership Structure</h3>
+
                 <div className="grid grid-cols-2 gap-4">
                     {ownershipTypes.map((option) => (
                         <div
                             key={option.value}
                             onClick={() => onInputChange('ownershipStructure', option.value)}
-                            className={`relative p-4 border-2 rounded-lg cursor-pointer transition ${
-                                formData.ownershipStructure === option.value
+                            className={`relative p-4 border-2 rounded-lg cursor-pointer transition ${formData.ownershipStructure === option.value
                                     ? 'border-[#C69A31] bg-[#FFF9E6]'
-                                    : 'border-gray-200 hover:border-gray-300'
-                            } ${option.highlight ? 'bg-yellow-50' : ''}`}
+                                    : 'border-[#E5E5E5] hover:border-gray-300'
+                                } ${option.highlight ? 'bg-[#FFF9E6] ' : ''}`}
                         >
                             {option.tag && (
                                 <span className={`absolute top-2 right-2 text-xs font-medium ${option.tagColor}`}>
                                     {option.tag}
                                 </span>
                             )}
-                            <div className="text-sm font-semibold text-gray-900 mb-1">{option.label}</div>
-                            <div className="text-xs text-gray-500">{option.description}</div>
+                            <div className="text-sm font-semibold text-[#000A35] mb-1">{option.label}</div>
+                            <div className="text-xs text-gray-500 mb-1">{option.description}</div>
+                            <div className="text-[10.33px] text-[#C69A31]">{option.description2}</div>
                         </div>
                     ))}
                 </div>
             </div>
 
             {/* Title Clearance Status */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Title Clearance Status</h3>
-                
-                <div className="space-y-3">
-                    {titleClearanceOptions.map((option) => (
-                        <label
-                            key={option.value}
-                            className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
-                        >
-                            <input
-                                type="checkbox"
-                                checked={(formData.titleClearanceStatus || []).includes(option.value)}
-                                onChange={() => toggleTitleClearance(option.value)}
-                                className="w-4 h-4 text-[#C69A31] border-gray-300 rounded focus:ring-[#C69A31]"
-                            />
-                            <span className="text-sm text-gray-900">{option.label}</span>
-                        </label>
-                    ))}
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Title Clearance Status</h3>
+
+                <label className="block text-sm font-medium text-[#000A35] mb-3">
+                    Title Clearance Status (Multi-select)
+                </label>
+
+                <div className="grid grid-cols-2 gap-3">
+                    {titleClearanceOptions.map((option) => {
+                        const isSelected = (formData.titleClearanceStatus || []).includes(option.value);
+
+                        return (
+                            <label
+                                key={option.value}
+                                className="flex items-center gap-3 p-3 bg-[#F5F5F5] rounded-lg border border-[#E5E5E5] cursor-pointer hover:bg-gray-100 transition-colors"
+                            >
+                                {/* Custom Checkbox */}
+                                <div
+                                    onClick={() => toggleTitleClearance(option.value)}
+                                    className={`w-5 h-5 flex items-center justify-center border rounded 
+                        ${isSelected
+                                            ? 'bg-[#5E5E5E] border-[#5E5E5E]'
+                                            : 'bg-white border-gray-300'
+                                        }`}
+                                ></div>
+
+                                <span className="text-sm text-[#000A35]">{option.label}</span>
+                            </label>
+                        );
+                    })}
                 </div>
+
             </div>
 
             {/* Key Land Documents */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Key Land Documents</h3>
-                
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Key Land Documents</h3>
+
                 <div className="space-y-4">
                     {documents.map((doc) => {
                         const file = formData[doc.field as keyof typeof formData] as File | null;
-                        
+
                         return (
-                            <div key={doc.field} className="border border-gray-200 rounded-lg p-4">
+                            <div key={doc.field} className="border border-[#E5E5E5] rounded-lg p-4">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        <div className="text-gray-400">
+                                        {/* <div className="text-gray-400">
                                             📄
-                                        </div>
+                                        </div> */}
+                                        <FileText className="text-[#656565] w-5 h-5" />  
                                         <div>
-                                            <div className="text-sm font-medium text-gray-900">{doc.label}</div>
+                                            <div className="text-sm font-medium text-[#000A35]">{doc.label}</div>
                                             <div className="text-xs text-gray-500">{doc.size}</div>
                                         </div>
                                     </div>
-                                    
+
                                     <label className="cursor-pointer">
                                         <input
                                             type="file"
@@ -184,7 +197,7 @@ const STEP3_LandOwnership: React.FC<Step3Props> = ({
                                         </div>
                                     </label>
                                 </div>
-                                
+
                                 {file && (
                                     <div className="mt-3 text-xs text-green-600 flex items-center gap-1">
                                         <span>✓</span>

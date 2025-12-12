@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload, FileText, Building2, MapPin, DollarSign, Shield } from 'lucide-react';
 
 interface DocumentItem {
     name: string;
@@ -30,7 +30,7 @@ const STEP13_DocumentVault: React.FC<Step13Props> = ({
     const documentCategories = [
         {
             title: 'Entity Documents',
-            icon: '📋',
+            icon: <Building2 className='w-4 h-4 text-[#C69A31]' />,
             documents: [
                 { key: 'certificateOfIncorporation', name: 'Certificate of Incorporation', required: true },
                 { key: 'gstRegistration', name: 'GST Registration Certificate', required: false },
@@ -40,7 +40,7 @@ const STEP13_DocumentVault: React.FC<Step13Props> = ({
         },
         {
             title: 'Land & Title Documents',
-            icon: '🗺️',
+            icon: <MapPin className='w-4 h-4 text-[#C69A31]' />,
             documents: [
                 { key: 'saleDeed', name: 'Sale Deed / Mother Deed', required: true },
                 { key: 'encumbranceCertificate', name: 'Encumbrance Certificate', required: true },
@@ -53,7 +53,7 @@ const STEP13_DocumentVault: React.FC<Step13Props> = ({
         },
         {
             title: 'Approval & NOC Documents',
-            icon: '✅',
+            icon: <Shield className='w-4 h-4 text-[#C69A31]' />,
             documents: [
                 { key: 'reraRegistration', name: 'RERA Registration Certificate', required: true },
                 { key: 'buildingPlanApproval', name: 'Building Plan Approval', required: true },
@@ -65,7 +65,7 @@ const STEP13_DocumentVault: React.FC<Step13Props> = ({
         },
         {
             title: 'Financial Documents',
-            icon: '💰',
+             icon: <DollarSign className='w-4 h-4 text-[#C69A31]' />,
             documents: [
                 { key: 'financialStatements', name: 'Last 3 Years Financial Statements', required: true },
                 { key: 'bankStatements', name: 'Bank Statements (6 months)', required: true },
@@ -79,7 +79,7 @@ const STEP13_DocumentVault: React.FC<Step13Props> = ({
 
     const handleFileUpload = (key: string, file: File | null) => {
         setUploadedDocs(prev => ({ ...prev, [key]: file }));
-        
+
         const updatedDocuments = { ...formData.documents, [key]: file };
         onInputChange('documents', updatedDocuments);
     };
@@ -93,25 +93,25 @@ const STEP13_DocumentVault: React.FC<Step13Props> = ({
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div>
-                <h2 className="text-xl font-bold text-gray-900">Document Vault</h2>
+            {/* <div>
+                <h2 className="text-xl font-bold text-[#000A35]">Document Vault</h2>
                 <p className="text-sm text-gray-500 mt-1">
                     Upload all required documents - investors review these carefully
                 </p>
-            </div>
+            </div> */}
 
             {/* Progress Banner */}
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <div className="bg-[linear-gradient(180deg,#FFF9E6_0%,#FFFEF9_100%)] border border-[#E8C46866] rounded-lg p-4 pb-10">
                 <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-gray-900">Document Upload Progress</span>
+                    <span className="text-sm font-semibold text-[#000A35]">Document Upload Progress</span>
                     <span className="text-sm font-bold text-[#C69A31]">{calculateProgress()} uploaded</span>
                 </div>
             </div>
 
             {/* Document Categories */}
             {documentCategories.map((category) => (
-                <div key={category.title} className="border border-gray-200 rounded-lg p-6">
-                    <h3 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <div key={category.title} className="border border-[#E5E5E5] rounded-lg p-6">
+                    <h3 className="text-base font-semibold text-[#000A35] mb-4 flex items-center gap-2">
                         <span>{category.icon}</span>
                         {category.title}
                     </h3>
@@ -119,13 +119,13 @@ const STEP13_DocumentVault: React.FC<Step13Props> = ({
                     <div className="space-y-3">
                         {category.documents.map((doc) => {
                             const uploadedFile = uploadedDocs[doc.key];
-                            
+
                             return (
-                                <div key={doc.key} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                <div key={doc.key} className="flex items-center justify-between p-4 bg-[#F5F5F5] rounded-lg border border-[#E5E5E5]">
                                     <div className="flex items-center gap-3">
-                                        <span className="text-gray-400">📄</span>
+                                        <FileText className="text-[#656565] w-5 h-5" />
                                         <div>
-                                            <div className="text-sm font-medium text-gray-900">
+                                            <div className="text-sm font-medium text-[#000A35]">
                                                 {doc.name} {doc.required && <span className="text-red-500">*</span>}
                                             </div>
                                             <div className="text-xs text-gray-500">PDF, Max 20MB</div>

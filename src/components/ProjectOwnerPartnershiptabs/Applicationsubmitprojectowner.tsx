@@ -1,4 +1,5 @@
 import React from 'react';
+import { CircleCheckBigIcon, Clock } from 'lucide-react';  
 
 interface Step15Props {
     applicationReference?: string;
@@ -12,13 +13,13 @@ const STEP15_ApplicationSubmitted: React.FC<Step15Props> = ({
             title: 'Application Submitted',
             date: 'Dec 11, 2024',
             status: 'completed',
-            icon: '✓'
+            icon: <CircleCheckBigIcon  className='w-4 h-4'/>
         },
         {
             title: 'Document Review',
             subtitle: 'In Progress',
             status: 'current',
-            icon: '⏳'
+            icon: <Clock className='w-4 h-4' />
         },
         {
             title: 'Compliance Check',
@@ -54,57 +55,57 @@ const STEP15_ApplicationSubmitted: React.FC<Step15Props> = ({
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50 py-8">
-            <div className="max-w-4xl mx-auto px-6">
+        <div className="min-h-screen bg-gray-50">
+            <div className="  ">
                 {/* Success Card */}
-                <div className="bg-white rounded-lg shadow-xl p-8 mb-8">
-                    <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4">
-                            <span className="text-4xl text-green-600">✓</span>
+                <div className=" p-8 mb-8">
+                    <div className="text-center mb-8  bg-[linear-gradient(180deg,#FFF9E6_0%,#FFFEF9_100%)] border-[#E8C46866] p-6 rounded-xl shadow">
+                        <div className=' '>
+                            <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-full mb-4">
+                                <CircleCheckBigIcon className="w-10 h-10 text-green-600" /> 
+                            </div>
+                            <h1 className="text-3xl font-bold text-[#000A35] mb-2">
+                               Application Under Review
+                            </h1>
+                           
                         </div>
-                        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                            Application Submitted Successfully!
-                        </h1>
-                        <p className="text-gray-600">
-                            Your project listing application is under review
-                        </p>
-                    </div>
 
-                    {/* Reference Number Banner */}
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-8 text-center">
-                        <div className="text-sm text-gray-600 mb-1">Reference Number</div>
-                        <div className="text-xl font-bold text-gray-900">{applicationReference}</div>
-                        <div className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-100 rounded-full">
-                            <span className="text-xs text-yellow-800">⏱️</span>
-                            <span className="text-xs font-medium text-yellow-800">
-                                Review typically completes in 3-5 business days
-                            </span>
+                        {/* Reference Number Banner */}
+                        <div className=" text-center">
+                            <div className='flex flex-row justify-center items-center gap-1 mb-4'>
+                            <div className="text-sm text-[#656565] mb-1">Reference Number:</div>
+                            <div className="text-xs font-bold text-[#C69A31]">{applicationReference}</div>
+                            </div>
+                            <div className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFE6AA] rounded-xl">
+                                <Clock className="w-4 h-4 text-[#C69A31]" />
+                                <span className="text-xs font-medium text-[#000A35]">
+                                    Review typically completes in 3-5 business days
+                                </span>
+                            </div>
                         </div>
                     </div>
 
                     {/* Application Timeline */}
-                    <div className="mb-8">
-                        <h2 className="text-lg font-semibold text-gray-900 mb-4">Application Timeline</h2>
+                    <div className="mb-8 bg-white p-6 rounded-lg shadow">
+                        <h2 className="text-lg font-semibold text-[#000A35] mb-4">Application Timeline</h2>
                         <div className="space-y-4">
                             {timelineSteps.map((step, index) => (
                                 <div key={index} className="flex items-start gap-4">
-                                    <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
-                                        step.status === 'completed'
+                                    <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${step.status === 'completed'
                                             ? 'bg-green-100 text-green-600'
                                             : step.status === 'current'
-                                            ? 'bg-yellow-100 text-yellow-600'
-                                            : 'bg-gray-100 text-gray-400'
-                                    }`}>
+                                                ? 'bg-yellow-100 text-yellow-600'
+                                                : 'bg-gray-100 text-gray-400'
+                                        }`}>
                                         {step.icon}
                                     </div>
                                     <div className="flex-1">
-                                        <div className={`font-medium ${
-                                            step.status === 'completed'
+                                        <div className={`font-medium ${step.status === 'completed'
                                                 ? 'text-green-700'
                                                 : step.status === 'current'
-                                                ? 'text-yellow-700'
-                                                : 'text-gray-500'
-                                        }`}>
+                                                    ? 'text-yellow-700'
+                                                    : 'text-gray-500'
+                                            }`}>
                                             {step.title}
                                         </div>
                                         {step.subtitle && (
@@ -120,13 +121,13 @@ const STEP15_ApplicationSubmitted: React.FC<Step15Props> = ({
                     </div>
 
                     {/* What Happens Next */}
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                        <h3 className="text-base font-semibold text-gray-900 mb-3">What happens next?</h3>
+                    <div className="bg-[#E3F2FD] border border-[#1976D2] border-l-4 rounded-lg p-6">
+                        <h3 className="text-base font-semibold text-[#000A35] mb-3">What happens next?</h3>
                         <ul className="space-y-2">
                             {nextSteps.map((step, index) => (
-                                <li key={index} className="flex items-start gap-2 text-sm text-gray-700">
+                                <li key={index} className="flex items-start gap-2 text-sm text-[#000A35]">
                                     <span className="text-blue-600 mt-0.5">•</span>
-                                    <span>{step}</span>
+                                    <span className='text-[#656565]'>{step}</span>
                                 </li>
                             ))}
                         </ul>
@@ -138,7 +139,7 @@ const STEP15_ApplicationSubmitted: React.FC<Step15Props> = ({
                     <button className="px-6 py-3 bg-[#C69A31] text-white rounded-lg font-medium hover:bg-[#B8922E] transition">
                         Back to Dashboard
                     </button>
-                    <button className="px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition">
+                    <button className="px-6 py-3 bg-white border border-gray-300 text-[#000A35] rounded-lg font-medium hover:bg-gray-50 transition">
                         Contact Support
                     </button>
                 </div>

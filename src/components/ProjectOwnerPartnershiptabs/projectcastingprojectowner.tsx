@@ -72,23 +72,23 @@ const STEP5_ProjectCosting: React.FC<Step5Props> = ({
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div>
-                <h2 className="text-xl font-bold text-gray-900">Project Costing</h2>
+            {/* <div>
+                <h2 className="text-xl font-bold text-[#000A35]">Project Costing</h2>
                 <p className="text-sm text-gray-500 mt-1">
                     Provide realistic cost estimates - investors review these carefully
                 </p>
-            </div>
+            </div> */}
 
             {/* Detailed Project Cost Breakdown */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">
+            <div className="border border-gray-200 rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">
                     Detailed Project Cost Breakdown
                 </h3>
 
                 <div className="space-y-4">
                     {costFields.map((item) => (
                         <div key={item.field}>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-medium text-[#000A35] mb-2">
                                 {item.label}
                             </label>
                             <input
@@ -96,15 +96,15 @@ const STEP5_ProjectCosting: React.FC<Step5Props> = ({
                                 placeholder={item.placeholder}
                                 value={formData[item.field as keyof typeof formData]}
                                 onChange={(e) => onInputChange(item.field, e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                                className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                             />
                         </div>
                     ))}
                 </div>
 
                 {/* Total Project Cost */}
-                <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-gray-900">Total Project Cost</span>
+                <div className="mt-6 bg-[#FFF9E6]  rounded-lg p-4 flex items-center justify-between">
+                    <span className="text-sm font-semibold text-[#000A35]">Total Project Cost</span>
                     <span className="text-lg font-bold text-[#C69A31]">
                         ₹{calculateTotalProjectCost().toLocaleString('en-IN')}
                     </span>
@@ -112,15 +112,15 @@ const STEP5_ProjectCosting: React.FC<Step5Props> = ({
             </div>
 
             {/* Funds Already Invested */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">
+            <div className="border border-gray-200 rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">
                     Funds Already Invested
                 </h3>
 
                 <div className="grid grid-cols-2 gap-6">
                     {fundingFields.map((item) => (
                         <div key={item.field}>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-medium text-[#000A35] mb-2">
                                 {item.label}
                             </label>
                             <input
@@ -128,25 +128,25 @@ const STEP5_ProjectCosting: React.FC<Step5Props> = ({
                                 placeholder={item.placeholder}
                                 value={formData[item.field as keyof typeof formData]}
                                 onChange={(e) => onInputChange(item.field, e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                                className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                             />
                         </div>
                     ))}
                 </div>
 
                 {/* Funding Gap Analysis */}
-                <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <h4 className="text-sm font-semibold text-gray-900 mb-3">Funding Gap Analysis</h4>
+                <div className="mt-6  bg-[#FFF9E6] border border-[#E8C46866] rounded-lg p-4 ">
+                    <h4 className="text-sm font-semibold text-[#000A35] mb-3">Funding Gap Analysis</h4>
                     <div className="grid grid-cols-3 gap-4 text-center">
                         <div>
                             <div className="text-xs text-gray-600 mb-1">Total Project Cost</div>
-                            <div className="text-base font-bold text-gray-900">
+                            <div className="text-base font-bold text-[#000A35]">
                                 ₹{calculateTotalProjectCost().toLocaleString('en-IN')}
                             </div>
                         </div>
                         <div>
                             <div className="text-xs text-gray-600 mb-1">Funds Invested</div>
-                            <div className="text-base font-bold text-gray-900">
+                            <div className="text-base font-bold text-[#000A35]">
                                 ₹{calculateFundsInvested().toLocaleString('en-IN')}
                             </div>
                         </div>

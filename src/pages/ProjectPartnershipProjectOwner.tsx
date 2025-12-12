@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Save, ChevronRight } from 'lucide-react';
+import { Save, ChevronRight, CircleCheckBigIcon } from 'lucide-react';
 import STEP1_EntityInformation from '../components/ProjectOwnerPartnershiptabs/Entityinformationprojectowner';
 import STEP2_ProjectBasics from '../components/ProjectOwnerPartnershiptabs/Basicprojectinformationprojectowner';
 import STEP3_LandOwnership from '../components/ProjectOwnerPartnershiptabs/Landownershiptitleprojectowner';
@@ -152,7 +152,7 @@ const ProjectOwnerPartnership: React.FC = () => {
         designation: '',
         mobileNumber: '',
         email: '',
-        
+
         // Step 2 - Project Basics
         projectName: '',
         projectType: '',
@@ -166,7 +166,7 @@ const ProjectOwnerPartnership: React.FC = () => {
         totalSaleableArea: '',
         totalNumberOfUnits: '',
         projectCategory: '',
-        
+
         // Step 3 - Land Ownership
         ownershipStructure: '',
         titleClearanceStatus: [],
@@ -177,7 +177,7 @@ const ProjectOwnerPartnership: React.FC = () => {
         fmb: null,
         titleSearchReport: null,
         legalOpinion: null,
-        
+
         // Step 4 - Approvals
         reraStatus: '',
         reraNumber: '',
@@ -185,7 +185,7 @@ const ProjectOwnerPartnership: React.FC = () => {
         buildingApprovalNumber: '',
         landUseClassification: '',
         nocStatuses: [],
-        
+
         // Step 5 - Project Costing
         landCost: '',
         approvalLicensingCosts: '',
@@ -198,20 +198,20 @@ const ProjectOwnerPartnership: React.FC = () => {
         bankFinancialInstitution: '',
         existingInvestors: '',
         customerAdvances: '',
-        
+
         // Step 6 - Funding Requirement
         totalFundingRequired: '',
         minimumTicketSize: '',
         maximumTicketSize: '',
         preferredNumberOfPartners: '',
         preferredFundingStructure: [],
-        
+
         // Step 7 - Phase Funding
         phases: [],
-        
+
         // Step 8 - Security & Guarantees
         primarySecurityOffered: [],
-        
+
         // Step 9 - Revenue Projections
         baseSellingPrice: '',
         totalProjectedRevenue: '',
@@ -219,20 +219,20 @@ const ProjectOwnerPartnership: React.FC = () => {
         maximumPrice: '',
         expectedSalesRate: '',
         preBookingsReceived: '',
-        
+
         // Step 10 - Track Record
         yearsInRealEstate: '',
         totalCompletedProjects: '',
         ongoingProjects: '',
         pastProjects: [],
-        
+
         // Step 11 - Partnership Terms
         expectedROI: '',
         profitSharingRatio: '',
         expectedExitTimeline: '',
         investorBuybackOption: false,
         investorDecisionRights: [],
-        
+
         // Step 12 - Declarations
         declarations: {
             informationAccuracy: false,
@@ -242,10 +242,10 @@ const ProjectOwnerPartnership: React.FC = () => {
             investorProtection: false,
             platformTerms: false,
         },
-        
+
         // Step 13 - Document Vault
         documents: {},
-        
+
         // Other fields
         keyPersonnel: [],
         preferredPartnerType: '',
@@ -258,21 +258,21 @@ const ProjectOwnerPartnership: React.FC = () => {
     });
 
     const steps = [
-        { number: 1, name: 'Entity Information', label: 'Basic details about your company or entity' },
-        { number: 2, name: 'Project Basics', label: 'Core project information' },
-        { number: 3, name: 'Land Ownership', label: 'Land ownership details' },
-        { number: 4, name: 'Approvals', label: 'Regulatory approvals status' },
-        { number: 5, name: 'Project Costing', label: 'Detailed cost breakdown' },
-        { number: 6, name: 'Funding Requirement', label: 'Capital requirements' },
-        { number: 7, name: 'Phase Funding', label: 'Stage-wise funding breakdown' },
-        { number: 8, name: 'Security Offered', label: 'Collateral details' },
-        { number: 9, name: 'Revenue Projections', label: 'Sales and revenue estimates' },
-        { number: 10, name: 'Track Record', label: 'Past project history' },
-        { number: 11, name: 'Partnership Terms', label: 'Investment terms and conditions' },
-        { number: 12, name: 'Declarations', label: 'Legal declarations and certifications' },
-        { number: 13, name: 'Team Details', label: 'Key personnel information' },
-        { number: 14, name: 'Document Vault', label: 'Upload supporting documents' },
-        { number: 15, name: 'Review & Submit', label: 'Final review and submission' },
+        { number: 1, header: 'Entity Information', label: 'Tell us about your company or entity', name: 'Entity Information' },
+        { number: 2, header: 'Basic Project Information', label: 'Tell us about your project', name: ' Project Basics' },
+        { number: 3, header: 'Land Ownership & Title', label: 'Clear land title is crucial for investor confidence', name: 'Land Ownership' },
+        { number: 4, header: 'Approvals', label: 'Provide details of the approvals and NOCs', name: 'Approvals' },
+        { number: 5, header: 'Project Costing', label: 'Provide realistic cost estimates - investors review these carefully', name: 'Project Costing' },
+        { number: 6, header: 'Funding Requirement Summary', label: 'Specify your funding needs and preferred investment terms', name: 'Funding Requirement' },
+        { number: 7, header: 'Stage/Phase-wise Funding Requirement', label: 'Break down your funding needs by project stage', name: 'Phase Funding' },
+        { number: 8, header: 'Security & Guarantees', label: 'Strong security increases investor confidence', name: 'Security Offered' },
+        { number: 9, header: 'Sales & Revenue Projections', label: 'Provide realistic revenue estimates based on market analysis', name: 'Revenue Projections' },
+        { number: 10, header: 'Builder/Developer Track Record', label: 'Showcase your experience and past projects', name: 'Track Record' },
+        { number: 11, header: 'Partnership Terms', label: 'Define clear partnership terms to attract the right investors', name: 'Partnership Terms' },
+        { number: 12, header: 'Declarations & Certifications', label: 'Please read and confirm the following declarations', name: 'Declarations' },
+        { number: 13, header: 'Document Vault', label: 'Upload all required documents - investors review these carefully', name: 'Document Vault' },
+        { number: 14, header: 'Review & Submit Application', label: 'Review your information before final submission', name: 'Review & Submit' },
+        { number: 15, header: 'Application Submitted Successfully!', label: 'Your project listing application is under review', name: 'Application Status' },
     ];
 
     const handleInputChange = (field: keyof FormData, value: any) => {
@@ -356,7 +356,7 @@ const ProjectOwnerPartnership: React.FC = () => {
                     <div>
                         <div>
                             <div className="text-xs text-white">
-                                Step {currentStep} of 15: {steps[currentStep - 1].name}
+                                Step {currentStep} of 15: {steps[currentStep - 1].header}
                             </div>
                             <div className="flex items-center gap-2 mt-1">
                                 <div className="h-2 w-[90%] bg-[#FFFFFF1A] rounded-full overflow-hidden">
@@ -385,15 +385,21 @@ const ProjectOwnerPartnership: React.FC = () => {
                             <button
                                 key={step.number}
                                 onClick={() => setCurrentStep(step.number)}
-                                className={`flex-shrink-0 px-4 py-2 rounded-lg text-xs font-medium transition ${
-                                    isStepActive(step.number)
-                                        ? 'bg-[#C69A31] text-white'
-                                        : isStepCompleted(step.number)
-                                        ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                                className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-medium transition ${isStepActive(step.number)
+                                    ? 'bg-[#C69A31] text-white'
+                                    : isStepCompleted(step.number)
+                                        ? 'bg-[#2E7D32] text-gray-300 hover:bg-gray-600'
                                         : 'bg-[#FFFFFF1A] text-[#FFFFFF99] hover:text-gray-400'
-                                }`}
+                                    }`}
                             >
+                                {/* Show icon only if step is completed */}
+                                <div className="inline-flex items-center gap-1">
+                                {isStepCompleted(step.number) && (
+                                    <CircleCheckBigIcon className="w-3 h-3 text-white" />
+                                )}
+
                                 {step.name}
+                                </div>
                             </button>
                         ))}
                     </div>
@@ -401,14 +407,14 @@ const ProjectOwnerPartnership: React.FC = () => {
             </div>
 
             {/* Main Content */}
-            <div className="max-w-6xl mx-auto px-6 py-8">
-                <div className="bg-white rounded-lg shadow-xl">
+            <div className="max-w-7xl mx-auto px-6 py-8">
+                <div className="">
                     {/* Step Content Header */}
-                    <div className="border-b border-gray-200 px-8 py-6">
-                        <h2 className="text-2xl font-bold text-gray-900">
+                    <div className=" border-gray-200 px-8 py-6">
+                        <h2 className="text-2xl font-bold text-[#000A35]">
                             {steps[currentStep - 1].name}
                         </h2>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-sm text-[#656565] mt-1">
                             {steps[currentStep - 1].label}
                         </p>
                     </div>
@@ -548,34 +554,55 @@ const ProjectOwnerPartnership: React.FC = () => {
                         )}
                     </div>
 
-                    {/* Navigation Footer */}
                     <div className="border-t border-gray-200 px-8 py-6 flex items-center justify-between bg-gray-50">
+
+                        {/* Previous Button */}
                         <button
                             onClick={handlePrevious}
                             disabled={currentStep === 1}
-                            className="px-6 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900 disabled:text-gray-400 disabled:cursor-not-allowed"
+                            className="px-6 py-2.5 text-sm font-medium text-[#000A35] hover:text-gray-900 
+                   disabled:text-gray-400 disabled:cursor-not-allowed bg-white 
+                   rounded-lg flex items-center gap-2"
                         >
                             ← Previous
                         </button>
 
                         <span className="text-sm text-gray-400">Last saved: Just now</span>
 
-                        {currentStep < 15 ? (
+                        {/* Right Side Buttons */}
+                        <div className="flex items-center gap-3">
+
+                            {/* Save as Draft Button */}
                             <button
-                                onClick={handleNext}
-                                className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] rounded-lg hover:bg-[#C69A31] flex items-center gap-2"
+                                onClick={() => console.log("Saved as draft")}
+                                className="px-5 py-2.5 text-sm font-medium text-[#000A35] bg-white 
+                       border border-gray-200 rounded-lg hover:bg-gray-100 
+                       flex items-center gap-2"
                             >
-                                Save & Continue
-                                <ChevronRight width={16} height={16} />
+                                <Save className="w-4 h-4" />
+                                Save as Draft
                             </button>
-                        ) : (
-                            <button
-                                onClick={() => alert('Submitting application...')}
-                                className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] rounded-lg hover:bg-[#C69A31]"
-                            >
-                                Submit Application
-                            </button>
-                        )}
+
+                            {/* Continue / Submit */}
+                            {currentStep < 15 ? (
+                                <button
+                                    onClick={handleNext}
+                                    className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] 
+                           rounded-lg hover:bg-[#C69A31] flex items-center gap-2"
+                                >
+                                    Save & Continue
+                                    <ChevronRight width={16} height={16} />
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={() => alert('Submitting application...')}
+                                    className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] 
+                           rounded-lg hover:bg-[#C69A31]"
+                                >
+                                    Submit Application
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

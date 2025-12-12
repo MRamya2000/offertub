@@ -49,17 +49,14 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
     return (
         <div className="space-y-8">
             {/* Basic Project Information Header */}
-            <div>
-                <h2 className="text-xl font-bold text-gray-900">Basic Project Information</h2>
-                <p className="text-sm text-gray-500 mt-1">Tell us about your project</p>
-            </div>
+           
 
             {/* Project Identification */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Project Identification</h3>
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white ">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Project Identification</h3>
                 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-[#000A35] mb-2">
                         Project Name *
                     </label>
                     <input
@@ -67,15 +64,15 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                         placeholder="The official project name/title"
                         value={formData.projectName}
                         onChange={(e) => onInputChange('projectName', e.target.value)}
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                        className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                     />
                     <p className="text-xs text-gray-400 mt-1">Maximum 100 characters</p>
                 </div>
             </div>
 
             {/* Project Type */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Project Type</h3>
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Project Type</h3>
                 
                 <div className="grid grid-cols-4 gap-4">
                     {projectTypes.map((option) => (
@@ -85,11 +82,11 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             className={`p-4 border-2 rounded-lg cursor-pointer text-center transition ${
                                 formData.projectType === option.value
                                     ? 'border-[#C69A31] bg-[#FFF9E6]'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                    : 'border-[#E5E5E5] hover:border-gray-300'
                             }`}
                         >
                             <div className="text-3xl mb-2">{option.icon}</div>
-                            <div className="text-sm font-semibold text-gray-900">{option.label}</div>
+                            <div className="text-sm font-semibold text-[#000A35]">{option.label}</div>
                             <div className="text-xs text-gray-500 mt-1">{option.sublabel}</div>
                         </div>
                     ))}
@@ -97,12 +94,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
             </div>
 
             {/* Project Location */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Project Location</h3>
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Project Location</h3>
                 
                 <div className="grid grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Survey/Plot Number
                         </label>
                         <input
@@ -110,12 +107,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             placeholder="e.g., 123/4A"
                             value={formData.surveyPlotNumber}
                             onChange={(e) => onInputChange('surveyPlotNumber', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Area/Locality *
                         </label>
                         <input
@@ -123,12 +120,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             placeholder="e.g., Indiranagar, Bandra"
                             value={formData.areaLocality}
                             onChange={(e) => onInputChange('areaLocality', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             City *
                         </label>
                         <input
@@ -136,18 +133,18 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             placeholder="Select city"
                             value={formData.city}
                             onChange={(e) => onInputChange('city', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             State *
                         </label>
                         <select
                             value={formData.state}
                             onChange={(e) => onInputChange('state', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         >
                             <option value="">Select state</option>
                             <option value="maharashtra">Maharashtra</option>
@@ -161,12 +158,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
             </div>
 
             {/* Land & Project Scale */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Land & Project Scale</h3>
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Land & Project Scale</h3>
                 
                 <div className="grid grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Total Land Area *
                         </label>
                         <div className="flex gap-2">
@@ -175,12 +172,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                                 placeholder="0.00"
                                 value={formData.totalLandArea}
                                 onChange={(e) => onInputChange('totalLandArea', e.target.value)}
-                                className="flex-1 px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                                className="flex-1 px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                             />
                             <select
                                 value={formData.landAreaUnit}
                                 onChange={(e) => onInputChange('landAreaUnit', e.target.value)}
-                                className="w-32 px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                                className="w-32 px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                             >
                                 <option value="acres">Acres</option>
                                 <option value="sqft">Sq.Ft</option>
@@ -190,7 +187,7 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Permissible FSI/FAR
                         </label>
                         <input
@@ -198,12 +195,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             placeholder="e.g., 1.5"
                             value={formData.permissibleFSI}
                             onChange={(e) => onInputChange('permissibleFSI', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Total Built-up Area (sq.ft.) *
                         </label>
                         <input
@@ -211,12 +208,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             placeholder="As per approved plans"
                             value={formData.totalBuiltUpArea}
                             onChange={(e) => onInputChange('totalBuiltUpArea', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Total Saleable Area (sq.ft.) *
                         </label>
                         <input
@@ -224,12 +221,12 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             placeholder="Actual saleable area"
                             value={formData.totalSaleableArea}
                             onChange={(e) => onInputChange('totalSaleableArea', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         />
                     </div>
 
                     <div className="col-span-2">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#000A35] mb-2">
                             Total Number of Units
                         </label>
                         <input
@@ -237,15 +234,15 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             placeholder="Total units/apartments"
                             value={formData.totalNumberOfUnits}
                             onChange={(e) => onInputChange('totalNumberOfUnits', e.target.value)}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
+                            className="w-full px-4 py-3 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent"
                         />
                     </div>
                 </div>
             </div>
 
             {/* Project Category */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Project Category</h3>
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Project Category</h3>
                 
                 <div className="flex gap-3">
                     {projectCategories.map((category) => (
@@ -256,7 +253,7 @@ const STEP2_ProjectBasics: React.FC<Step2Props> = ({
                             className={`px-6 py-3 rounded-lg text-sm font-medium transition ${
                                 formData.projectCategory === category.value
                                     ? 'bg-[#C69A31] text-white'
-                                    : 'bg-white border border-gray-300 text-gray-700 hover:border-[#C69A31]'
+                                    : 'bg-white border border-gray-300 text-[#000A35] hover:border-[#C69A31]'
                             }`}
                         >
                             {category.label}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Edit } from 'lucide-react';
+import { Edit, Building2, Shield, Award, TrendingUp, FileText, Shell, DollarSign, CircleAlert, CircleCheckBigIcon, User, Users, MapPin, CircleCheckBig } from 'lucide-react';
 
 interface Step14Props {
     formData: any;
@@ -19,84 +19,84 @@ const STEP14_ReviewSubmit: React.FC<Step14Props> = ({
     const sections = [
         {
             title: 'Entity Information',
-            icon: '📝',
+            icon: <User className='w-5 h-5 text-white' />,
             color: 'orange',
             status: 'Needs attention',
             step: 1,
         },
         {
             title: 'Project Basics',
-            icon: '🏗️',
+            icon: <Building2 className='w-5 h-5 text-white' />,
             color: 'orange',
             status: 'Needs attention',
             step: 2,
         },
         {
             title: 'Land Ownership',
-            icon: '🗺️',
+            icon: <MapPin className='w-5 h-5 text-white' />,
             color: 'green',
             status: 'Complete',
             step: 3,
         },
         {
             title: 'Approvals',
-            icon: '✅',
+            icon: <Shield className='w-5 h-5 text-white' />,
             color: 'green',
             status: 'Complete',
             step: 4,
         },
         {
             title: 'Project Costing',
-            icon: '💰',
+            icon: <DollarSign className='w-5 h-5 text-white' />,
             color: 'orange',
             status: 'Needs attention',
             step: 5,
         },
         {
             title: 'Funding Requirement',
-            icon: '📊',
+            icon: <Shell className='w-5 h-5 text-white' />,
             color: 'orange',
             status: 'Needs attention',
             step: 6,
         },
         {
             title: 'Phase Funding',
-            icon: '📅',
+            icon: <TrendingUp className='w-5 h-5 text-white' />,
             color: 'green',
             status: 'Complete',
             step: 7,
         },
         {
             title: 'Security Offered',
-            icon: '🛡️',
+            icon: <Shield className='w-5 h-5 text-white' />,
             color: 'green',
             status: 'Complete',
             step: 8,
         },
         {
             title: 'Revenue Projections',
-            icon: '📈',
+            icon: <TrendingUp className='w-5 h-5 text-white' />,
             color: 'orange',
             status: 'Needs attention',
             step: 9,
         },
         {
             title: 'Track Record',
-            icon: '🏆',
+            icon: <Award className='w-5 h-5 text-white' />,
             color: 'green',
             status: 'Complete',
             step: 10,
         },
         {
             title: 'Partnership Terms',
-            icon: '🤝',
+            icon: <Users className='w-5 h-5 text-white' />,
             color: 'orange',
             status: 'Needs attention',
             step: 11,
         },
         {
             title: 'Declarations',
-            icon: '📜',
+            icon: <FileText className='w-5 h-5 text-white' />,
             color: 'orange',
             status: 'Needs attention',
             step: 12,
@@ -116,51 +116,51 @@ const STEP14_ReviewSubmit: React.FC<Step14Props> = ({
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div>
-                <h2 className="text-xl font-bold text-gray-900">Review & Submit Application</h2>
+            {/* <div>
+                <h2 className="text-xl font-bold text-[#000A35]">Review & Submit Application</h2>
                 <p className="text-sm text-gray-500 mt-1">
                     Review your information before final submission
                 </p>
-            </div>
+            </div> */}
 
             {/* Application Summary */}
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Application Summary</h3>
-                
+            <div className="bg-[linear-gradient(180deg,#FFF9E6_0%,#FFFEF9_100%)] border border-[#E8C46866] rounded-lg p-6">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Application Summary</h3>
+
                 <div className="grid grid-cols-3 gap-6 text-sm">
                     <div>
                         <div className="text-gray-600 mb-1">Entity Name</div>
-                        <div className="font-semibold text-gray-900">
+                        <div className="font-semibold text-[#000A35]">
                             {formData.fullLegalName || 'Not provided'}
                         </div>
                     </div>
                     <div>
                         <div className="text-gray-600 mb-1">Project Name</div>
-                        <div className="font-semibold text-gray-900">
+                        <div className="font-semibold text-[#000A35]">
                             {formData.projectName || 'Not provided'}
                         </div>
                     </div>
                     <div>
                         <div className="text-gray-600 mb-1">Location</div>
-                        <div className="font-semibold text-gray-900">
+                        <div className="font-semibold text-[#000A35]">
                             {formData.city || '*'}
                         </div>
                     </div>
                     <div>
                         <div className="text-gray-600 mb-1">Funding Required</div>
-                        <div className="font-semibold text-gray-900">
+                        <div className="font-semibold text-[#C69A31]">
                             {formData.totalFundingRequired ? `₹${formData.totalFundingRequired}` : '₹0'}
                         </div>
                     </div>
                     <div>
                         <div className="text-gray-600 mb-1">Expected ROI</div>
-                        <div className="font-semibold text-gray-900">
+                        <div className="font-semibold text-[#2E7D32]">
                             {formData.expectedROI ? `${formData.expectedROI}% p.a.` : '% p.a.'}
                         </div>
                     </div>
                     <div>
                         <div className="text-gray-600 mb-1">Documents Uploaded</div>
-                        <div className="font-semibold text-gray-900">0/25</div>
+                        <div className="font-semibold text-[#000A35]">0/25</div>
                     </div>
                 </div>
             </div>
@@ -168,18 +168,24 @@ const STEP14_ReviewSubmit: React.FC<Step14Props> = ({
             {/* Section Cards */}
             <div className="grid grid-cols-2 gap-4">
                 {sections.map((section) => {
-                    const bgColor = section.color === 'green' ? 'bg-green-50 border-green-200' : 'bg-orange-50 border-orange-200';
-                    const textColor = section.color === 'green' ? 'text-green-700' : 'text-orange-700';
-                    
+                    const bgColor = section.color === 'green' ? 'bg-green-50 border-green-200' : 'bg-[#FFF3E0] border-[#FF9800] ';
+                    const textColor = section.color === 'green' ? 'text-[#2E7D32]' : 'text-[#FF9800]';
+
                     return (
                         <div
                             key={section.title}
-                            className={`${bgColor} border rounded-lg p-4 flex items-center justify-between`}
+                            className={`${bgColor} border rounded-lg p-5 flex items-center justify-between border-2`}
                         >
                             <div className="flex items-center gap-3">
-                                <span className="text-2xl">{section.icon}</span>
+                                <div
+                                    className={`w-10 h-10 rounded-full flex items-center justify-center ${section.color === "green" ? "bg-[#2E7D32]" : "bg-[#FF9800]"
+                                        }`}
+                                >
+
+                                    {section.icon}
+                                </div>
                                 <div>
-                                    <div className="text-sm font-semibold text-gray-900">{section.title}</div>
+                                    <div className="text-sm font-semibold text-[#000A35]">{section.title}</div>
                                     <div className={`text-xs ${textColor}`}>{section.status}</div>
                                 </div>
                             </div>
@@ -196,19 +202,24 @@ const STEP14_ReviewSubmit: React.FC<Step14Props> = ({
             </div>
 
             {/* Pre-Submission Checklist */}
-            <div className="border border-gray-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-4">Pre-Submission Checklist</h3>
+            <div className="border border-[#E5E5E5] rounded-lg p-6 bg-white">
+                <h3 className="text-base font-semibold text-[#000A35] mb-4">Pre-Submission Checklist</h3>
 
                 <div className="space-y-3">
                     {checklistItems.map((item) => (
                         <div key={item.id} className="flex items-center gap-3">
-                            <input
-                                type="checkbox"
-                                checked={item.checked}
-                                readOnly
-                                className="w-4 h-4 text-[#C69A31] border-gray-300 rounded"
-                            />
-                            <span className={`text-sm ${item.checked ? 'text-green-700 font-medium' : 'text-orange-600'}`}>
+
+                            {/* Conditional Icons */}
+                            {item.checked ? (
+                                <CircleCheckBig className="w-5 h-5 text-green-600" />
+                            ) : (
+                                <CircleAlert className="w-5 h-5 text-orange-500" />
+                            )}
+
+                            <span
+                                className={`text-sm ${item.checked ? "text-green-700 font-medium" : "text-orange-600"
+                                    }`}
+                            >
                                 {item.text}
                             </span>
                         </div>
@@ -217,18 +228,18 @@ const STEP14_ReviewSubmit: React.FC<Step14Props> = ({
             </div>
 
             {/* Ready to Submit */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                <h3 className="text-base font-semibold text-gray-900 mb-2">Ready to submit?</h3>
+            <div className="bg-[#E3F2FD] border border-[#1976D2] border-l-4 rounded-lg p-6">
+                <h3 className="text-base font-semibold text-[#000A35] mb-2">Ready to submit?</h3>
                 <p className="text-sm text-gray-600 mb-4">
                     Once submitted, our team will review your application within 3-5 business days. You'll receive email updates on the review status.
                 </p>
-                
+
                 <button
                     onClick={onNext}
                     disabled={!allComplete}
-                    className="px-6 py-2.5 bg-gray-300 text-gray-500 rounded-lg text-sm font-medium cursor-not-allowed flex items-center gap-2"
+                    className="px-6 py-3 bg-gray-300 text-gray-500 rounded-lg text-sm font-medium cursor-not-allowed flex items-center gap-2"
                 >
-                    <span>✓</span>
+                    <CircleCheckBigIcon className="w-5 h-5" />
                     Submit Application for Review
                 </button>
             </div>

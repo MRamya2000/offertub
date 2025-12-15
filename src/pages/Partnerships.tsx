@@ -95,7 +95,7 @@ const Partnerships: React.FC = () => {
             </h2>
 
             {/* Responsive grid: 1col mobile, 2col small, 3col at lg (>=1024px), keep 3 columns at 1440px specifically */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 2xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 2xl:grid-cols-4 gap-6">
               {fundingTypes.map((type, idx) => (
                 <div
                   key={idx}

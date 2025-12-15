@@ -136,9 +136,11 @@ const STEP15_ApplicationSubmitted: React.FC<Step15Props> = ({
 
                 {/* Action Buttons */}
                 <div className="flex items-center justify-center gap-4">
+                    <a href="/partnerships">
                     <button className="px-6 py-3 bg-[#C69A31] text-white rounded-lg font-medium hover:bg-[#B8922E] transition">
                         Back to Dashboard
                     </button>
+                    </a>
                     <button className="px-6 py-3 bg-white border border-gray-300 text-[#000A35] rounded-lg font-medium hover:bg-gray-50 transition">
                         Contact Support
                     </button>

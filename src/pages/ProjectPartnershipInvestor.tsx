@@ -188,9 +188,11 @@ const InvestorEnrollment: React.FC = () => {
                 <div className="max-w-8xl mx-auto px-14 py-4 ">
                     <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-4">
+                            <a href="/project-partnerships">
                             <button className="text-gray-600 hover:text-[#000A35] flex items-center gap-2 text-sm">
                                 ← Back
                             </button>
+                            </a>
                             <span className="text-sm">
                                 <span className="text-gray-400">Partnership › </span>
                                 <span className="text-[#000A35] font-medium">Enrollment</span>

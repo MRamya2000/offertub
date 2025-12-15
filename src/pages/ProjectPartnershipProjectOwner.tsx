@@ -340,9 +340,11 @@ const ProjectOwnerPartnership: React.FC = () => {
             <div className="bg-[#000A35] px-32 py-4">
                 <div className="max-w-8xl mx-auto flex flex-col justify-between">
                     <div className="flex justify-between gap-4">
+                        <a href="/project-partnerships">
                         <button className="text-white hover:text-white flex items-center gap-2 text-sm">
                             <span>←</span> Back
                         </button>
+                        </a>
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={handleSaveDraft}

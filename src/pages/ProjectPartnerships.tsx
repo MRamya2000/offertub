@@ -66,6 +66,7 @@ const ProjectPartnerships: React.FC = () => {
 
          <div className="flex flex-wrap w-[676px] h-[59.20000076293945px] opacity-100 gap-[16px]">
             {/*  PRIMARY BUTTON */}
+            <a href="/project-partnership-investor">
             <button
                 className="
                 w-[216.22500610351562px]
@@ -82,6 +83,7 @@ const ProjectPartnerships: React.FC = () => {
                 Start Enrollment
                 <ArrowRight size={18} />
             </button>
+            </a>
 
                 {/*  SECONDARY BUTTON */}
                 <button
@@ -382,6 +384,7 @@ const ProjectPartnerships: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">
+              <a href="/project-partnership-investor">
                     <button
                     className="
                         bg-[#C69A31] text-white 
@@ -396,6 +399,7 @@ const ProjectPartnerships: React.FC = () => {
                 Start Enrollment Now
                 <ArrowRight size={18} />
               </button>
+              </a>
               <button
                 className="
                     border-[1.2px] border-[#C69A31]

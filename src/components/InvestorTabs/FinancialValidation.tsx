@@ -36,7 +36,7 @@ export default function ValidationForm() {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
+  // const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
 
   // Map frontend doc IDs to backend field names
   const docFieldMapping: { [key: string]: string } = {

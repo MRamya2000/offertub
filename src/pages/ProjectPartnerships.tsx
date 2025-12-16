@@ -39,6 +39,7 @@ const ProjectPartnerships: React.FC = () => {
                   </p>
 
 
+<<<<<<< HEAD
               <div className="flex flex-wrap w-[676px] h-[59.20000076293945px] opacity-100 gap-[16px]">
                   {/*  PRIMARY BUTTON */}
                   <button className="w-[216.22500610351562px] h-[56px] rounded-[12px] bg-[#C69A31] text-white font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition">
@@ -62,6 +63,28 @@ const ProjectPartnerships: React.FC = () => {
                   alt="City skyline"
                   className="rounded-xl w-[520px] h-66 object-cover "
                   />
+=======
+         <div className="flex flex-wrap w-[676px] h-[59.20000076293945px] opacity-100 gap-[16px]">
+            {/*  PRIMARY BUTTON */}
+            <a href="/project-partnership-investor">
+            <button
+                className="
+                w-[216.22500610351562px]
+                h-[56px]
+                rounded-[12px]
+                bg-[#C69A31]
+                text-white
+                font-semibold
+                flex items-center justify-center gap-2
+                hover:opacity-90
+                transition
+                "
+            >
+                Start Enrollment
+                <ArrowRight size={18} />
+            </button>
+            </a>
+>>>>>>> af9302886505e87a7914fd6a45a48f63a5edf180
 
                 </div>
               </div>
@@ -286,11 +309,44 @@ const ProjectPartnerships: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">
+<<<<<<< HEAD
                   <button className="bg-[#C69A31] text-white w-[219.06875610351562px] h-[44.25px] rounded-[9px] opacity-100 font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition">
                 Start Enrollment Now
                 <ArrowRight size={18} />
               </button>
              <button className="border-[1.2px] border-[#C69A31] text-[#C69A31] w-[310px] h-[44.25px] rounded-[9px] opacity-100 px-8 py-4 font-semibold flex items-center gap-2 hover:bg-amber-50 transition">
+=======
+              <a href="/project-partnership-investor">
+                    <button
+                    className="
+                        bg-[#C69A31] text-white 
+                        w-[219.06875610351562px] h-[44.25px]
+                        rounded-[9px]
+                        opacity-100
+                        font-semibold 
+                        flex items-center justify-center gap-2
+                        hover:opacity-90 transition
+                    "
+                    >
+                Start Enrollment Now
+                <ArrowRight size={18} />
+              </button>
+              </a>
+              <button
+                className="
+                    border-[1.2px] border-[#C69A31]
+                    text-[#C69A31]
+                    w-[310px]
+                    h-[44.25px]
+                    rounded-[9px]
+                    opacity-100
+                    px-8 py-4
+                    font-semibold
+                    flex items-center gap-2
+                    hover:bg-amber-50 transition
+                "
+                >
+>>>>>>> af9302886505e87a7914fd6a45a48f63a5edf180
 
                 <Download size={18} />
                 Download Partnership Guide

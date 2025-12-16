@@ -147,12 +147,14 @@ const Step9_ReviewSubmitApplication: React.FC<Step9Props> = ({ formData, onPrevi
                         ← Previous
                     </button>
                     <span className="text-sm text-gray-400">Last saved: Just now</span>
+                    <a href="/investor-partnership-dashboard">
                     <button
                         onClick={handleSubmit}
                         className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] rounded-lg hover:bg-[#C69A31]"
                     >
                         Submit Application
                     </button>
+                    </a>
                 </div>
             </div>
         </div>

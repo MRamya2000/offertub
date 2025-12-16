@@ -11,9 +11,9 @@ interface Step14Props {
 
 const STEP14_ReviewSubmit: React.FC<Step14Props> = ({
     formData,
-    onInputChange,
+    // onInputChange,
     onNext,
-    onPrevious,
+    // onPrevious,
     onEditStep,
 }) => {
     const sections = [

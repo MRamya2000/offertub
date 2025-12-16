@@ -14,6 +14,7 @@ import {
 interface UploadedDoc {
   file: File;
   uploaded: boolean;
+  s3Key?: string;
 }
 
 interface PresignedUrlResponse {
@@ -22,6 +23,26 @@ interface PresignedUrlResponse {
       url: string;
       key: string;
       expires_in: number;
+    };
+  };
+}
+
+interface ConfirmResponse {
+  data: {
+    income_tax_returns: string | null;
+    ca_certified_net_worth: string | null;
+    bank_balance_statement: string | null;
+    prestigious_club_membership: string | null;
+    referral_letter: string | null;
+    documents_uploaded_count: number;
+    status: string;
+    created_at: string | null;
+    updated_at: string | null;
+  };
+  files_preview: {
+    [key: string]: {
+      url?: string;
+      key?: string;
     };
   };
 }
@@ -36,14 +57,15 @@ export default function ValidationForm() {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
+  // const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
+  const [error, setError] = useState<string | null>(null);
 
-  // Map frontend doc IDs to backend field names
+  // FIXED: Map frontend doc IDs to backend field names
   const docFieldMapping: { [key: string]: string } = {
     taxReturns: "income_tax_returns",
     netWorth: "ca_certified_net_worth",
     bankStatement: "bank_balance_statement",
-    clubMembership: "club_membership_proof",
+    clubMembership: "prestigious_club_membership", // FIXED: was "club_membership_proof"
     referralLetter: "referral_letter",
   };
 
@@ -70,6 +92,7 @@ export default function ValidationForm() {
         ...prev,
         [docType]: { file, uploaded: false },
       }));
+      setError(null);
     }
   };
 
@@ -84,9 +107,10 @@ export default function ValidationForm() {
     }
 
     setIsSubmitting(true);
+    setError(null);
 
     try {
-      // Step 1: Prepare files object for presigned URL request
+      // Step 1: Prepare files metadata for presigned URL request
       const filesData: { [key: string]: any } = {};
 
       Object.entries(uploadedDocs).forEach(([key, doc]) => {
@@ -100,6 +124,9 @@ export default function ValidationForm() {
         }
       });
 
+      console.log("Step 1: Requesting presigned URLs...");
+      console.log("Files metadata:", filesData);
+
       // Step 2: Get presigned URLs from backend
       const presignedResponse = await fetch(
         "http://127.0.0.1:8000/api/investor/financial-validation/upload/",
@@ -107,20 +134,33 @@ export default function ValidationForm() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            // Add authorization header if needed
-            // "Authorization": `Bearer ${token}`,
           },
           body: JSON.stringify({ files: filesData }),
         }
       );
 
       if (!presignedResponse.ok) {
-        throw new Error("Failed to get presigned URLs");
+        const errorData = await presignedResponse.json();
+        console.error("Presign error response:", errorData);
+
+        // Handle validation errors from backend
+        if (errorData.errors) {
+          const errorMessages = Object.entries(errorData.errors)
+            .map(([field, errors]: [string, any]) => `${field}: ${errors.join(", ")}`)
+            .join("\n");
+          throw new Error(errorMessages);
+        }
+
+        throw new Error(errorData.detail || "Failed to get presigned URLs");
       }
 
       const presignedData: PresignedUrlResponse = await presignedResponse.json();
+      console.log("Step 2: Received presigned URLs:", presignedData);
 
       // Step 3: Upload files to S3 using presigned URLs
+      const s3KeysMap: { [key: string]: string } = {};
+      console.log("Step 3: Uploading files to S3...");
+
       const uploadPromises = Object.entries(uploadedDocs).map(
         async ([key, doc]) => {
           if (doc) {
@@ -129,10 +169,12 @@ export default function ValidationForm() {
 
             if (!presignedInfo) {
               console.error(`No presigned URL for ${backendFieldName}`);
-              return;
+              throw new Error(`No presigned URL received for ${doc.file.name}`);
             }
 
-            // Upload to S3
+            console.log(`  Uploading ${doc.file.name}...`);
+
+            // Upload to S3 with presigned URL
             const s3Response = await fetch(presignedInfo.url, {
               method: "PUT",
               headers: {
@@ -142,31 +184,40 @@ export default function ValidationForm() {
             });
 
             if (!s3Response.ok) {
-              throw new Error(`Failed to upload ${doc.file.name} to S3`);
+              console.error(`S3 upload failed for ${doc.file.name}:`, {
+                status: s3Response.status,
+                statusText: s3Response.statusText
+              });
+              throw new Error(`Failed to upload ${doc.file.name} to S3 (Status: ${s3Response.status})`);
             }
 
-            // Mark as uploaded
+            // Store the S3 key for confirmation step
+            s3KeysMap[backendFieldName] = presignedInfo.key;
+
+            // Update UI to show upload success
             setUploadedDocs((prev) => ({
               ...prev,
-              [key]: { ...doc, uploaded: true },
+              [key]: { ...doc, uploaded: true, s3Key: presignedInfo.key },
             }));
 
-            console.log(`Successfully uploaded ${doc.file.name}`);
+            console.log(`  ✓ ${doc.file.name} uploaded successfully`);
           }
         }
       );
 
       await Promise.all(uploadPromises);
+      console.log("Step 3 Complete: All files uploaded to S3");
+      console.log("S3 keys:", s3KeysMap);
 
-      // Step 4: Notify user of success
-      alert("Documents uploaded successfully! Your submission is under review.");
-      
-      // Optional: Navigate to next page or dashboard
-      // navigate("/dashboard");
 
-    } catch (error) {
-      console.error("Error uploading documents:", error);
-      alert("Failed to upload documents. Please try again.");
+      // Optional: Navigate to next page
+      // navigate("/investor/dashboard");
+
+    } catch (error: any) {
+      console.error("Upload failed:", error);
+      const errorMessage = error.message || "Failed to upload documents. Please try again.";
+      setError(errorMessage);
+      alert(`Upload Failed:\n\n${errorMessage}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -220,6 +271,21 @@ export default function ValidationForm() {
       <p className="text-gray-500 text-sm md:text-md mb-8 w-full md:w-4/5">
         Verify your eligibility as a High Net-worth Individual (HNI) or Ultra High Net-worth Individual (UHNI)
       </p>
+
+      {/* Error Banner */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 md:p-5 mb-8">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-semibold text-lg mb-1 text-red-800">
+                Upload Error
+              </p>
+              <p className="text-sm text-red-600 whitespace-pre-line">{error}</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Info Banner */}
       <div className="bg-[#FFF9E8] border border-[#F7E7C1] rounded-xl p-4 md:p-5 mb-8">
@@ -317,7 +383,9 @@ export default function ValidationForm() {
                       ✓ {docData.file.name}
                     </p>
                     {docData.uploaded && (
-                      <p className="text-xs text-green-600 mt-1">Uploaded to S3</p>
+                      <p className="text-xs text-green-600 mt-1">
+                        Uploaded Successfully
+                      </p>
                     )}
                   </div>
                 ) : (
@@ -349,7 +417,7 @@ export default function ValidationForm() {
 
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <button 
+        <button
           className="px-8 py-3 bg-white border border-gray-300 text-[#000A35] rounded-xl text-md font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2"
           disabled={isSubmitting}
         >
@@ -362,10 +430,9 @@ export default function ValidationForm() {
           disabled={uploadedCount < 3 || isSubmitting}
           className={`
             flex-1 py-3 rounded-xl text-md font-medium transition-colors 
-            ${
-              uploadedCount >= 3 && !isSubmitting
-                ? "bg-[#C8A042] hover:bg-[#B8922E] text-white"
-                : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            ${uploadedCount >= 3 && !isSubmitting
+              ? "bg-[#C8A042] hover:bg-[#B8922E] text-white"
+              : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }
           `}
         >

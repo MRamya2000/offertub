@@ -13,8 +13,8 @@ interface Step8Props {
 const STEP8_SecurityGuarantees: React.FC<Step8Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const securityOptions = [
         {

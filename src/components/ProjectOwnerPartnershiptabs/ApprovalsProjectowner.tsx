@@ -17,8 +17,8 @@ interface Step4Props {
 const STEP4_Approvals: React.FC<Step4Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const reraStatuses = [
         { value: 'registered', label: 'Registered' },

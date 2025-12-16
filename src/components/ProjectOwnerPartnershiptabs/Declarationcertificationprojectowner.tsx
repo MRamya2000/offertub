@@ -20,8 +20,8 @@ interface Step12Props {
 const STEP12_Declarations: React.FC<Step12Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const declarations = formData.declarations || {
         informationAccuracy: false,

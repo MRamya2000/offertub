@@ -131,45 +131,26 @@ const EarlyBirdOffers: React.FC = () => {
 
                 <hr className="border-t border-gray-200 mb-5" />
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8 p-5 mb-6">
+                {/* Oakwood Builders  and Sunrise Estates cards */}
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 p-5 mb-6">
                   {props.map((property) => (
                     <div
                 key={property.id}
-                className="
-                    relative
-                    overflow-hidden
-                    bg-gray-50
-                    shadow-[0_4px_20px_rgba(156,163,175,0.55)]
-                    hover:shadow-[0_6px_28px_rgba(156,163,175,0.7)]
-                    transition-all duration-300
-                    w-full
-                    max-w-[420px]
-                    xl:max-w-[360px]
-                    2xl:max-w-[420px]
-                    mx-auto
-                    border border-gray-300
-                "
-                style={{
-                    borderRadius: '16px'
-                }}
-                >
+               className="relative overflow-hidden bg-gray-50 shadow-[0_4px_20px_rgba(156,163,175,0.55)] hover:shadow-[0_6px_28px_rgba(156,163,175,0.7)] transition-all duration-300 w-full max-w-[420px] h-auto xl:max-w-[380px] xl:h-auto 2xl:max-w-[460px] 2xl:h-auto mx-auto border border-gray-300"
+                    style={{ borderRadius: '16px' }}
+                  >
 
-                      <div
-                        className="absolute top-0 left-0 text-white px-3 py-2 rounded-br-2xl shadow-lg z-10"
-                        style={{
-                          background:
-                            'linear-gradient(180deg, #C69A31 0%, #E8C468 100%)',
-                          width: '100px'
-                        }}
-                      >
+                <div className="absolute top-0 left-0 text-white px-3 py-2 rounded-br-2xl shadow-lg z-10"
+                        style={{ background: 'linear-gradient(180deg, #C69A31 0%, #E8C468 100%)', width: '100px' }}>
                         <div className="text-center text-xs font-bold">
                           EARLY BIRD
                           <div className="text-sm">{property.discount}</div>
                         </div>
-                      </div>
+                </div>
 
-                      <div className="flex flex-col sm:flex-row gap-4 p-4 xl:gap-6 xl:p-3">
-                        <div className="w-full sm:w-32 h-44 xl:w-28 xl:h-36">
+                <div className="flex flex-col sm:flex-row gap-4 p-4 xl:gap-6 xl:p-3">
+                        <div className="w-full sm:w-32 h-44 xl:w-28 xl:h-36 2xl:w-36 2xl:h-44">
                           <img
                             src={property.image}
                             alt={property.title}
@@ -203,14 +184,14 @@ const EarlyBirdOffers: React.FC = () => {
 
                           <div className="flex items-center gap-1.5 mb-1 sm:mb-1.5 xl:mb-1 w-full">
                             <svg
-                              className="w-4 h-4 sm:w-3.5 sm:h-3.5 xl:w-3 xl:h-3 text-gray-600"
+                              className="w-4 h-4 sm:w-3.5 sm:h-3.5 xl:w-4 xl:h-4 text-gray-600"
                               fill="currentColor"
                               viewBox="0 0 24 24"
                             >
                               <path d="M14 3h7v7h-2V6.41l-4.29 4.3-1.42-1.42L17.59 5H14V3ZM10 21H3v-7h2v3.59l4.29-4.3 1.42 1.42L6.41 19H10v2Z" />
                             </svg>
 
-                            <span className="text-[10px] sm:text-xs xl:text-[10px] text-gray-700 font-medium">
+                            <span className="text-[10px] sm:text-xs xl:text-[10px] text-gray-700 font-medium ">
                               {property.area} Sq Ft
                             </span>
                           </div>
@@ -228,9 +209,9 @@ const EarlyBirdOffers: React.FC = () => {
                             </span>
                           </div>
                         </div>
-                      </div>
+                </div>
 
-                      <div
+                <div
                         style={{
                           paddingTop: '12.8px',
                           paddingLeft: '16px',
@@ -258,8 +239,8 @@ const EarlyBirdOffers: React.FC = () => {
                         <p className="text-[10px] xl:text-[9px] text-gray-600">
                           • {property.savings} • {property.availability}
                         </p>
-                      </div>
-                    </div>
+                </div>
+                </div>
                   ))}
                 </div>
               </div>

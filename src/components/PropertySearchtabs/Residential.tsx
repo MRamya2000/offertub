@@ -1,5 +1,5 @@
 import { Heart, Maximize2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 interface Property {
@@ -30,8 +30,8 @@ const Residential = () => {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
-  const navigate = useNavigate();
+  // const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
+  // const navigate = useNavigate();
 
   useEffect(() => {
     fetchProperties();
@@ -82,11 +82,11 @@ const Residential = () => {
   };
 
   // Handle image error 
-  const handleImageError = (propertyId: number) => {
-    if (!failedImages.has(propertyId)) {
-      setFailedImages(prev => new Set(prev).add(propertyId));
-    }
-  };
+  // const handleImageError = (propertyId: number) => {
+  //   if (!failedImages.has(propertyId)) {
+  //     setFailedImages(prev => new Set(prev).add(propertyId));
+  //   }
+  // };
 
   if (loading) {
     return (

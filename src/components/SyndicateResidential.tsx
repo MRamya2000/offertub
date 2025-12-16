@@ -65,21 +65,25 @@ const PropertyCard = () => {
         md:grid-cols-2 md:max-w-[95%] md:gap-x-[20px]
         
         /* Small Desktop: 1024px - 1279px - 2 cards per row */
-        lg:grid-cols-2 lg:max-w-[900px] lg:gap-x-[18px]
+        lg:grid-cols-2 lg:max-w-[900px] lg:gap-x-[16px]
         
         /* Desktop: 1280px - 1919px - 3 cards per row */
-        xl:grid-cols-3 xl:max-w-[1100px] xl:gap-x-[16px]
+        xl:grid-cols-3 xl:max-w-[1100px] xl:gap-x-[26px]
         
         /* Below 768px - 1 card per row */
         max-[768px]:grid-cols-1 max-[768px]:max-w-[600px]
       ">
         {properties.map((property) => (
           <div
-            key={property.id}
-            className="relative bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center bg-no-repeat
-             rounded-[15px] shadow-[0_-4px_25px_rgba(0,0,0,0.1),0_4px_25px_rgba(0,0,0,0.1)] 
-              w-[380px] flex flex-col p-[14px] gap-[10px] cursor-pointer"
-          >
+        key={property.id}
+        className="
+          relative bg-[url('/assets/images/residental_bg_img.svg')]  bg-cover bg-center bg-no-repeat rounded-[15px]  shadow-[0_-4px_25px_rgba(0,0,0,0.1),0_4px_25px_rgba(0,0,0,0.1)]
+          w-[380px]          /* default */
+          xl:w-[360px]       /* 1440px 
+          2xl:w-[380px]      /* 1920px 
+          flex flex-col  p-[14px] gap-[10px] cursor-pointer"
+      >
+
             <div className="flex gap-[10px]">
               {/* Property Image */}
               <img

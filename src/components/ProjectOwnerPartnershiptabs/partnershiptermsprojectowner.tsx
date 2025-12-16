@@ -16,8 +16,8 @@ interface Step11Props {
 const STEP11_PartnershipTerms: React.FC<Step11Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const investorRightsOptions = [
         { value: 'budget-approval', label: 'Budget approvals above threshold', description: 'Major expense approvals' },

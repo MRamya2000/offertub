@@ -17,8 +17,8 @@ interface Step9Props {
 const STEP9_RevenueProjections: React.FC<Step9Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     return (
         <div className="space-y-8">

@@ -16,8 +16,8 @@ interface Step6Props {
 const STEP6_FundingRequirement: React.FC<Step6Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const fundingStructures = [
         { 

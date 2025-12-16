@@ -27,25 +27,25 @@ interface PresignedUrlResponse {
   };
 }
 
-interface ConfirmResponse {
-  data: {
-    income_tax_returns: string | null;
-    ca_certified_net_worth: string | null;
-    bank_balance_statement: string | null;
-    prestigious_club_membership: string | null;
-    referral_letter: string | null;
-    documents_uploaded_count: number;
-    status: string;
-    created_at: string | null;
-    updated_at: string | null;
-  };
-  files_preview: {
-    [key: string]: {
-      url?: string;
-      key?: string;
-    };
-  };
-}
+// interface ConfirmResponse {
+//   data: {
+//     income_tax_returns: string | null;
+//     ca_certified_net_worth: string | null;
+//     bank_balance_statement: string | null;
+//     prestigious_club_membership: string | null;
+//     referral_letter: string | null;
+//     documents_uploaded_count: number;
+//     status: string;
+//     created_at: string | null;
+//     updated_at: string | null;
+//   };
+//   files_preview: {
+//     [key: string]: {
+//       url?: string;
+//       key?: string;
+//     };
+//   };
+// }
 
 export default function ValidationForm() {
   const [uploadedDocs, setUploadedDocs] = useState({

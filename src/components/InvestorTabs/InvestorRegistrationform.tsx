@@ -12,24 +12,24 @@ import {
   Building2,
 } from "lucide-react";
 
-interface PresignedUrlResponse {
-  message: string;
-  investor_id: number;
-  pan_verified: boolean;
-  presigned_uploads?: {
-    photo_id?: {
-      url: string;
-      key: string;
-      expires_in: number;
-    };
-    passport_photo?: {
-      url: string;
-      key: string;
-      expires_in: number;
-    };
-  };
-  warning?: string;
-}
+// interface PresignedUrlResponse {
+//   message: string;
+//   investor_id: number;
+//   pan_verified: boolean;
+//   presigned_uploads?: {
+//     photo_id?: {
+//       url: string;
+//       key: string;
+//       expires_in: number;
+//     };
+//     passport_photo?: {
+//       url: string;
+//       key: string;
+//       expires_in: number;
+//     };
+//   };
+//   warning?: string;
+// }
 
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;

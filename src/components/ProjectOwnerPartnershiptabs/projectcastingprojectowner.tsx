@@ -22,8 +22,8 @@ interface Step5Props {
 const STEP5_ProjectCosting: React.FC<Step5Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const calculateTotalProjectCost = () => {
         const costs = [

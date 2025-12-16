@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Upload, FileText, Building2, MapPin, DollarSign, Shield } from 'lucide-react';
 
-interface DocumentItem {
-    name: string;
-    required: boolean;
-    file: File | null;
-    maxSize: string;
-}
+// interface DocumentItem {
+//     name: string;
+//     required: boolean;
+//     file: File | null;
+//     maxSize: string;
+// }
 
 interface Step13Props {
     formData: {
@@ -22,8 +22,8 @@ interface Step13Props {
 const STEP13_DocumentVault: React.FC<Step13Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const [uploadedDocs, setUploadedDocs] = useState<{ [key: string]: File | null }>({});
 

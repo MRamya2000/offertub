@@ -12,6 +12,25 @@ import {
   Building2,
 } from "lucide-react";
 
+interface PresignedUrlResponse {
+  message: string;
+  investor_id: number;
+  pan_verified: boolean;
+  presigned_uploads?: {
+    photo_id?: {
+      url: string;
+      key: string;
+      expires_in: number;
+    };
+    passport_photo?: {
+      url: string;
+      key: string;
+      expires_in: number;
+    };
+  };
+  warning?: string;
+}
+
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;
 }
@@ -49,6 +68,8 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
 
   const [photoId, setPhotoId] = useState<File | null>(null);
   const [passportPhoto, setPassportPhoto] = useState<File | null>(null);
+  const [photoIdUploaded, setPhotoIdUploaded] = useState(false);
+  const [passportPhotoUploaded, setPassportPhotoUploaded] = useState(false);
   // Corporate document files
   const [authSignatoryPhotoId, setAuthSignatoryPhotoId] = useState<File | null>(null);
   const [authSignatoryPhoto, setAuthSignatoryPhoto] = useState<File | null>(null);
@@ -83,13 +104,68 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     }
   };
 
-  // Handle file upload
+  // Handle file upload with validation
   const handleFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
-    setFile: React.Dispatch<React.SetStateAction<File | null>>
+    setFile: React.Dispatch<React.SetStateAction<File | null>>,
+    fileType: 'photo_id' | 'passport_photo' = 'photo_id'
   ) => {
     const file = e.target.files?.[0];
-    if (file) setFile(file);
+    if (file) {
+      // Validate file size
+      const maxSize = fileType === 'photo_id' ? 5 * 1024 * 1024 : 2 * 1024 * 1024; // 5MB for photo_id, 2MB for passport
+      if (file.size > maxSize) {
+        alert(`File size must be less than ${maxSize / (1024 * 1024)}MB`);
+        return;
+      }
+
+      // Validate file type
+      const allowedTypes = fileType === 'photo_id' 
+        ? ["application/pdf", "image/jpeg", "image/jpg", "image/png"]
+        : ["image/jpeg", "image/jpg", "image/png"];
+      
+      if (!allowedTypes.includes(file.type)) {
+        const allowedExtensions = fileType === 'photo_id' ? "PDF, JPG, PNG" : "JPG, PNG";
+        alert(`Only ${allowedExtensions} files are allowed`);
+        return;
+      }
+
+      setFile(file);
+      
+      // Reset upload status when new file is selected
+      if (fileType === 'photo_id') {
+        setPhotoIdUploaded(false);
+      } else {
+        setPassportPhotoUploaded(false);
+      }
+      
+      setError(null);
+    }
+  };
+
+  // Handle corporate document upload (for PDFs and images)
+  const handleCorporateFileUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setFile: React.Dispatch<React.SetStateAction<File | null>>,
+    maxSizeMB: number = 10,
+    allowedTypes: string[] = ["application/pdf", "image/jpeg", "image/jpg", "image/png"]
+  ) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const maxSize = maxSizeMB * 1024 * 1024;
+      if (file.size > maxSize) {
+        alert(`File size must be less than ${maxSizeMB}MB`);
+        return;
+      }
+
+      if (!allowedTypes.includes(file.type)) {
+        alert(`Invalid file type. Allowed types: ${allowedTypes.join(", ")}`);
+        return;
+      }
+
+      setFile(file);
+      setError(null);
+    }
   };
 
   // Handle corporate toggle
@@ -150,10 +226,13 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     setError(null);
 
     try {
+      // Step 1: Submit registration with file names to get presigned URLs
+      console.log("Step 1: Submitting registration data...");
+
       const requestBody = {
         ...formData,
-        photo_filename: photoId?.name || "",
-        passport_filename: passportPhoto?.name || "",
+        photo_id: photoId?.name || "",
+        passport_photo: passportPhoto?.name || "",
       };
 
       const response = await fetch("http://127.0.0.1:8000/api/investor/register/", {
@@ -166,26 +245,116 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
 
       if (!response.ok) {
         const errorData = await response.json();
+        console.error("Registration error response:", errorData);
+
         if (errorData.error) {
-          setError(errorData.error);
-          return;
+          throw new Error(errorData.error);
+        }
+
+        if (errorData.errors) {
+          const errorMessages = Object.entries(errorData.errors)
+            .map(([field, errors]: [string, any]) => `${field}: ${errors.join(", ")}`)
+            .join("\n");
+          throw new Error(errorMessages);
         }
         throw new Error("Registration failed");
       }
 
       const data = await response.json();
-      console.log("Registration successful:", data);
-      setSuccess(true);
+      console.log("Step 1 Complete: Registration successful:", data);
 
-      setTimeout(() => {
-        if (onRegistrationSuccess) {
-          onRegistrationSuccess();
-        }
-      }, 2000);
+      // Check if presigned URLs are available
+      if (!data.presigned_uploads) {
+        console.warn("No presigned URLs received, registration completed without file upload");
+        setSuccess(true);
+        alert("Registration successful! A verification link has been sent to your email. Please check your inbox.");
+        
+        setTimeout(() => {
+          if (onRegistrationSuccess) {
+            onRegistrationSuccess();
+          }
+        }, 1000);
+        return;
+      }
+
+      // Step 2: Upload files to S3 using presigned URLs
+      console.log("Step 2: Uploading files to S3...");
+      console.log("Presigned URLs:", data.presigned_uploads);
+
+      const uploadPromises: Promise<void>[] = [];
+
+      // Upload photo_id
+      if (photoId && data.presigned_uploads.photo_id) {
+        const presignedInfo = data.presigned_uploads.photo_id;
+        console.log(`  Uploading ${photoId.name} to S3...`);
+
+        uploadPromises.push(
+          fetch(presignedInfo.url, {
+            method: "PUT",
+            headers: {
+              "Content-Type": photoId.type,
+            },
+            body: photoId,
+          }).then(async (s3Response) => {
+            if (!s3Response.ok) {
+              console.error(`S3 upload failed for ${photoId.name}:`, {
+                status: s3Response.status,
+                statusText: s3Response.statusText
+              });
+              throw new Error(`Failed to upload ${photoId.name} to S3 (Status: ${s3Response.status})`);
+            }
+
+            setPhotoIdUploaded(true);
+            console.log(`  ✓ ${photoId.name} uploaded successfully to S3`);
+            console.log(`  S3 Key: ${presignedInfo.key}`);
+          })
+        );
+      }
+
+      // Upload passport_photo
+      if (passportPhoto && data.presigned_uploads.passport_photo) {
+        const presignedInfo = data.presigned_uploads.passport_photo;
+        console.log(`  Uploading ${passportPhoto.name} to S3...`);
+
+        uploadPromises.push(
+          fetch(presignedInfo.url, {
+            method: "PUT",
+            headers: {
+              "Content-Type": passportPhoto.type,
+            },
+            body: passportPhoto,
+          }).then(async (s3Response) => {
+            if (!s3Response.ok) {
+              console.error(`S3 upload failed for ${passportPhoto.name}:`, {
+                status: s3Response.status,
+                statusText: s3Response.statusText
+              });
+              throw new Error(`Failed to upload ${passportPhoto.name} to S3 (Status: ${s3Response.status})`);
+            }
+
+            setPassportPhotoUploaded(true);
+            console.log(`  ✓ ${passportPhoto.name} uploaded successfully to S3`);
+            console.log(`  S3 Key: ${presignedInfo.key}`);
+          })
+        );
+      }
+
+      await Promise.all(uploadPromises);
+      console.log("Step 2 Complete: All files uploaded to S3 successfully!");
+
+      // Step 3: Show success message
+      setSuccess(true);
+      alert("Registration successful! Files uploaded to S3. A verification link has been sent to your email. Please check your inbox.");
+      
+      if (onRegistrationSuccess) {
+        onRegistrationSuccess();
+      }
 
     } catch (err: any) {
-      setError(err.message || "An error occurred during registration");
       console.error("Registration error:", err);
+      const errorMessage = err.message || "An error occurred during registration";
+      setError(errorMessage);
+      alert(`Registration Failed:\n\n${errorMessage}`);
     } finally {
       setIsLoading(false);
     }
@@ -450,14 +619,22 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="photoIdUpload"
                   type="file"
                   accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={(e) => handleFileUpload(e, setPhotoId)}
+                  onChange={(e) => handleFileUpload(e, setPhotoId, 'photo_id')}
                   className="hidden"
+                  disabled={isLoading}
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
                 {photoId ? (
-                  <p className="text-md font-semibold text-[#B8922E] mb-1">
-                    ✓ {photoId.name}
-                  </p>
+                  <div className="text-center">
+                    <p className="text-md font-semibold text-[#B8922E] mb-1 break-all">
+                      ✓ {photoId.name}
+                    </p>
+                    {photoIdUploaded && (
+                      <p className="text-xs text-green-600 mt-1">
+                        Uploaded Successfully
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <>
                     <p className="text-md font-semibold text-[#000A35] mb-1">
@@ -483,14 +660,22 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="passportPhotoUpload"
                   type="file"
                   accept=".jpg,.jpeg,.png"
-                  onChange={(e) => handleFileUpload(e, setPassportPhoto)}
+                  onChange={(e) => handleFileUpload(e, setPassportPhoto, 'passport_photo')}
                   className="hidden"
+                  disabled={isLoading}
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
                 {passportPhoto ? (
-                  <p className="text-md font-semibold text-[#B8922E] mb-1">
-                    ✓ {passportPhoto.name}
-                  </p>
+                  <div className="text-center">
+                    <p className="text-md font-semibold text-[#B8922E] mb-1 break-all">
+                      ✓ {passportPhoto.name}
+                    </p>
+                    {passportPhotoUploaded && (
+                      <p className="text-xs text-green-600 mt-1">
+                        Uploaded Successfully
+                      </p>
+                    )}
+                  </div>
                 ) : (
                   <>
                     <p className="text-md font-semibold text-[#000A35] mb-1">
@@ -609,7 +794,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
             <div>
               <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
                 <FileText width={20} height={20} color="#B8922E" />
-                CIN/LLPIN Number *
+                CIN/LLPIN Number
               </label>
               <input
                 type="text"
@@ -618,22 +803,6 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                 onChange={handleInputChange}
                 placeholder="Enter CIN/LLPIN Number"
                 className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
-              />
-            </div>
-
-            {/* Company PAN (duplicate in screenshot, treating as additional field) */}
-            <div>
-              <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
-                <CreditCard width={20} height={20} color="#B8922E" />
-                Company PAN *
-              </label>
-              <input
-                type="text"
-                placeholder="AAAAA9999A"
-                maxLength={10}
-                className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
-                disabled
-                value={formData.company_pan}
               />
             </div>
 
@@ -664,7 +833,6 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                 name="date_of_incorporation"
                 value={formData.date_of_incorporation}
                 onChange={handleInputChange}
-                placeholder="mm/dd/yyyy"
                 className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
                 required
               />
@@ -674,7 +842,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
             <div>
               <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
                 <FileText width={20} height={20} color="#B8922E" />
-                Authorized Signatory Aadhar *
+                Authorized Signatory Aadhar
               </label>
               <input
                 type="text"
@@ -738,7 +906,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
             <div>
               <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
                 <FileText width={20} height={20} color="#B8922E" />
-                Industry/Business Type *
+                Industry/Business Type
               </label>
               <select
                 name="industry_type"
@@ -761,7 +929,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
             <div>
               <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
                 <FileText width={20} height={20} color="#B8922E" />
-                Annual Turnover Range *
+                Annual Turnover Range
               </label>
               <select
                 name="annual_turnover_range"
@@ -798,7 +966,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="authSignatoryPhotoIdUpload"
                   type="file"
                   accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={(e) => handleFileUpload(e, setAuthSignatoryPhotoId)}
+                  onChange={(e) => handleCorporateFileUpload(e, setAuthSignatoryPhotoId, 5)}
                   className="hidden"
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
@@ -831,7 +999,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="authSignatoryPhotoUpload"
                   type="file"
                   accept=".jpg,.jpeg,.png"
-                  onChange={(e) => handleFileUpload(e, setAuthSignatoryPhoto)}
+                  onChange={(e) => handleCorporateFileUpload(e, setAuthSignatoryPhoto, 2, ["image/jpeg", "image/jpg", "image/png"])}
                   className="hidden"
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
@@ -864,7 +1032,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="certificateOfIncorporationUpload"
                   type="file"
                   accept=".pdf"
-                  onChange={(e) => handleFileUpload(e, setCertificateOfIncorporation)}
+                  onChange={(e) => handleCorporateFileUpload(e, setCertificateOfIncorporation, 10, ["application/pdf"])}
                   className="hidden"
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
@@ -897,7 +1065,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="moaAoaUpload"
                   type="file"
                   accept=".pdf"
-                  onChange={(e) => handleFileUpload(e, setMoaAoa)}
+                  onChange={(e) => handleCorporateFileUpload(e, setMoaAoa, 10, ["application/pdf"])}
                   className="hidden"
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
@@ -930,7 +1098,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="boardResolutionUpload"
                   type="file"
                   accept=".pdf"
-                  onChange={(e) => handleFileUpload(e, setBoardResolution)}
+                  onChange={(e) => handleCorporateFileUpload(e, setBoardResolution, 10, ["application/pdf"])}
                   className="hidden"
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
@@ -963,7 +1131,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="companyPanCardUpload"
                   type="file"
                   accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={(e) => handleFileUpload(e, setCompanyPanCard)}
+                  onChange={(e) => handleCorporateFileUpload(e, setCompanyPanCard, 5)}
                   className="hidden"
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
@@ -996,7 +1164,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                   id="gstCertificateUpload"
                   type="file"
                   accept=".pdf"
-                  onChange={(e) => handleFileUpload(e, setGstCertificate)}
+                  onChange={(e) => handleCorporateFileUpload(e, setGstCertificate, 10, ["application/pdf"])}
                   className="hidden"
                 />
                 <Upload width={48} height={48} color="#B8922E" className="mb-4" />
@@ -1027,7 +1195,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
         </button>
 
         <p className="text-center text-xs text-gray-400 mt-4">
-          By continuing, the authorized signatory agrees to our Terms & Conditions and Privacy Policy on behalf of the company/entity
+          By continuing, {isCorporate ? "the authorized signatory agrees to our Terms & Conditions and Privacy Policy on behalf of the company/entity" : "you agree to our Terms & Conditions and Privacy Policy"}
         </p>
       </form>
     </div>

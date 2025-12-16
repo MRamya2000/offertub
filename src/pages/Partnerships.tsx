@@ -48,7 +48,7 @@ const Partnerships: React.FC = () => {
     { icon: <FileCheck className="w-5 h-5 text-amber-600" />, text: "Legal and documentation assistance" },
     { icon: <Shield className="w-5 h-5 text-amber-600" />, text: "Confidential project listing" },
     { icon: <MessageCircle className="w-5 h-5 text-amber-600" />, text: "RM support throughout the process" },
-    { icon: <TrendingUp className="w-5 h-5 text-amber-600" />, text: "Flexible partnership structures" }
+    { icon: <BarChart3 className="w-5 h-5 text-amber-600" />, text: "Flexible partnership structures" }
   ];
 
   const steps = [
@@ -93,7 +93,6 @@ const Partnerships: React.FC = () => {
             <h2 className="font-onest font-semibold text-[24px] lg:text-[28px] text-center mb-10">
               Funding Types Available
             </h2>
-
             {/* Responsive grid: 1col mobile, 2col small, 3col at lg (>=1024px), keep 3 columns at 1440px specifically */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 2xl:grid-cols-4 gap-6">
               {fundingTypes.map((type, idx) => (

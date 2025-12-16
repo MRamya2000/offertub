@@ -15,55 +15,55 @@ const ProjectPartnerships: React.FC = () => {
       {/* Main Content */}
       <main className="ml-[250px]">
         {/* Hero Section */}
-       <section
-  style={{
-    paddingTop: "80px",
-    paddingBottom: "80px",
-    opacity: 1,
-  }}
-  className="bg-gradient-to-r from-[#020B2D] to-[#0A1854] text-white px-8 lg:px-16 relative w-full"
->
-  <div className="max-w-[1700px] mx-auto">
-    <div className="max-w-7xl mx-auto">
+      <section
+        style={{
+                  paddingTop: "80px",
+                  paddingBottom: "80px",
+                  opacity: 1,
+                }}
+          className="bg-gradient-to-r from-[#020B2D] to-[#0A1854] text-white px-8 lg:px-16 relative w-full">
+        <div className="max-w-[1700px] mx-auto">
+          <div className="max-w-7xl mx-auto">
 
-      {/*  ONLY THIS LINE IS RESPONSIVE-FIXED */}
-      <div className="grid lg:grid-cols-2 xl:gap-[220px] 2xl:gap-[260px] items-center">
+            {/*  ONLY THIS LINE IS RESPONSIVE-FIXED */}
+            <div className="grid lg:grid-cols-2 xl:gap-[220px] 2xl:gap-[260px] items-center">
 
-        <div>
-          <h1
-            className="
-                mb-4
-                font-['Onest']
-                font-semibold
-                text-[48px]
-                leading-[60px]
-                tracking-[0px]
-                w-[676px]
-                h-[60px]
-                opacity-100
-            "
-            >
-            Become a Project Partner
-            </h1>
+              <div>
+              <h1 className="mb-4 font-['Onest'] font-semibold text-[48px] leading-[60px] tracking-[0px] w-[676px] h-[60px] opacity-100">
 
-          <p
-            className="
-                font-[Onest]
-                font-normal
-                text-[20px]
-                leading-[32.5px]
-                tracking-[0px]
-                w-[676px]
-                h-[32.5px]
-                opacity-100
-                text-gray-300
-                mb-8
-            "
-            >
-            Co-invest in vetted real estate projects with verified developers
-            </p>
+                  Become a Project Partner
+                  </h1>
+
+                <p className="font-[Onest] font-normal text-[20px] leading-[32.5px] tracking-[0px] w-[676px] h-[32.5px] opacity-100 text-gray-300 mb-8">
+                  Co-invest in vetted real estate projects with verified developers
+                  </p>
 
 
+<<<<<<< HEAD
+              <div className="flex flex-wrap w-[676px] h-[59.20000076293945px] opacity-100 gap-[16px]">
+                  {/*  PRIMARY BUTTON */}
+                  <button className="w-[216.22500610351562px] h-[56px] rounded-[12px] bg-[#C69A31] text-white font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition">
+                      Start Enrollment
+                      <ArrowRight size={18} />
+                  </button>
+
+                      {/*  SECONDARY BUTTON */}
+                    <button className="w-[216px] h-14 rounded-xl bg-white/10 text-white font-semibold flex items-center justify-center border border-white/30 hover:bg-white/20 transition">
+                          View Sample Projects
+                      </button>
+                      </div>
+
+              </div>
+
+              <div className="flex justify-center lg:justify-center">
+                <div className="p-6 rounded-2xl shadow-2xl border-[0.6px] border-[#FFFFFF22] bg-[#FFFFFF1A">
+
+                  <img
+                  src={ProjectPartnershipMainImage}
+                  alt="City skyline"
+                  className="rounded-xl w-[520px] h-66 object-cover "
+                  />
+=======
          <div className="flex flex-wrap w-[676px] h-[59.20000076293945px] opacity-100 gap-[16px]">
             {/*  PRIMARY BUTTON */}
             <a href="/project-partnership-investor">
@@ -84,61 +84,22 @@ const ProjectPartnerships: React.FC = () => {
                 <ArrowRight size={18} />
             </button>
             </a>
+>>>>>>> af9302886505e87a7914fd6a45a48f63a5edf180
 
-                {/*  SECONDARY BUTTON */}
-                <button
-                    className="
-                    w-[216.22500610351562px]
-                    h-[56px]
-                    rounded-[12px]
-                    bg-[#FFFFFF1A]
-                    text-white
-                    font-semibold
-                    flex items-center justify-center
-                    border border-white/30
-                    hover:bg-white/20
-                    transition
-                    "
-                >
-                    View Sample Projects
-                </button>
                 </div>
+              </div>
 
-        </div>
-
-        <div className="flex justify-center lg:justify-center">
-          <div className="p-6 rounded-2xl shadow-2xl border-[0.6px] border-[#FFFFFF22] bg-[#FFFFFF1A">
-
-            <img
-            src={ProjectPartnershipMainImage}
-            alt="City skyline"
-            className="rounded-xl w-[520px] h-66 object-cover "
-            />
-
+            </div>
           </div>
         </div>
-
-      </div>
-    </div>
-  </div>
-</section>
+      </section>
 
 
         {/* Why Partner Section */}
         <section className="py-16 px-8 lg:px-16 bg-[#ffffff]">
           <div className="max-w-7xl mx-auto">
-            <h2
-            className="
-                font-[Onest]
-                font-semibold
-                text-[27px]
-                leading-[40.5px]
-                tracking-[0px]
-                text-center
-                mb-12
-                text-[#000A35]
-            "
-            >
+          <h2 className="font-[Onest] font-semibold text-[27px] leading-[40.5px] tracking-[0px] text-center mb-12 text-[#000A35]">
+
             Why Partner With Us
             </h2>
 
@@ -149,17 +110,8 @@ const ProjectPartnerships: React.FC = () => {
                 <div className="w-14 h-14 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
                   <Building2 className="text-amber-600" size={28} />
                 </div>
-               <h3
-                className="
-                    font-['Onest']
-                    font-[600]
-                    text-[16.5px]
-                    leading-[24.75px]
-                    tracking-[0px]
-                    text-[#000A35]
-                    mb-3
-                "
-                >
+              <h3 className="font-['Onest'] font-semibold text-[16.5px] leading-[24.75px] text-[#000A35] mb-3">
+
                 Direct Project Access
                 </h3>
 
@@ -175,17 +127,8 @@ const ProjectPartnerships: React.FC = () => {
                 <div className="w-14 h-14 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
                   <PieChart  className="text-amber-600" size={28} />
                 </div>
-                 <h3
-                className="
-                    font-['Onest']
-                    font-[600]
-                    text-[16.5px]
-                    leading-[24.75px]
-                    tracking-[0px]
-                    text-[#000A35]
-                    mb-3
-                "
-                >
+              <h3 className="font-['Onest'] font-[600] text-[16.5px] leading-[24.75px] tracking-[0px] text-[#000A35] mb-3">
+
                   Flexible Investment Structures
                 </h3>
                 <p className="text-gray-600 font-onest font-normal text-[11.25px] leading-[18.28px] tracking-[0px]">
@@ -199,17 +142,8 @@ const ProjectPartnerships: React.FC = () => {
                 <div className="w-14 h-14 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
                   <Network className="text-amber-600" size={28} />
                 </div>
-                 <h3
-                className="
-                    font-['Onest']
-                    font-[600]
-                    text-[16.5px]
-                    leading-[24.75px]
-                    tracking-[0px]
-                    text-[#000A35]
-                    mb-3
-                "
-                >
+                <h3 className="font-['Onest'] font-[600] text-[16.5px] leading-[24.75px] tracking-[0px] text-[#000A35] mb-3">
+
                   Curated Matchmaking
                 </h3>
                 <p className="text-gray-600 font-onest font-normal text-[11.25px] leading-[18.28px] tracking-[0px]">
@@ -365,16 +299,7 @@ const ProjectPartnerships: React.FC = () => {
         {/* CTA Section */}
         <section className="py-16 px-8 lg:px-16 bg-white">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="
-            font-['Onest']
-            font-semibold
-            text-[27px]
-            leading-[40.5px]
-            tracking-[0px]
-            text-center
-            text-[#000A35]
-            mb-4
-            ">
+          <h2 className="font-['Onest'] font-semibold text-[27px] leading-[40.5px] tracking-[0px] text-center text-[#000A35] mb-4">
             Ready to Start Your Partnership Journey?
             </h2>
 
@@ -384,6 +309,13 @@ const ProjectPartnerships: React.FC = () => {
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">
+<<<<<<< HEAD
+                  <button className="bg-[#C69A31] text-white w-[219.06875610351562px] h-[44.25px] rounded-[9px] opacity-100 font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition">
+                Start Enrollment Now
+                <ArrowRight size={18} />
+              </button>
+             <button className="border-[1.2px] border-[#C69A31] text-[#C69A31] w-[310px] h-[44.25px] rounded-[9px] opacity-100 px-8 py-4 font-semibold flex items-center gap-2 hover:bg-amber-50 transition">
+=======
               <a href="/project-partnership-investor">
                     <button
                     className="
@@ -414,6 +346,7 @@ const ProjectPartnerships: React.FC = () => {
                     hover:bg-amber-50 transition
                 "
                 >
+>>>>>>> af9302886505e87a7914fd6a45a48f63a5edf180
 
                 <Download size={18} />
                 Download Partnership Guide

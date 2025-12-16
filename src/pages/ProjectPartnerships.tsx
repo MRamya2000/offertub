@@ -15,58 +15,40 @@ const ProjectPartnerships: React.FC = () => {
       {/* Main Content */}
       <main className="ml-[250px]">
         {/* Hero Section */}
-      <section
-        style={{
-                  paddingTop: "80px",
-                  paddingBottom: "80px",
-                  opacity: 1,
-                }}
-          className="bg-gradient-to-r from-[#020B2D] to-[#0A1854] text-white px-8 lg:px-16 relative w-full">
-        <div className="max-w-[1700px] mx-auto">
-          <div className="max-w-7xl mx-auto">
+    <section className="bg-gradient-to-r from-[#020B2D] to-[#0A1854] text-white relative w-full px-6 sm:px-8 lg:px-16 py-16 lg:py-20">
+          <div className="max-w-[1700px] mx-auto">
+            <div className="max-w-[1400px] mx-auto">
+             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-32 2xl:gap-40 items-center">
+                {/* LEFT CONTENT */}
+                <div className="max-w-[720px]">
+                  {/* SINGLE-LINE HEADING */}
+                  <h1 className="mb-4 font-['Onest'] font-semibold text-[28px] sm:text-[36px] xl:text-[44px] 2xl:text-[48px] leading-tight whitespace-normal lg:whitespace-nowrap">Become a Project Partner</h1>
+                  <p className="font-['Onest'] font-normal text-[16px] sm:text-[18px] xl:text-[20px] leading-[1.6] text-gray-300 mb-8 max-w-[680px]">Co-invest in vetted real estate projects with verified developers</p>
 
-            {/*  ONLY THIS LINE IS RESPONSIVE-FIXED */}
-            <div className="grid lg:grid-cols-2 xl:gap-[220px] 2xl:gap-[260px] items-center">
+                  <div className="flex flex-wrap gap-4">
+                    {/* PRIMARY BUTTON */}
+                   <button className="h-14 px-6 rounded-xl bg-[#C69A31] text-white font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition">Start Enrollment <ArrowRight size={18} /></button>
 
-              <div>
-              <h1 className="mb-4 font-['Onest'] font-semibold text-[48px] leading-[60px] tracking-[0px] w-[676px] h-[60px] opacity-100">
-
-                  Become a Project Partner
-                  </h1>
-
-                <p className="font-[Onest] font-normal text-[20px] leading-[32.5px] tracking-[0px] w-[676px] h-[32.5px] opacity-100 text-gray-300 mb-8">
-                  Co-invest in vetted real estate projects with verified developers
-                  </p>
-
-
-         <div className="flex flex-wrap w-[676px] h-[59.20000076293945px] opacity-100 gap-[16px]">
-            {/*  PRIMARY BUTTON */}
-            <a href="/project-partnership-investor">
-            <button
-                className="
-                w-[216.22500610351562px]
-                h-[56px]
-                rounded-[12px]
-                bg-[#C69A31]
-                text-white
-                font-semibold
-                flex items-center justify-center gap-2
-                hover:opacity-90
-                transition
-                "
-            >
-                Start Enrollment
-                <ArrowRight size={18} />
-            </button>
-            </a>
-
+                    {/* SECONDARY BUTTON */}
+                   <button className="h-14 px-6 rounded-xl bg-white/10 text-white font-semibold border border-white/30 hover:bg-white/20 transition">
+                      View Sample Projects
+                    </button>
+                  </div>
                 </div>
-              </div>
 
+                {/* RIGHT IMAGE */}
+                <div className="flex justify-center">
+                  <div className="p-4 sm:p-6 rounded-2xl shadow-2xl border border-white/20 bg-white/10">
+                  <img src={ProjectPartnershipMainImage} 
+                  alt="City skyline"
+                   className="rounded-xl w-full max-w-[420px] sm:max-w-[480px] xl:max-w-[520px] aspect-[4/3] object-cover" />
+                   </div>
+                   </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
 
 
         {/* Why Partner Section */}

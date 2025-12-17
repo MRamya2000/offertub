@@ -1,15 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { User, Circle, FileText, ChevronRight } from "lucide-react";
 import RegistrationForm from "../../components/InvestorTabs/InvestorRegistrationform";
 import ValidationForm from "../../components/InvestorTabs/FinancialValidation";
 import ProfileForm from "../../components/InvestorTabs/InvestmentProfile";
 import CircleAllocationForm from "../../components/InvestorTabs/CircleAllocation";
 
-
 type TabType = "registration" | "validation" | "profile" | "circle";
 
 export default function InvestorRegistrationPage() {
-  const [activeTab, setActiveTab] = useState<TabType>("registration");
+  const [searchParams] = useSearchParams();
+  const tabFromUrl = searchParams.get("tab") as TabType;
+  
+  const [activeTab, setActiveTab] = useState<TabType>(tabFromUrl || "registration");
+
+  // Update active tab when URL changes
+  useEffect(() => {
+    if (tabFromUrl) {
+      setActiveTab(tabFromUrl);
+    }
+  }, [tabFromUrl]);
 
   const tabs = [
     { id: "registration" as TabType, label: "Registration", icon: User },
@@ -19,6 +29,8 @@ export default function InvestorRegistrationPage() {
   ];
 
   const handleRegistrationSuccess = () => {
+    // This function is now redundant since registration redirects to login
+    // But kept for backward compatibility
     setActiveTab("validation");
   };
 

@@ -6,6 +6,8 @@ import LandingPage from "./pages/home.tsx";
 import Sidebar from "./components/layouts/sidebar.tsx";
 import InvestorRegistrationPage from "./pages/auth/InvestorRegistrationPage.tsx";
 import SignupPage from "./pages/auth/signup.tsx";
+import SigninPage from "./pages/auth/signin.tsx";
+import LoginPage from "./pages/auth/InvestorLogin.tsx";
 import LakesideVillasDashboard from '././pages/LakesideVillasDashboard.tsx';
 import SyndicateCoinvestDashboard from "./pages/SyndicateCoinvestDashboard.tsx";
 import SyndicateResidential from "./components/SyndicateResidential.tsx";
@@ -25,7 +27,7 @@ import Partnerships from "./pages/Partnerships.tsx";
 
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
+  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
   const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
   const [isOpen, setIsOpen] = useState(true);
 
@@ -41,6 +43,8 @@ function AppContent() {
           <Route path="/home" element={<LandingPage />} />
           <Route path="/property-search" element={<PropertySearch />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/signin" element={<SigninPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/investor-registration" element={<InvestorRegistrationPage />} />
           {/* <Route path="/verify-email" element={<EmailVerification />} /> */}
           <Route path="/lakeside-villas" element={<LakesideVillasDashboard />} />

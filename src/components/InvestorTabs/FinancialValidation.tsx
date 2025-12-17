@@ -65,7 +65,7 @@ export default function ValidationForm() {
     taxReturns: "income_tax_returns",
     netWorth: "ca_certified_net_worth",
     bankStatement: "bank_balance_statement",
-    clubMembership: "prestigious_club_membership", // FIXED: was "club_membership_proof"
+    clubMembership: "prestigious_club_membership", 
     referralLetter: "referral_letter",
   };
 
@@ -128,16 +128,31 @@ export default function ValidationForm() {
       console.log("Files metadata:", filesData);
 
       // Step 2: Get presigned URLs from backend
-      const presignedResponse = await fetch(
-        "http://127.0.0.1:8000/api/investor/financial-validation/upload/",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ files: filesData }),
-        }
-      );
+const token = localStorage.getItem('access_token');
+
+if (!token) {
+  throw new Error("Please log in to upload documents");
+}
+
+// Debug: Log the token to see its format
+console.log("Token from storage:", token);
+
+// Remove "Bearer " prefix if it already exists in the stored token
+const cleanToken = token.startsWith('Bearer ') ? token.substring(7) : token;
+
+console.log("Clean token:", cleanToken);
+
+const presignedResponse = await fetch(
+  "http://127.0.0.1:8000/api/investor/financial-validation/upload/",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${cleanToken}`,
+    },
+    body: JSON.stringify({ files: filesData }),
+  }
+);
 
       if (!presignedResponse.ok) {
         const errorData = await presignedResponse.json();

@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+// import { API_BASE_URL } from "../../config/apiconfig";
 import {
   User,
   FileText,
@@ -36,6 +38,8 @@ interface RegistrationFormProps {
 }
 
 export default function RegistrationForm({ onRegistrationSuccess }: RegistrationFormProps) {
+  const navigate = useNavigate();
+  
   // Form state
   const [formData, setFormData] = useState({
     full_name: "",
@@ -267,13 +271,10 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       if (!data.presigned_uploads) {
         console.warn("No presigned URLs received, registration completed without file upload");
         setSuccess(true);
-        alert("Registration successful! A verification link has been sent to your email. Please check your inbox.");
         
-        setTimeout(() => {
-          if (onRegistrationSuccess) {
-            onRegistrationSuccess();
-          }
-        }, 1000);
+        // Show alert without redirecting
+        alert("Registration successful! Please check your email to verify your account.");
+        
         return;
       }
 
@@ -373,7 +374,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       {/* Success Message */}
       {success && (
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
-          <p className="text-green-800 font-medium">✓ Registration successful</p>
+          <p className="text-green-800 font-medium">✓ Registration successful! Redirecting to login...</p>
         </div>
       )}
 

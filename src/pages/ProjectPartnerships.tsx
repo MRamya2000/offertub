@@ -7,7 +7,7 @@ import {
   Download,
 } from "lucide-react";
 
-// import ProjectPartnershipMainImage from "../assets/images/ProjectPartnershipmain-image.jpg";
+import ProjectPartnershipMainImage from "../assets/images/ProjectPartnershipmain-image.jpg";
 
 const ProjectPartnerships: React.FC = () => {
   return (

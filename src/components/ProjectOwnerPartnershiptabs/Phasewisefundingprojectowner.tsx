@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 interface Phase {
     id: string;
@@ -19,8 +19,8 @@ interface Step7Props {
 const STEP7_PhaseFunding: React.FC<Step7Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const defaultPhases: Phase[] = [
         { id: 'phase1', name: 'Phase 1: Land Payment', fundingRequired: '', duration: '' },

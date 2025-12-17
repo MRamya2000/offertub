@@ -25,10 +25,12 @@ interface Step10Props {
 const STEP10_TrackRecord: React.FC<Step10Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
-    const [showAddProject, setShowAddProject] = useState(false);
+    // const [showAddProject, setShowAddProject] = useState(false);
+        const [, setShowAddProject] = useState(false);
+
 
     const addProject = () => {
         const newProject: PastProject = {

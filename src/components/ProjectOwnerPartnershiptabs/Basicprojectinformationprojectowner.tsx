@@ -24,8 +24,8 @@ interface Step2Props {
 const STEP2_ProjectBasics: React.FC<Step2Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const projectTypes = [
         { value: 'residential-apartments', icon: '🏢', label: 'Residential Apartments', sublabel: 'Multi-storey residential units' },

@@ -22,8 +22,8 @@ interface Step1Props {
 const STEP1_EntityInformation: React.FC<Step1Props> = ({
     formData,
     onInputChange,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const entityTypes = [
         { value: 'individual', icon: '👤', label: 'Individual Developer', sublabel: 'Sole proprietor' },

@@ -23,8 +23,8 @@ const STEP3_LandOwnership: React.FC<Step3Props> = ({
     formData,
     onInputChange,
     onFileUpload,
-    onNext,
-    onPrevious,
+    // onNext,
+    // onPrevious,
 }) => {
     const ownershipTypes = [
         {

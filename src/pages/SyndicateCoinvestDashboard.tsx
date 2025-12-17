@@ -22,62 +22,32 @@ const SyndicateCoinvestDashboard = () => {
       </div>
 
       {/* ---------- FLOATING TABS SECTION (Search box) ---------- */}
-<div
-  className="
-    w-full mx-auto
-    h-[80px] mt-[-50px]
-    bg-[#FCFCFC] rounded-[10px]
-    shadow-[3px_6px_6px_0px_rgba(0,0,0,0.2)] z-20
+      <div className="w-full mx-auto h-[80px] bg-[#FCFCFC] rounded-[10px] shadow-[3px_6px_6px_0px_rgba(0,0,0,0.2)] z-20 max-w-[95%] 
+      px-8 mt-[-30px] md:max-w-[850px] md:px-12 md:mt-[-50px] lg:max-w-[950px] lg:px-16 xl:max-w-[clamp(900px,75vw,1450px)] xl:px-0 xl:mt-[-45px]">
+        {/* Search Section */}
+        <div className="w-full box-border flex items-center justify-between px-[34px] pt-[17px]">
+          {/* Search Input */}
+          <div className="flex items-center flex-1 min-w-0 mt-[0.8px] mr-4">
+            <Search size={18} className="text-[#1E1E1E] mr-2 flex-shrink-0" />
+            <input
+              type="text"
+              placeholder="Search for Syndicate Properties"
+              className="w-full text-sm outline-none bg-transparent placeholder-[#A1A1A1] min-w-0"
+            />
+          </div>
 
-    /* 1920px+ screens */
-    2xl:max-w-[1400px]
-    2xl:px-0
+          {/* Buttons */}
+          <div className="flex items-center gap-6 flex-shrink-0 mt-[0.8px]">
+            <button className="flex items-center justify-center w-[40px] h-[40px] bg-[#F4F4F4] rounded-full">
+              <LocateFixed size={18} className="text-[#00082A]" />
+            </button>
 
-    /* 1440px screens */
-    xl:max-w-[950px]
-    xl:px-0
-    
-    /* 1280px screens */
-    max-[1280px]:max-w-[950px]
-    max-[1280px]:px-16
-
-    /* 1024px screens */
-    max-[1024px]:max-w-[850px]
-    max-[1024px]:px-12
-
-    /* 768px screens */
-    max-[768px]:max-w-[95%]
-    max-[768px]:px-8
-    max-[768px]:mt-[-30px]
-  "
->
-  {/* Search Section */}
-  <div className="w-full box-border flex items-center justify-between px-[34px] pt-[17px]">
-    {/* Search Input */}
-    <div className="flex items-center flex-1 min-w-0 mt-1 mr-4">
-      <Search size={18} className="text-[#1E1E1E] mr-2 flex-shrink-0" />
-      <input
-        type="text"
-        placeholder="Search for Syndicate Properties"
-        className="w-full text-sm outline-none bg-transparent placeholder-[#A1A1A1] min-w-0"
-      />
-    </div>
-
-    {/* Buttons */}
-    <div className="flex items-center gap-6 flex-shrink-0">
-      <button className="flex items-center justify-center w-[40px] h-[40px] bg-[#F4F4F4] rounded-full">
-        <LocateFixed size={18} className="text-[#00082A]" />
-      </button>
-
-      <button className="w-[110px] h-[42px] bg-[#00082A] text-[#FFFFFF] font-semibold text-[14px] rounded-[6px]">
-        Search
-      </button>
-    </div>
-  </div>
-</div>
-
-
-
+            <button className="w-[110px] h-[42px] bg-[#00082A] text-[#FFFFFF] font-semibold text-[14px] rounded-[6px]">
+              Search
+            </button>
+          </div>
+        </div>
+      </div>
       <SyndicateResidential />
     </div>
   );

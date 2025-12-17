@@ -176,11 +176,7 @@ const EarlyBirdOffers: React.FC = () => {
 
                       {/* TAGS */}
                       <div
-                        className="
-                          flex flex-wrap items-center
-                          gap-1.5 sm:gap-2
-                          min-h-[24px]
-                          mb-2 xl:mb-1.5
+                        className=" flex flex-wrap items-center gap-1.5 sm:gap-2 min-h-[24px] mb-2 xl:mb-1.5
                         "
                       >
                         <span className="inline-flex px-2 py-0.5 bg-slate-900 text-white text-[9px] sm:text-[10px] rounded-full font-semibold whitespace-nowrap">
@@ -219,14 +215,7 @@ const EarlyBirdOffers: React.FC = () => {
                   </div>
 
                   {/* FOOTER (STICKS BOTTOM) */}
-                  <div
-                    className="
-                      bg-gradient-to-b from-[#FFF9E6] to-[#FFF5D6]
-                      border-t border-[#E8C468]/30
-                      px-4 py-3
-                      xl:px-3 xl:py-2.5
-                    "
-                  >
+                  <div className="bg-gradient-to-b from-[#FFF9E6] to-[#FFF5D6] border-t border-[#E8C468]/30  px-4 py-3 xl:px-3 xl:py-2.5">
                     <div className="flex justify-between items-center gap-2 mb-1">
                       <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-amber-700 font-semibold min-w-0">
                         <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="#C69A31" strokeWidth="2" viewBox="0 0 24 24">

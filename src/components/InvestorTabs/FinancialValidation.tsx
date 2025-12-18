@@ -233,7 +233,7 @@ export default function ValidationForm() {
         throw new Error(err.detail || "Failed to confirm uploaded files");
       }
 
-      const finalData: ConfirmResponse = await confirmResponse.json();
+      // const finalData: ConfirmResponse = await confirmResponse.json();
       // console.log("Final confirmed response:", finalData);
 
       alert("Documents submitted successfully!");

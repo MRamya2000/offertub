@@ -37,7 +37,7 @@ interface RegistrationFormProps {
 }
 
 export default function RegistrationForm({ onRegistrationSuccess }: RegistrationFormProps) {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   
   // Form state
   const [formData, setFormData] = useState({

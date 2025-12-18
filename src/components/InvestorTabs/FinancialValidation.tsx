@@ -57,15 +57,14 @@ export default function ValidationForm() {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
   const [error, setError] = useState<string | null>(null);
 
-  // FIXED: Map frontend doc IDs to backend field names
+  // Map frontend doc IDs to backend field names
   const docFieldMapping: { [key: string]: string } = {
     taxReturns: "income_tax_returns",
     netWorth: "ca_certified_net_worth",
     bankStatement: "bank_balance_statement",
-    clubMembership: "prestigious_club_membership", 
+    clubMembership: "prestigious_club_membership",
     referralLetter: "referral_letter",
   };
 
@@ -114,45 +113,42 @@ export default function ValidationForm() {
       const filesData: { [key: string]: any } = {};
 
       Object.entries(uploadedDocs).forEach(([key, doc]) => {
-        if (doc) {
-          const backendFieldName = docFieldMapping[key];
-          filesData[backendFieldName] = {
-            filename: doc.file.name,
-            content_type: doc.file.type,
-            size: doc.file.size,
-          };
-        }
+        if (!doc) return;
+        const backendField = docFieldMapping[key];
+        filesData[backendField] = {
+          filename: doc.file.name,
+          content_type: doc.file.type,
+          size: doc.file.size,
+        };
+
       });
 
-      console.log("Step 1: Requesting presigned URLs...");
-      console.log("Files metadata:", filesData);
+      // console.log("Step 1: Requesting presigned URLs...");
+      // console.log("Files metadata:", filesData);
 
       // Step 2: Get presigned URLs from backend
-const token = localStorage.getItem('access_token');
+      const token = localStorage.getItem('access_token');
 
-if (!token) {
-  throw new Error("Please log in to upload documents");
-}
+      if (!token) {
+        throw new Error("Please log in to upload documents");
+      }
 
-// Debug: Log the token to see its format
-console.log("Token from storage:", token);
+      // console.log("Token from storage:", token);
+      const cleanToken = token.startsWith('Bearer ') ? token.substring(7) : token;
 
-// Remove "Bearer " prefix if it already exists in the stored token
-const cleanToken = token.startsWith('Bearer ') ? token.substring(7) : token;
+      // console.log("Clean token:", cleanToken);
 
-console.log("Clean token:", cleanToken);
-
-const presignedResponse = await fetch(
-  "http://127.0.0.1:8000/api/investor/financial-validation/upload/",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${cleanToken}`,
-    },
-    body: JSON.stringify({ files: filesData }),
-  }
-);
+      const presignedResponse = await fetch(
+        "http://offertub-backend.caterhealth.in/api/investor/financial-validation/upload/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${cleanToken}`,
+          },
+          body: JSON.stringify({ files: filesData }),
+        }
+      );
 
       if (!presignedResponse.ok) {
         const errorData = await presignedResponse.json();
@@ -170,63 +166,85 @@ const presignedResponse = await fetch(
       }
 
       const presignedData: PresignedUrlResponse = await presignedResponse.json();
-      console.log("Step 2: Received presigned URLs:", presignedData);
+      // console.log("Step 2: Received presigned URLs:", presignedData);
 
       // Step 3: Upload files to S3 using presigned URLs
       const s3KeysMap: { [key: string]: string } = {};
-      console.log("Step 3: Uploading files to S3...");
+      // console.log("Step 3: Uploading files to S3...");
 
-      const uploadPromises = Object.entries(uploadedDocs).map(
-        async ([key, doc]) => {
-          if (doc) {
-            const backendFieldName = docFieldMapping[key];
-            const presignedInfo = presignedData.presigned[backendFieldName];
+      for (const [key, doc] of Object.entries(uploadedDocs)) {
+        if (!doc) continue;
 
-            if (!presignedInfo) {
-              console.error(`No presigned URL for ${backendFieldName}`);
-              throw new Error(`No presigned URL received for ${doc.file.name}`);
-            }
+        const backendField = docFieldMapping[key];
+        const presigned = presignedData.presigned[backendField];
 
-            console.log(`  Uploading ${doc.file.name}...`);
+        if (!presigned?.url || !presigned?.key) {
+          throw new Error(`Missing presigned URL for ${backendField}`);
+        }
 
-            // Upload to S3 with presigned URL
-            const s3Response = await fetch(presignedInfo.url, {
-              method: "PUT",
-              headers: {
-                "Content-Type": doc.file.type,
-              },
-              body: doc.file,
-            });
+        // console.log(`  Uploading ${doc.file.name}...`);
 
-            if (!s3Response.ok) {
-              console.error(`S3 upload failed for ${doc.file.name}:`, {
-                status: s3Response.status,
-                statusText: s3Response.statusText
-              });
-              throw new Error(`Failed to upload ${doc.file.name} to S3 (Status: ${s3Response.status})`);
-            }
+        // Upload to S3 with presigned URL
+        const s3Response = await fetch(presigned.url, {
+          method: "PUT",
+          headers: {
+            "Content-Type": doc.file.type,
+          },
+          body: doc.file,
+        });
 
-            // Store the S3 key for confirmation step
-            s3KeysMap[backendFieldName] = presignedInfo.key;
+        if (!s3Response.ok) {
+          console.error(`S3 upload failed for ${doc.file.name}:`, {
+            status: s3Response.status,
+            statusText: s3Response.statusText
+          });
+          throw new Error(`Failed to upload ${doc.file.name} to S3 (Status: ${s3Response.status})`);
+        }
 
-            // Update UI to show upload success
-            setUploadedDocs((prev) => ({
-              ...prev,
-              [key]: { ...doc, uploaded: true, s3Key: presignedInfo.key },
-            }));
+        // Store the S3 key for confirmation step
+        s3KeysMap[backendField] = presigned.key;
 
-            console.log(`  ✓ ${doc.file.name} uploaded successfully`);
-          }
+        setUploadedDocs((prev) => ({
+          ...prev,
+          [key]: { ...doc, uploaded: true, s3Key: presigned.key },
+        }));
+
+        console.log(`  ✓ ${doc.file.name} uploaded successfully`);
+      }
+
+      // console.log("Step 3 Complete: All files uploaded to S3");
+      // console.log("S3 keys:", s3KeysMap);
+
+      // STEP 4: CONFIRM / PROMOTE 
+      const confirmResponse = await fetch(
+        "http://offertub-backend.caterhealth.in/api/investor/financial-validation/upload/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${cleanToken}`,
+          },
+          body: JSON.stringify({ files: s3KeysMap }),
         }
       );
 
-      await Promise.all(uploadPromises);
-      console.log("Step 3 Complete: All files uploaded to S3");
-      console.log("S3 keys:", s3KeysMap);
+      if (!confirmResponse.ok) {
+        const err = await confirmResponse.json();
+        throw new Error(err.detail || "Failed to confirm uploaded files");
+      }
 
+      const finalData: ConfirmResponse = await confirmResponse.json();
+      // console.log("Final confirmed response:", finalData);
 
-      // Optional: Navigate to next page
+      alert("Documents submitted successfully!");
       // navigate("/investor/dashboard");
+      setUploadedDocs({
+  taxReturns: null,
+  netWorth: null,
+  bankStatement: null,
+  clubMembership: null,
+  referralLetter: null,
+});
 
     } catch (error: any) {
       console.error("Upload failed:", error);
@@ -323,14 +341,7 @@ const presignedResponse = await fetch(
 
       {/* Document Upload Grid */}
       <div
-        className="
-          grid 
-          grid-cols-1 
-          sm:grid-cols-2 
-          lg:grid-cols-2
-          gap-6 
-          mb-8
-        "
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 mb-8 "
       >
         {documents.map((doc) => {
           const Icon = doc.icon;
@@ -363,16 +374,7 @@ const presignedResponse = await fetch(
 
               <label
                 htmlFor={`upload-${doc.id}`}
-                className="
-                  border border-gray-300 
-                  rounded-lg 
-                  p-6 md:p-8 
-                  bg-gray-50 
-                  flex flex-col items-center text-center 
-                  hover:border-[#B8922E] 
-                  transition-colors 
-                  cursor-pointer
-                "
+                className="border border-gray-300 rounded-lg p-6 md:p-8 bg-gray-50 flex flex-col items-center text-center hover:border-[#B8922E] transition-colors cursor-pointer"
               >
                 <input
                   id={`upload-${doc.id}`}

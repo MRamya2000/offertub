@@ -1,5 +1,5 @@
-import React from 'react';
-import { User, Building2 ,MapPin } from 'lucide-react';
+import React, { useEffect, useState, useRef } from 'react';
+import { User, Building2, MapPin } from 'lucide-react';
 
 interface Step1Data {
     entityType: 'individual' | 'company' | '';
@@ -26,23 +26,146 @@ interface Step1Props {
 }
 
 const Step1_BasicProfileSetup: React.FC<Step1Props> = ({ formData, onInputChange, onNext }) => {
+    const [loading, setLoading] = useState(true);
+    const hasLoadedRef = useRef(false);
+
+    useEffect(() => {
+        // Only fetch once using ref
+        if (hasLoadedRef.current) return;
+        
+        const fetchProfileData = async () => {
+            try {
+                setLoading(true);
+                const accessToken = localStorage.getItem('access_token');
+                
+                if (!accessToken) {
+                    console.log('No access token found');
+                    setLoading(false);
+                    hasLoadedRef.current = true;
+                    return;
+                }
+
+                const response = await fetch('http://offertub-backend.caterhealth.in/api/investor/profile-get/', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (!response.ok) {
+                    console.error('Failed to fetch profile data:', response.status);
+                    setLoading(false);
+                    hasLoadedRef.current = true;
+                    return;
+                }
+
+                const responseData = await response.json();
+                console.log('Full API Response:', responseData);
+                
+                // Access the profile object directly (not nested in data)
+                const profile = responseData?.profile;
+                console.log('Profile data:', profile);
+
+                if (profile && profile.entity_type) {
+                    console.log('Entity type from API:', profile.entity_type);
+                    
+                    // Convert entity_type to lowercase for consistency
+                    const entityType = profile.entity_type.toLowerCase();
+                    console.log('Entity type (lowercase):', entityType);
+                    
+                    
+                    setTimeout(() => {
+                        // Set entity type first
+                        onInputChange('entityType', entityType);
+
+                        // Populate fields based on entity type
+                        if (entityType === 'individual') {
+                            
+                            
+                            if (profile.full_name) {
+                               onInputChange('fullName', profile.full_name);
+                            }
+                            if (profile.mobile_number) {
+                               onInputChange('mobileNumber', profile.mobile_number);
+                            }
+                            if (profile.email) {
+                                onInputChange('emailId', profile.email);
+                            }
+                            if (profile.address) {
+                                 onInputChange('residentialAddress', profile.address);
+                            }
+                            if (profile.pan_number) {
+                                onInputChange('panNumber', profile.pan_number);
+                            }
+                            
+                            console.log('Individual fields populated successfully');
+                        } else if (entityType === 'company') {
+                            console.log('Populating company fields...');
+                            
+                            if (profile.company_name) onInputChange('companyName', profile.company_name);
+                            if (profile.contact_person_name) onInputChange('contactPersonName', profile.contact_person_name);
+                            if (profile.pan_number) onInputChange('panNumber', profile.pan_number);
+                            if (profile.cin_number) onInputChange('cinNumber', profile.cin_number);
+                            if (profile.designation) onInputChange('designation', profile.designation);
+                            if (profile.entity_type_company) onInputChange('entityTypeCompany', profile.entity_type_company);
+                            
+                            console.log('Company fields populated successfully');
+                        }
+                    }, 100);
+                } else {
+                    console.log('No profile data found or entity_type missing');
+                }
+            } catch (error) {
+                console.error('Error fetching profile data:', error);
+            } finally {
+                setLoading(false);
+                hasLoadedRef.current = true;
+            }
+        };
+
+        fetchProfileData();
+    }, []); // Empty dependency array
+
+    if (loading) {
+        return (
+            <div className="max-w-5xl mx-auto flex items-center justify-center h-64">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#D4A953] mx-auto"></div>
+                    <p className="mt-4 text-[#656565]">Loading profile data...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Check if entity type has been set from API (this disables the other option)
+    const isEntityTypeLocked = formData.entityType !== '';
+
     return (
         <div className="max-w-5xl mx-auto">
             <div className="">
                 <h2 className="text-3xl font-bold text-[#000A35] mb-2">Basic Profile Setup</h2>
                 <p className="text-sm text-[#656565] mb-8">Let's start with your basic information</p>
-                <div className="bg-white  rounded-[16px] border border-[#E5E5E5] p-8 mb-8">
-                    <div className="mb-8  ">
+                <div className="bg-white rounded-[16px] border border-[#E5E5E5] p-8 mb-8">
+                    <div className="mb-8">
                         <label className="block text-sm font-medium text-[#000A35] mb-4">
                             Entity Type <span className="text-[#000A35]">*</span>
                         </label>
                         <div className="grid grid-cols-2 gap-4">
+                            {/* Individual Investor Card */}
                             <div
-                                onClick={() => onInputChange('entityType', 'individual')}
-                                className={`p-6 rounded-lg border-2 cursor-pointer transition-all ${formData.entityType === 'individual'
+                                onClick={() => {
+                                    if (!isEntityTypeLocked) {
+                                        onInputChange('entityType', 'individual');
+                                    }
+                                }}
+                                className={`p-6 rounded-lg border-2 transition-all ${
+                                    formData.entityType === 'individual'
                                         ? 'bg-[#FFF9E6] border-[#D4A953]'
-                                        : 'bg-[#F5F5F5] border-gray-200'
-                                    }`}
+                                        : isEntityTypeLocked && formData.entityType === 'company'
+                                        ? 'bg-gray-100 border-gray-200 opacity-50 cursor-not-allowed'
+                                        : 'bg-[#F5F5F5] border-gray-200 cursor-pointer'
+                                }`}
                             >
                                 <div className="flex items-start gap-4">
                                     <User className="w-6 h-6 text-[#D4A953]" />
@@ -53,12 +176,20 @@ const Step1_BasicProfileSetup: React.FC<Step1Props> = ({ formData, onInputChange
                                 </div>
                             </div>
 
+                            {/* Company/Corporate Card */}
                             <div
-                                onClick={() => onInputChange('entityType', 'company')}
-                                className={`p-6 rounded-lg border-2 cursor-pointer transition-all ${formData.entityType === 'company'
+                                onClick={() => {
+                                    if (!isEntityTypeLocked) {
+                                        onInputChange('entityType', 'company');
+                                    }
+                                }}
+                                className={`p-6 rounded-lg border-2 transition-all ${
+                                    formData.entityType === 'company'
                                         ? 'bg-[#FFF9E6] border-[#D4A953]'
-                                        : 'bg-[#F5F5F5] border-gray-200'
-                                    }`}
+                                        : isEntityTypeLocked && formData.entityType === 'individual'
+                                        ? 'bg-gray-100 border-gray-200 opacity-50 cursor-not-allowed'
+                                        : 'bg-[#F5F5F5] border-gray-200 cursor-pointer'
+                                }`}
                             >
                                 <div className="flex items-start gap-4">
                                     <Building2 className="w-6 h-6 text-[#D4A953]" />
@@ -71,6 +202,7 @@ const Step1_BasicProfileSetup: React.FC<Step1Props> = ({ formData, onInputChange
                         </div>
                     </div>
 
+                    {/* Individual Form Fields */}
                     {formData.entityType === 'individual' && (
                         <div className="space-y-6">
                             <div className="grid grid-cols-2 gap-6">
@@ -192,6 +324,7 @@ const Step1_BasicProfileSetup: React.FC<Step1Props> = ({ formData, onInputChange
                         </div>
                     )}
 
+                    {/* Company Form Fields */}
                     {formData.entityType === 'company' && (
                         <div className="space-y-6">
                             <div className="grid grid-cols-2 gap-6">

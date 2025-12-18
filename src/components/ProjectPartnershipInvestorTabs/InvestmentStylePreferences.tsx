@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Clock3, TrendingUp, Shell, DollarSign, Shield, Building2 } from 'lucide-react';
 
 interface Step2Data {
@@ -15,6 +15,9 @@ interface Step2Props {
 }
 
 const Step2_InvestmentStylePreferences: React.FC<Step2Props> = ({ formData, onInputChange, onNext, onPrevious }) => {
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
     const toggleArray = (field: 'investmentStructures' | 'sectorPreferences', value: string) => {
         const current = formData[field];
         if (current.includes(value)) {
@@ -24,11 +27,90 @@ const Step2_InvestmentStylePreferences: React.FC<Step2Props> = ({ formData, onIn
         }
     };
 
+    const handleSaveAndContinue = async () => {
+        // Validation
+        if (!formData.partnershipRole) {
+            setError('Please select a partnership role');
+            return;
+        }
+        if (formData.investmentStructures.length === 0) {
+            setError('Please select at least one investment structure');
+            return;
+        }
+        if (formData.sectorPreferences.length === 0) {
+            setError('Please select at least one sector preference');
+            return;
+        }
+
+        try {
+            setLoading(true);
+            setError(null);
+
+            const accessToken = localStorage.getItem('access_token');
+            if (!accessToken) {
+                setError('No access token found. Please login again.');
+                return;
+            }
+
+            // Map the form data to API format
+            const payload = {
+                partnership_role: formData.partnershipRole === 'silent' ? 'silent_partner' : 'active_partner',
+                investment_structures: formData.investmentStructures,
+                sectors: formData.sectorPreferences.map(sector => {
+                    // Convert display names to API format
+                    const sectorMap: { [key: string]: string } = {
+                        'Residential Projects': 'residential',
+                        'Commercial Projects': 'commercial',
+                        'Plotted Developments': 'plotted',
+                        'Industrial/Warehouse': 'industrial',
+                        'Mixed-Use Developments': 'mixed_use',
+                        'Hospitality Projects': 'hospitality'
+                    };
+                    return sectorMap[sector] || sector.toLowerCase().replace(/\s+/g, '_');
+                })
+            };
+
+            console.log('Sending payload:', payload);
+
+            const response = await fetch('http://offertub-backend.caterhealth.in/api/investment-style-preferences/create/', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const responseData = await response.json();
+            console.log('API Response:', responseData);
+
+            if (!response.ok) {
+                throw new Error(responseData.message || 'Failed to save investment preferences');
+            }
+
+            // If successful, proceed to next step
+            onNext();
+
+        } catch (err: any) {
+            console.error('Error saving investment preferences:', err);
+            setError(err.message || 'Failed to save investment preferences. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="max-w-5xl mx-auto">
             <div className="">
                 <h2 className="text-3xl font-bold text-[#000A35] mb-2">Investment Style & Preferences</h2>
                 <p className="text-sm text-gray-500 mb-8">Help us understand your partnership preferences</p>
+
+                {/* Error Message */}
+                {error && (
+                    <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <p className="text-sm text-red-600">{error}</p>
+                    </div>
+                )}
 
                 {/* Partnership Role */}
                 <div className="mb-8 div bg-white  rounded-[16px] border border-[#E5E5E5] p-8 mb-8">
@@ -47,7 +129,6 @@ const Step2_InvestmentStylePreferences: React.FC<Step2Props> = ({ formData, onIn
                                 <Shield className="w-5 h-5 " color='#C69A31' />
                             </div>
 
-
                             <div>
                                 <h3 className="text-base font-semibold text-[#000A35] mb-1">Silent Partner</h3>
                                 <p className="text-[11px] text-gray-500">Provide capital, minimal operational involvement, regular updates</p>
@@ -61,8 +142,6 @@ const Step2_InvestmentStylePreferences: React.FC<Step2Props> = ({ formData, onIn
                                 ? 'bg-[#FFF9E6] border-[#D4A953]'
                                 : 'bg-gray-50 border-gray-200'
                                 }`}
-
-
                         >
                             <div className='w-10 h-10  bg-white  rounded-[4px] border border-[#E5E5E5] p-2 mt-2'>
                                 <Building2 className="w-5 h-5 " color='#C69A31' />
@@ -95,7 +174,8 @@ const Step2_InvestmentStylePreferences: React.FC<Step2Props> = ({ formData, onIn
                                     ? 'bg-[#FFF9E6] border-[#D4A953]'
                                     : 'bg-[#F5F5F5] border-[#E5E5E5]'
                                     }`}
-                            >   <div>
+                            >   
+                                <div>
                                     <p className='mt-1'>{item.icon}</p>
                                 </div>
                                 <div>
@@ -138,16 +218,25 @@ const Step2_InvestmentStylePreferences: React.FC<Step2Props> = ({ formData, onIn
                 <div className="flex items-center justify-between mt-8 pt-6 border-t">
                     <button
                         onClick={onPrevious}
-                        className="px-6 py-2.5 text-sm font-medium text-gray-700 hover:text-[#000A35] bg-white rounded-lg"
+                        disabled={loading}
+                        className="px-6 py-2.5 text-sm font-medium text-gray-700 hover:text-[#000A35] bg-white rounded-lg disabled:opacity-50"
                     >
                         ← Previous
                     </button>
                     <span className="text-sm text-gray-400">Last saved: Just now</span>
                     <button
-                        onClick={onNext}
-                        className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] rounded-lg hover:bg-[#C69A31]"
+                        onClick={handleSaveAndContinue}
+                        disabled={loading}
+                        className="px-8 py-2.5 text-sm font-semibold text-white bg-[#D4A953] rounded-lg hover:bg-[#C69A31] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
-                        Save & Continue
+                        {loading ? (
+                            <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                Saving...
+                            </>
+                        ) : (
+                            'Save & Continue'
+                        )}
                     </button>
                 </div>
             </div>

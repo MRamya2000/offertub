@@ -17,7 +17,7 @@
 //     }
 
 //     // Correct backend API URL
-//     const apiURL = `http://127.0.0.1:8000/api/investor/verify-email/?uid=${uid}&token=${token}`;
+//     const apiURL = `http://offertub-backend.caterhealth.in/api/investor/verify-email/?uid=${uid}&token=${token}`;
 
 //     fetch(apiURL)
 //       .then(async (res) => {
@@ -32,7 +32,7 @@
 //           alert("Email verified successfully!");
 
 //           // Redirect directly to Validation Tab
-//           navigate("/investor-registration?tab=validation");
+//           navigate("/login");
 //         } else {
 //           alert(data.error || "Verification failed");
 //         }

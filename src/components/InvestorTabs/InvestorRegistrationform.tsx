@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   User,
   FileText,
@@ -36,6 +37,8 @@ interface RegistrationFormProps {
 }
 
 export default function RegistrationForm({ onRegistrationSuccess }: RegistrationFormProps) {
+  const navigate = useNavigate();
+  
   // Form state
   const [formData, setFormData] = useState({
     full_name: "",
@@ -48,10 +51,10 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     nationality: "Indian",
     pan_number: "",
     aadhar_number: "",
-    investor_type: "Individual",
+    entity_type: "Individual",
     // Corporate fields
     company_name: "",
-    entity_type: "",
+    // entity_type: "",
     authorized_signatory_name: "",
     designation: "",
     company_pan: "",
@@ -174,7 +177,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     setIsCorporate(checked);
     setFormData((prev) => ({
       ...prev,
-      investor_type: checked ? "Corporate" : "Individual",
+      entity_type: checked ? "Corporate" : "Individual",
     }));
   };
 
@@ -229,13 +232,58 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       // Step 1: Submit registration with file names to get presigned URLs
       console.log("Step 1: Submitting registration data...");
 
-      const requestBody = {
-        ...formData,
-        photo_id: photoId?.name || "",
-        passport_photo: passportPhoto?.name || "",
-      };
+      // FIXED: Send different fields based on investor type
+      let requestBody: any;
 
-      const response = await fetch("http://127.0.0.1:8000/api/investor/register/", {
+      if (isCorporate) {
+        // Corporate investor - send corporate fields
+        requestBody = {
+          entity_type: "Corporate",
+          company_name: formData.company_name,
+          // entity_type: formData.entity_type,
+          authorized_signatory_name: formData.authorized_signatory_name,
+          designation: formData.designation,
+          company_pan: formData.company_pan,
+          cin_llpin_number: formData.cin_llpin_number,
+          gst_number: formData.gst_number,
+          date_of_incorporation: formData.date_of_incorporation,
+          authorized_signatory_aadhar: formData.authorized_signatory_aadhar,
+          registered_office_address: formData.registered_office_address,
+          correspondence_address_different: formData.correspondence_address_different,
+          company_website: formData.company_website,
+          industry_type: formData.industry_type,
+          annual_turnover_range: formData.annual_turnover_range,
+          // Corporate documents
+          auth_signatory_photo_id: authSignatoryPhotoId?.name || "",
+          auth_signatory_photo: authSignatoryPhoto?.name || "",
+          certificate_of_incorporation: certificateOfIncorporation?.name || "",
+          moa_aoa: moaAoa?.name || "",
+          board_resolution: boardResolution?.name || "",
+          company_pan_card: companyPanCard?.name || "",
+          gst_certificate: gstCertificate?.name || "",
+        };
+      } else {
+        // Individual investor - send individual fields only
+        requestBody = {
+          entity_type: "Individual",
+          full_name: formData.full_name,
+          email: formData.email,
+          password: formData.password,
+          mobile_number: formData.mobile_number,
+          address: formData.address,
+          date_of_birth: formData.date_of_birth,
+          preferred_contact_method: formData.preferred_contact_method,
+          nationality: formData.nationality,
+          pan_number: formData.pan_number,
+          aadhar_number: formData.aadhar_number,
+          photo_id: photoId?.name || "",
+          passport_photo: passportPhoto?.name || "",
+        };
+      }
+
+      console.log("Request body:", requestBody);
+
+      const response = await fetch("http://offertub-backend.caterhealth.in/api/investor/register/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -247,16 +295,27 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
         const errorData = await response.json();
         console.error("Registration error response:", errorData);
 
+        // Handle different error response formats
         if (errorData.error) {
           throw new Error(errorData.error);
         }
 
         if (errorData.errors) {
+          // FIXED: Handle both string and array error formats
           const errorMessages = Object.entries(errorData.errors)
-            .map(([field, errors]: [string, any]) => `${field}: ${errors.join(", ")}`)
+            .map(([field, errors]: [string, any]) => {
+              // Check if errors is an array or a string
+              const errorText = Array.isArray(errors) ? errors.join(", ") : errors;
+              return `${field}: ${errorText}`;
+            })
             .join("\n");
           throw new Error(errorMessages);
         }
+
+        if (errorData.message) {
+          throw new Error(errorData.message);
+        }
+
         throw new Error("Registration failed");
       }
 
@@ -267,13 +326,10 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       if (!data.presigned_uploads) {
         console.warn("No presigned URLs received, registration completed without file upload");
         setSuccess(true);
-        alert("Registration successful! A verification link has been sent to your email. Please check your inbox.");
         
-        setTimeout(() => {
-          if (onRegistrationSuccess) {
-            onRegistrationSuccess();
-          }
-        }, 1000);
+        // Show alert without redirecting
+        alert("Registration successful! Please check your email to verify your account.");
+        
         return;
       }
 
@@ -283,60 +339,164 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
 
       const uploadPromises: Promise<void>[] = [];
 
-      // Upload photo_id
-      if (photoId && data.presigned_uploads.photo_id) {
-        const presignedInfo = data.presigned_uploads.photo_id;
-        console.log(`  Uploading ${photoId.name} to S3...`);
+      if (isCorporate) {
+        // Upload corporate documents
+        if (authSignatoryPhotoId && data.presigned_uploads.auth_signatory_photo_id) {
+          const presignedInfo = data.presigned_uploads.auth_signatory_photo_id;
+          console.log(`  Uploading ${authSignatoryPhotoId.name} to S3...`);
 
-        uploadPromises.push(
-          fetch(presignedInfo.url, {
-            method: "PUT",
-            headers: {
-              "Content-Type": photoId.type,
-            },
-            body: photoId,
-          }).then(async (s3Response) => {
-            if (!s3Response.ok) {
-              console.error(`S3 upload failed for ${photoId.name}:`, {
-                status: s3Response.status,
-                statusText: s3Response.statusText
-              });
-              throw new Error(`Failed to upload ${photoId.name} to S3 (Status: ${s3Response.status})`);
-            }
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": authSignatoryPhotoId.type },
+              body: authSignatoryPhotoId,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) {
+                throw new Error(`Failed to upload ${authSignatoryPhotoId.name} to S3`);
+              }
+              console.log(`  ✓ ${authSignatoryPhotoId.name} uploaded successfully`);
+            })
+          );
+        }
 
-            setPhotoIdUploaded(true);
-            console.log(`  ✓ ${photoId.name} uploaded successfully to S3`);
-            console.log(`  S3 Key: ${presignedInfo.key}`);
-          })
-        );
-      }
+        if (authSignatoryPhoto && data.presigned_uploads.auth_signatory_photo) {
+          const presignedInfo = data.presigned_uploads.auth_signatory_photo;
+          console.log(`  Uploading ${authSignatoryPhoto.name} to S3...`);
 
-      // Upload passport_photo
-      if (passportPhoto && data.presigned_uploads.passport_photo) {
-        const presignedInfo = data.presigned_uploads.passport_photo;
-        console.log(`  Uploading ${passportPhoto.name} to S3...`);
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": authSignatoryPhoto.type },
+              body: authSignatoryPhoto,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) {
+                throw new Error(`Failed to upload ${authSignatoryPhoto.name} to S3`);
+              }
+              console.log(`  ✓ ${authSignatoryPhoto.name} uploaded successfully`);
+            })
+          );
+        }
 
-        uploadPromises.push(
-          fetch(presignedInfo.url, {
-            method: "PUT",
-            headers: {
-              "Content-Type": passportPhoto.type,
-            },
-            body: passportPhoto,
-          }).then(async (s3Response) => {
-            if (!s3Response.ok) {
-              console.error(`S3 upload failed for ${passportPhoto.name}:`, {
-                status: s3Response.status,
-                statusText: s3Response.statusText
-              });
-              throw new Error(`Failed to upload ${passportPhoto.name} to S3 (Status: ${s3Response.status})`);
-            }
+        if (certificateOfIncorporation && data.presigned_uploads.certificate_of_incorporation) {
+          const presignedInfo = data.presigned_uploads.certificate_of_incorporation;
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": certificateOfIncorporation.type },
+              body: certificateOfIncorporation,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) throw new Error(`Failed to upload certificate`);
+              console.log(`  ✓ Certificate uploaded successfully`);
+            })
+          );
+        }
 
-            setPassportPhotoUploaded(true);
-            console.log(`  ✓ ${passportPhoto.name} uploaded successfully to S3`);
-            console.log(`  S3 Key: ${presignedInfo.key}`);
-          })
-        );
+        if (moaAoa && data.presigned_uploads.moa_aoa) {
+          const presignedInfo = data.presigned_uploads.moa_aoa;
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": moaAoa.type },
+              body: moaAoa,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) throw new Error(`Failed to upload MOA/AOA`);
+              console.log(`  ✓ MOA/AOA uploaded successfully`);
+            })
+          );
+        }
+
+        if (boardResolution && data.presigned_uploads.board_resolution) {
+          const presignedInfo = data.presigned_uploads.board_resolution;
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": boardResolution.type },
+              body: boardResolution,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) throw new Error(`Failed to upload board resolution`);
+              console.log(`  ✓ Board resolution uploaded successfully`);
+            })
+          );
+        }
+
+        if (companyPanCard && data.presigned_uploads.company_pan_card) {
+          const presignedInfo = data.presigned_uploads.company_pan_card;
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": companyPanCard.type },
+              body: companyPanCard,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) throw new Error(`Failed to upload company PAN`);
+              console.log(`  ✓ Company PAN uploaded successfully`);
+            })
+          );
+        }
+
+        if (gstCertificate && data.presigned_uploads.gst_certificate) {
+          const presignedInfo = data.presigned_uploads.gst_certificate;
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": gstCertificate.type },
+              body: gstCertificate,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) throw new Error(`Failed to upload GST certificate`);
+              console.log(`  ✓ GST certificate uploaded successfully`);
+            })
+          );
+        }
+      } else {
+        // Upload individual documents
+        if (photoId && data.presigned_uploads.photo_id) {
+          const presignedInfo = data.presigned_uploads.photo_id;
+          console.log(`  Uploading ${photoId.name} to S3...`);
+
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": photoId.type },
+              body: photoId,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) {
+                console.error(`S3 upload failed for ${photoId.name}:`, {
+                  status: s3Response.status,
+                  statusText: s3Response.statusText
+                });
+                throw new Error(`Failed to upload ${photoId.name} to S3 (Status: ${s3Response.status})`);
+              }
+
+              setPhotoIdUploaded(true);
+              console.log(`  ✓ ${photoId.name} uploaded successfully to S3`);
+              console.log(`  S3 Key: ${presignedInfo.key}`);
+            })
+          );
+        }
+
+        if (passportPhoto && data.presigned_uploads.passport_photo) {
+          const presignedInfo = data.presigned_uploads.passport_photo;
+          console.log(`  Uploading ${passportPhoto.name} to S3...`);
+
+          uploadPromises.push(
+            fetch(presignedInfo.url, {
+              method: "PUT",
+              headers: { "Content-Type": passportPhoto.type },
+              body: passportPhoto,
+            }).then(async (s3Response) => {
+              if (!s3Response.ok) {
+                console.error(`S3 upload failed for ${passportPhoto.name}:`, {
+                  status: s3Response.status,
+                  statusText: s3Response.statusText
+                });
+                throw new Error(`Failed to upload ${passportPhoto.name} to S3 (Status: ${s3Response.status})`);
+              }
+
+              setPassportPhotoUploaded(true);
+              console.log(`  ✓ ${passportPhoto.name} uploaded successfully to S3`);
+              console.log(`  S3 Key: ${presignedInfo.key}`);
+            })
+          );
+        }
       }
 
       await Promise.all(uploadPromises);
@@ -373,14 +533,14 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       {/* Success Message */}
       {success && (
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
-          <p className="text-green-800 font-medium">✓ Registration successful</p>
+          <p className="text-green-800 font-medium">✓ Registration successful! Please check your email to verify your account.</p>
         </div>
       )}
 
       {/* Error Message */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
-          <p className="text-red-800 font-medium">✗ {error}</p>
+          <p className="text-red-800 font-medium whitespace-pre-line">✗ {error}</p>
         </div>
       )}
 

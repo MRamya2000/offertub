@@ -13,7 +13,7 @@ import {
     ArrowRight,
     Loader2,
 } from "lucide-react";
-import axios from "axios";
+// import axios from "axios";
 
 interface CircleAllocationData {
     annual_income_range: string;

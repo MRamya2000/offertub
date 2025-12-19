@@ -8,15 +8,39 @@ import GuaranteedReturnPlan from '../components/Uploadnewpropertytabs/Guaranteed
 
 interface Configuration {
     id: string;
+    // Common fields
     name: string;
-    bedrooms: number;
-    bathrooms: number;
-    area: number;
-    price: number;
+    priceFrom: number;
+    priceTo: number;
+    availableUnits: number;
+    pricePerUnit: number;
+    
+    // Residential specific
+    bedrooms?: number;
+    bathrooms?: number;
+    superBuiltUpArea?: number;
+    builtUpArea?: number;
+    carpetArea?: number;
+    
+    // Commercial specific
+    totalArea?: number;
+    frontage?: number;
+    
+    // Farmlands specific
+    plotSizeAcres?: number;
+    soilType?: string;
+    waterAvailability?: string;
+    pricePerAcre?: number;
+    
+    // Industrial specific
+    plotSizeSqft?: number;
+    powerLoadKW?: number;
+    permittedUses?: string;
+    pricePerSqft?: number;
 }
 
 interface PropertyFormData {
-    // Basic Property Information
+    // Basic Property Information - Common fields
     propertyName: string;
     propertyType: string;
     developerName: string;
@@ -31,13 +55,63 @@ interface PropertyFormData {
     latitude: string;
     longitude: string;
 
-    // Property Specifications
+    // Basic Property Information - New common fields
+    landOwnershipType: string;
+    totalLandArea: string;
+    projectStage: string;
+    approvalsStatus: string;
+
+    // Residential specific - Basic Info
+    utilitiesElectricity: boolean;
+    utilitiesWater: boolean;
+    utilitiesDrainage: boolean;
+    utilitiesRoadAccess: boolean;
+
+    // Commercial specific - Basic Info
+    zoningType: string;
+    permittedUses: string[];
+    fsifarAllowed: string;
+
+    // Farmlands specific - Basic Info
+    soilType: string;
+    waterSource: string;
+    currentUsage: string;
+
+    // Industrial specific - Basic Info
+    industrialLandType: string;
+    permittedIndustrialUses: string;
+
+    // Property Specifications - Residential (existing)
     totalTowers: string;
     totalFloors: string;
     totalUnits: string;
     possessionDate: string;
     constructionStatus: string;
     launchDate: string;
+    amenities: string[];
+    parkingRatio: string;
+    constructionMaterial: string;
+
+    // Property Specifications - Commercial
+    totalPlotCount: string;
+    plotSizeRange: string;
+    roadWidth: string;
+    expectedRentalYield: string;
+    cornerSignalProximity: string;
+
+    // Property Specifications - Farmlands
+    boreDepthYield: string;
+    irrigationSetup: string;
+    fencingStatus: string;
+    cropSuitability: string;
+    agriApprovalsStatus: string;
+
+    // Property Specifications - Industrial
+    powerLoadAvailability: string;
+    waterSupplyProvision: string;
+    fireNocStatus: string;
+    pollutionControlStage: string;
+    internalRoadWidth: string;
 
     // Placement Options
     generalSearch: boolean;
@@ -71,7 +145,7 @@ interface PropertyFormData {
 
 const UploadNewProperty: React.FC = () => {
     const [formData, setFormData] = useState<PropertyFormData>({
-        // Basic Property Information
+        // Basic Property Information - Common
         propertyName: '',
         propertyType: '',
         developerName: '',
@@ -86,13 +160,63 @@ const UploadNewProperty: React.FC = () => {
         latitude: '',
         longitude: '',
 
-        // Property Specifications
+        // Basic Property Information - New common fields
+        landOwnershipType: '',
+        totalLandArea: '',
+        projectStage: '',
+        approvalsStatus: '',
+
+        // Residential specific - Basic Info
+        utilitiesElectricity: false,
+        utilitiesWater: false,
+        utilitiesDrainage: false,
+        utilitiesRoadAccess: false,
+
+        // Commercial specific - Basic Info
+        zoningType: '',
+        permittedUses: [],
+        fsifarAllowed: '',
+
+        // Farmlands specific - Basic Info
+        soilType: '',
+        waterSource: '',
+        currentUsage: '',
+
+        // Industrial specific - Basic Info
+        industrialLandType: '',
+        permittedIndustrialUses: '',
+
+        // Property Specifications - Residential
         totalTowers: '',
         totalFloors: '',
         totalUnits: '',
         possessionDate: '',
         constructionStatus: '',
         launchDate: '',
+        amenities: [],
+        parkingRatio: '',
+        constructionMaterial: '',
+
+        // Property Specifications - Commercial
+        totalPlotCount: '',
+        plotSizeRange: '',
+        roadWidth: '',
+        expectedRentalYield: '',
+        cornerSignalProximity: '',
+
+        // Property Specifications - Farmlands
+        boreDepthYield: '',
+        irrigationSetup: '',
+        fencingStatus: '',
+        cropSuitability: '',
+        agriApprovalsStatus: '',
+
+        // Property Specifications - Industrial
+        powerLoadAvailability: '',
+        waterSupplyProvision: '',
+        fireNocStatus: '',
+        pollutionControlStage: '',
+        internalRoadWidth: '',
 
         // Placement Options
         generalSearch: true,
@@ -150,10 +274,10 @@ const UploadNewProperty: React.FC = () => {
         const newConfig: Configuration = {
             id: Date.now().toString(),
             name: '',
-            bedrooms: 0,
-            bathrooms: 0,
-            area: 0,
-            price: 0
+            priceFrom: 0,
+            priceTo: 0,
+            availableUnits: 0,
+            pricePerUnit: 0
         };
         setFormData(prev => ({ ...prev, configurations: [...prev.configurations, newConfig] }));
     };

@@ -29,7 +29,7 @@ import ContactForm from "./pages/ContactForm.tsx";
 function AppContent() {
   const location = useLocation();
   const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
-  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
+  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home";
   const [isOpen, setIsOpen] = useState(true);
 
   return (

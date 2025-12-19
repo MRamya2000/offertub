@@ -45,7 +45,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     email: "",
     password: "",
     mobile_number: "",
-    address: "",
+    permanent_address: "",
     date_of_birth: "",
     preferred_contact_method: "Email",
     nationality: "Indian",
@@ -205,7 +205,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       if (!formData.password.trim()) return "Password is required";
       if (!formData.mobile_number.trim()) return "Mobile number is required";
       if (formData.mobile_number.length !== 10) return "Mobile number must be 10 digits";
-      if (!formData.address.trim()) return "Address is required";
+      if (!formData.permanent_address.trim()) return "Address is required";
       if (!formData.date_of_birth) return "Date of birth is required";
       if (!formData.pan_number.trim()) return "PAN number is required";
       if (!formData.aadhar_number.trim()) return "Aadhar number is required";
@@ -270,7 +270,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           email: formData.email,
           password: formData.password,
           mobile_number: formData.mobile_number,
-          address: formData.address,
+          permanent_address: formData.permanent_address,
           date_of_birth: formData.date_of_birth,
           preferred_contact_method: formData.preferred_contact_method,
           nationality: formData.nationality,
@@ -671,8 +671,8 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                 Residential/Office Address *
               </label>
               <textarea
-                name="address"
-                value={formData.address}
+                name="permanent_address"
+                value={formData.permanent_address}
                 onChange={handleInputChange}
                 placeholder="Enter complete address with pincode"
                 rows={3}

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { TrendingUp, Shield, Building2, Users, ArrowRight, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import ContactForm from "../ContactForm";
 
 // Reusable Feature Card Component
 interface FeatureCardProps {
@@ -74,6 +75,7 @@ interface LoginResponse {
 }
 
 export default function LoginPage() {
+  const [isContactFormOpen, setIsContactFormOpen] = useState(false);
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({
@@ -152,7 +154,7 @@ export default function LoginPage() {
     try {
       console.log("Attempting login with:", { email: formData.email });
 
-      const response = await fetch("http://127.0.0.1:8000/api/investor/login/", {
+      const response = await fetch("http://offertub-backend.caterhealth.in/api/investor/login/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -410,15 +412,19 @@ export default function LoginPage() {
 
           <p className="text-xs md:text-sm text-white mt-3 xl:mt-4 font-onset">
             Need help?{" "}
-            <a
-              href="#"
+            <button
+              onClick={() => setIsContactFormOpen(true)}
               className="text-[#C69A31] font-medium hover:underline"
             >
               Contact our team
-            </a>
+            </button>
           </p>
         </div>
       </div>
+      <ContactForm
+        isOpen={isContactFormOpen}
+        onClose={() => setIsContactFormOpen(false)}
+      />
     </div>
   );
 }

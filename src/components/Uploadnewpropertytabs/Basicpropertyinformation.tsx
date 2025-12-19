@@ -1,5 +1,6 @@
 import React from 'react';
 import { Building2, MapPin, CircleAlert, ChevronDown } from 'lucide-react';
+import { FIELD_OPTIONS } from '../../types/property-types-config';
 
 interface PropertyFormData {
     propertyName: string;
@@ -15,6 +16,32 @@ interface PropertyFormData {
     landmark: string;
     latitude: string;
     longitude: string;
+    
+    // New common fields
+    landOwnershipType: string;
+    totalLandArea: string;
+    projectStage: string;
+    approvalsStatus: string;
+    
+    // Residential specific
+    utilitiesElectricity: boolean;
+    utilitiesWater: boolean;
+    utilitiesDrainage: boolean;
+    utilitiesRoadAccess: boolean;
+    
+    // Commercial specific
+    zoningType: string;
+    permittedUses: string[];
+    fsifarAllowed: string;
+    
+    // Farmlands specific
+    soilType: string;
+    waterSource: string;
+    currentUsage: string;
+    
+    // Industrial specific
+    industrialLandType: string;
+    permittedIndustrialUses: string;
 }
 
 interface BasicPropertyInformationProps {
@@ -35,29 +62,20 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
         label: "text-sm font-semibold text-[#000A35] mb-2.5",
         section: " mb-5 overflow-hidden ",
         sectionHeader: "bg-white flex items-center justify-between text-[#000A35] px-7 py-5 bg-gray-50 cursor-pointer  rounded-xl shadow-sm border border-gray-200 transition-colors",
-        iconContainer: "w-11 h-11 flex items-center justify-center bg-[#FFF9E6] rounded-xl text-2xl text-[#C69A3A]"
+        iconContainer: "w-11 h-11 flex items-center justify-center bg-[#FFF9E6] rounded-xl text-2xl text-[#C69A3A]",
+        checkbox: "w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
     };
 
-    const propertyTypeOptions = [
-        { value: 'apartment', label: 'Apartment' },
-        { value: 'villa', label: 'Villa' },
-        { value: 'plot', label: 'Plot' },
-        { value: 'commercial', label: 'Commercial' }
-    ];
+    const handleMultiSelectChange = (field: keyof PropertyFormData, value: string) => {
+        const currentValues = formData[field] as string[];
+        const newValues = currentValues.includes(value)
+            ? currentValues.filter(v => v !== value)
+            : [...currentValues, value];
+        onInputChange(field, newValues);
+    };
 
-    const cityOptions = [
-        { value: 'bangalore', label: 'Bangalore' },
-        { value: 'mumbai', label: 'Mumbai' },
-        { value: 'delhi', label: 'Delhi' },
-        { value: 'hyderabad', label: 'Hyderabad' }
-    ];
-
-    const stateOptions = [
-        { value: 'karnataka', label: 'Karnataka' },
-        { value: 'maharashtra', label: 'Maharashtra' },
-        { value: 'delhi', label: 'Delhi' },
-        { value: 'telangana', label: 'Telangana' }
-    ];
+    // Check if RERA is mandatory for current property type
+    const isReraMandatory = formData.propertyType === 'Residential' || formData.propertyType === 'Commercial';
 
     return (
         <div className={STYLES.section}>
@@ -110,8 +128,8 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     value={formData.propertyType}
                                     onChange={(e) => onInputChange('propertyType', e.target.value)}
                                 >
-                                    <option value="">Select Property Type</option>
-                                    {propertyTypeOptions.map((opt) => (
+                                    <option value="">Select property type</option>
+                                    {FIELD_OPTIONS.propertyType.map((opt) => (
                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                                     ))}
                                 </select>
@@ -136,7 +154,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                             <div className="flex flex-col">
                                 <label className={`${STYLES.label} flex items-center gap-1.5`}>
                                     RERA Registration Number
-                                    <span className="text-red-500">*</span>
+                                    {isReraMandatory && <span className="text-red-500">*</span>}
                                 </label>
                                 <input
                                     type="text"
@@ -148,7 +166,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                             </div>
                         </div>
 
-                        <div className="flex flex-col">
+                        <div className="flex flex-col mb-5">
                             <label className={STYLES.label}>
                                 Property Category
                                 <span className="text-red-500 ml-1">*</span>
@@ -158,12 +176,285 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                 value={formData.propertyCategory}
                                 onChange={(e) => onInputChange('propertyCategory', e.target.value)}
                             >
-                                <option value="">Select Property Type</option>
-                                {propertyTypeOptions.map((opt) => (
+                                <option value="">Select category</option>
+                                {FIELD_OPTIONS.propertyCategory.map((opt) => (
                                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                                 ))}
                             </select>
                         </div>
+
+                        {/* Common fields for all property types */}
+                        <div className="grid grid-cols-2 gap-5 mb-5">
+                            <div className="flex flex-col">
+                                <label className={STYLES.label}>
+                                    Land Ownership Type
+                                    <span className="text-red-500 ml-1">*</span>
+                                </label>
+                                <select
+                                    className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                    value={formData.landOwnershipType}
+                                    onChange={(e) => onInputChange('landOwnershipType', e.target.value)}
+                                >
+                                    <option value="">Select ownership type</option>
+                                    {FIELD_OPTIONS.landOwnershipType.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="flex flex-col">
+                                <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                    Total Land Area (acres)
+                                    <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    className={STYLES.input}
+                                    placeholder="e.g., 5.5"
+                                    value={formData.totalLandArea}
+                                    onChange={(e) => onInputChange('totalLandArea', e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Residential specific fields */}
+                        {formData.propertyType === 'Residential' && (
+                            <>
+                                <div className="grid grid-cols-2 gap-5 mb-5">
+                                    <div className="flex flex-col">
+                                        <label className={STYLES.label}>
+                                            Project Stage
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <select
+                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                            value={formData.projectStage}
+                                            onChange={(e) => onInputChange('projectStage', e.target.value)}
+                                        >
+                                            <option value="">Select stage</option>
+                                            {FIELD_OPTIONS.projectStage.map((opt) => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="flex flex-col">
+                                        <label className={STYLES.label}>
+                                            Approvals Status
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <select
+                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                            value={formData.approvalsStatus}
+                                            onChange={(e) => onInputChange('approvalsStatus', e.target.value)}
+                                        >
+                                            <option value="">Select status</option>
+                                            {FIELD_OPTIONS.approvalsStatus.map((opt) => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col mb-5">
+                                    <label className={STYLES.label}>
+                                        Utilities Available
+                                    </label>
+                                    <div className="grid grid-cols-2 gap-4 mt-2">
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className={STYLES.checkbox}
+                                                checked={formData.utilitiesElectricity}
+                                                onChange={(e) => onInputChange('utilitiesElectricity', e.target.checked)}
+                                            />
+                                            <span className="text-sm text-gray-700">Electricity</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className={STYLES.checkbox}
+                                                checked={formData.utilitiesWater}
+                                                onChange={(e) => onInputChange('utilitiesWater', e.target.checked)}
+                                            />
+                                            <span className="text-sm text-gray-700">Water Supply</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className={STYLES.checkbox}
+                                                checked={formData.utilitiesDrainage}
+                                                onChange={(e) => onInputChange('utilitiesDrainage', e.target.checked)}
+                                            />
+                                            <span className="text-sm text-gray-700">Drainage</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className={STYLES.checkbox}
+                                                checked={formData.utilitiesRoadAccess}
+                                                onChange={(e) => onInputChange('utilitiesRoadAccess', e.target.checked)}
+                                            />
+                                            <span className="text-sm text-gray-700">Road Access</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+
+                        {/* Commercial specific fields */}
+                        {formData.propertyType === 'Commercial' && (
+                            <>
+                                <div className="grid grid-cols-2 gap-5 mb-5">
+                                    <div className="flex flex-col">
+                                        <label className={STYLES.label}>
+                                            Zoning Type
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <select
+                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                            value={formData.zoningType}
+                                            onChange={(e) => onInputChange('zoningType', e.target.value)}
+                                        >
+                                            <option value="">Select zoning type</option>
+                                            {FIELD_OPTIONS.zoningType.map((opt) => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="flex flex-col">
+                                        <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                            FSI/FAR Allowed
+                                            <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            className={STYLES.input}
+                                            placeholder="e.g., 2.5"
+                                            value={formData.fsifarAllowed}
+                                            onChange={(e) => onInputChange('fsifarAllowed', e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col mb-5">
+                                    <label className={STYLES.label}>
+                                        Permitted Uses
+                                        <span className="text-red-500 ml-1">*</span>
+                                    </label>
+                                    <div className="grid grid-cols-2 gap-4 mt-2">
+                                        {FIELD_OPTIONS.permittedCommercialUses.map((option) => (
+                                            <label key={option.value} className="flex items-center gap-2 cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    className={STYLES.checkbox}
+                                                    checked={formData.permittedUses.includes(option.value)}
+                                                    onChange={() => handleMultiSelectChange('permittedUses', option.value)}
+                                                />
+                                                <span className="text-sm text-gray-700">{option.label}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            </>
+                        )}
+
+                        {/* Farmlands specific fields */}
+                        {formData.propertyType === 'Farmlands' && (
+                            <>
+                                <div className="grid grid-cols-2 gap-5 mb-5">
+                                    <div className="flex flex-col">
+                                        <label className={STYLES.label}>
+                                            Soil Type
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <select
+                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                            value={formData.soilType}
+                                            onChange={(e) => onInputChange('soilType', e.target.value)}
+                                        >
+                                            <option value="">Select soil type</option>
+                                            {FIELD_OPTIONS.soilType.map((opt) => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="flex flex-col">
+                                        <label className={STYLES.label}>
+                                            Water Source
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <select
+                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                            value={formData.waterSource}
+                                            onChange={(e) => onInputChange('waterSource', e.target.value)}
+                                        >
+                                            <option value="">Select water source</option>
+                                            {FIELD_OPTIONS.waterSource.map((opt) => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col mb-5">
+                                    <label className={STYLES.label}>
+                                        Current Usage
+                                        <span className="text-red-500 ml-1">*</span>
+                                    </label>
+                                    <select
+                                        className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                        value={formData.currentUsage}
+                                        onChange={(e) => onInputChange('currentUsage', e.target.value)}
+                                    >
+                                        <option value="">Select current usage</option>
+                                        {FIELD_OPTIONS.currentUsage.map((opt) => (
+                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </>
+                        )}
+
+                        {/* Industrial specific fields */}
+                        {formData.propertyType === 'Industrial' && (
+                            <>
+                                <div className="grid grid-cols-2 gap-5 mb-5">
+                                    <div className="flex flex-col">
+                                        <label className={STYLES.label}>
+                                            Industrial Land Type
+                                            <span className="text-red-500 ml-1">*</span>
+                                        </label>
+                                        <select
+                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                            value={formData.industrialLandType}
+                                            onChange={(e) => onInputChange('industrialLandType', e.target.value)}
+                                        >
+                                            <option value="">Select industrial type</option>
+                                            {FIELD_OPTIONS.industrialLandType.map((opt) => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="flex flex-col">
+                                        <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                            Permitted Uses
+                                            <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            className={STYLES.input}
+                                            placeholder="e.g., Manufacturing, Processing"
+                                            value={formData.permittedIndustrialUses}
+                                            onChange={(e) => onInputChange('permittedIndustrialUses', e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
 
                     {/* Location Details */}
@@ -213,7 +504,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                         onChange={(e) => onInputChange('city', e.target.value)}
                                     >
                                         <option value="">Select City</option>
-                                        {cityOptions.map((opt) => (
+                                        {FIELD_OPTIONS.city.map((opt) => (
                                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                                         ))}
                                     </select>
@@ -230,7 +521,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                         onChange={(e) => onInputChange('state', e.target.value)}
                                     >
                                         <option value="">Select State</option>
-                                        {stateOptions.map((opt) => (
+                                        {FIELD_OPTIONS.state.map((opt) => (
                                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                                         ))}
                                     </select>

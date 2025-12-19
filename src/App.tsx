@@ -24,11 +24,12 @@ import AssetManagement from "./pages/AssetManagement.tsx";
 import ProjectOwnerPartnership from "./pages/ProjectPartnershipProjectOwner.tsx";
 import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
 import Partnerships from "./pages/Partnerships.tsx";
+import ContactForm from "./pages/ContactForm.tsx";
 
 function AppContent() {
   const location = useLocation();
   const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
-  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
+  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home";
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -62,6 +63,7 @@ function AppContent() {
           <Route path="/project-partnership-project-owner" element={<ProjectOwnerPartnership/>} />
           <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard/>} />
           <Route path="/partnerships" element={<Partnerships/>} />
+          <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => {}} />} />
         </Routes>
       
       </main>

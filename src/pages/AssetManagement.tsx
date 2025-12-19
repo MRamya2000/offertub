@@ -422,7 +422,7 @@ const AssetManagement: React.FC = () => {
             </div>
 
             <div className="lg:col-span-3 bg-white rounded-xl border border-[#D3D3D3] shadow-sm">
-              <h2 className="text-md font-semibold text-[#181D27] mb-5 pt-5 pl-6">Ledger</h2>
+              <h2 className="text-md font-semibold text-[#181D27] mb-5 pt-5 pl-6"></h2>
               <hr className="border-[#D3D3D3]" />
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[1024px] 2xl:min-w-full">

@@ -87,37 +87,45 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
     }
   };
 
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only close if clicking the backdrop itself, not the card
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
     <div 
-      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
-      onClick={onClose}
+      className="fixed inset-0 flex items-center justify-center z-50 p-4"
+      style={{ background: '#000A35D9' }}
+      onClick={handleBackdropClick}
     >
       <div 
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 relative"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Close Button */}
-        <div className="px-6 pt-6 pb-4 border-b border-gray-100 relative">
+        <div className="px-8 pt-8 pb-6 border-b border-gray-100 relative">
           <button
             onClick={onClose}
             type="button"
-            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition-colors"
           >
             <X size={24} />
           </button>
-          <h2 className="text-2xl font-bold text-gray-900 pr-8">Contact Us</h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="text-2xl font-bold text-[#000A35] pr-10">Contact Us</h2>
+          <p className="text-sm text-gray-500 mt-2">
             Get in touch with our team
           </p>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
+        <form onSubmit={handleSubmit} className="px-8 py-6 space-y-4">
           {/* Name Field */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="name" className="block text-sm font-medium text-[#000A35] mb-2">
               Full Name <span className="text-red-500">*</span>
             </label>
             <input
@@ -126,7 +134,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`w-full px-4 py-2.5 rounded-lg border ${
+              className={`w-full px-4 py-3 rounded-lg border ${
                 errors.name ? 'border-red-500' : 'border-gray-200'
               } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all`}
               placeholder="Enter your full name"
@@ -138,7 +146,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
 
           {/* Email Field */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="email" className="block text-sm font-medium text-[#000A35] mb-2">
               Email Address <span className="text-red-500">*</span>
             </label>
             <input
@@ -147,7 +155,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full px-4 py-2.5 rounded-lg border ${
+              className={`w-full px-4 py-3 rounded-lg border ${
                 errors.email ? 'border-red-500' : 'border-gray-200'
               } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all`}
               placeholder="Enter your email"
@@ -159,7 +167,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
 
           {/* Phone Field */}
           <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="phone" className="block text-sm font-medium text-[#000A35] mb-2">
               Phone Number <span className="text-red-500">*</span>
             </label>
             <input
@@ -168,7 +176,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className={`w-full px-4 py-2.5 rounded-lg border ${
+              className={`w-full px-4 py-3 rounded-lg border ${
                 errors.phone ? 'border-red-500' : 'border-gray-200'
               } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all`}
               placeholder="Enter your phone number"
@@ -180,7 +188,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
 
           {/* Message Field */}
           <div>
-            <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="message" className="block text-sm font-medium text-[#000A35] mb-2">
               Message <span className="text-red-500">*</span>
             </label>
             <textarea
@@ -188,8 +196,8 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
               name="message"
               value={formData.message}
               onChange={handleChange}
-              rows={3}
-              className={`w-full px-4 py-2.5 rounded-lg border ${
+              rows={4}
+              className={`w-full px-4 py-3 rounded-lg border ${
                 errors.message ? 'border-red-500' : 'border-gray-200'
               } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none`}
               placeholder="Enter your message"
@@ -202,7 +210,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg transition-colors duration-200 mt-2"
+            className="w-full bg-[#C69A31] text-white font-semibold py-3 rounded-lg transition-colors duration-200 mt-6"
           >
             Send Message
           </button>

@@ -152,7 +152,7 @@ export default function LoginPage() {
     try {
       console.log("Attempting login with:", { email: formData.email });
 
-      const response = await fetch("hhttp://offertub-backend.caterhealth.in/api/investor/login/", {
+      const response = await fetch("http://offertub-backend.caterhealth.in/api/investor/login/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

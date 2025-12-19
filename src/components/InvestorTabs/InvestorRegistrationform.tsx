@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import {
   User,
   FileText,
@@ -13,31 +13,31 @@ import {
   Building2,
 } from "lucide-react";
 
-interface PresignedUrlResponse {
-  message: string;
-  investor_id: number;
-  pan_verified: boolean;
-  presigned_uploads?: {
-    photo_id?: {
-      url: string;
-      key: string;
-      expires_in: number;
-    };
-    passport_photo?: {
-      url: string;
-      key: string;
-      expires_in: number;
-    };
-  };
-  warning?: string;
-}
+// interface PresignedUrlResponse {
+//   message: string;
+//   investor_id: number;
+//   pan_verified: boolean;
+//   presigned_uploads?: {
+//     photo_id?: {
+//       url: string;
+//       key: string;
+//       expires_in: number;
+//     };
+//     passport_photo?: {
+//       url: string;
+//       key: string;
+//       expires_in: number;
+//     };
+//   };
+//   warning?: string;
+// }
 
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;
 }
 
 export default function RegistrationForm({ onRegistrationSuccess }: RegistrationFormProps) {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   
   // Form state
   const [formData, setFormData] = useState({

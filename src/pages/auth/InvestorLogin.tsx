@@ -412,13 +412,11 @@ export default function LoginPage() {
 
           <p className="text-xs md:text-sm text-white mt-3 xl:mt-4 font-onset">
             Need help?{" "}
-            <button onClick={() => setIsContactFormOpen(true)}>
-               <a
-              href="#"
+            <button
+              onClick={() => setIsContactFormOpen(true)}
               className="text-[#C69A31] font-medium hover:underline"
             >
               Contact our team
-            </a>
             </button>
           </p>
         </div>

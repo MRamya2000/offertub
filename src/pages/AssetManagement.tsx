@@ -234,9 +234,9 @@ const AssetManagement: React.FC = () => {
             <div className="lg:col-span-2 bg-white rounded-xl border border-[#D3D3D3] shadow-sm">
               <h2 className="text-lg font-semibold text-[#181D27] pt-5 pl-6 mb-5">Proposals</h2>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[1024px] 2xl:min-w-full">
                   <thead>
-                    <tr className="border-b border-[#E9EAEB] bg-[#FAFAFA]">
+                    <tr className="border-b border-t border-[#E9EAEB] bg-[#FAFAFA]">
                       <th className="text-left py-3 px-6 text-xs font-medium text-[#717680]">Name</th>
                       <th className="text-left py-3 px-3 text-xs font-medium text-[#717680]">Property/Asset</th>
                       <th className="text-left py-3 px-3 text-xs font-medium text-[#717680]">Type</th>
@@ -292,7 +292,7 @@ const AssetManagement: React.FC = () => {
                     <span className="text-sm text-[#000000]">{doc.name}</span>
                     <button className="flex items-center gap-1.5 text-[#000000]">
                       <span className="text-sm font-medium">Download</span>
-                      <Download size={6} className='rounded-full bg-[#506AE0] text-[white] w-5 h-5' />
+                      <Download size={6} className='rounded-full bg-[#506AE0] text-[white] w-5 h-5 p-1' />
                     </button>
                   </div>
                 ))}
@@ -318,7 +318,7 @@ const AssetManagement: React.FC = () => {
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23ddd" width="100" height="100"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-size="12"%3EProperty%3C/text%3E%3C/svg%3E';
                     }}
-                    className="object-cover rounded-[8px] flex-shrink-0 w-[130px] h-auto 2xl:h-[110px] xl:w-[120px] lg:w-[110px] md:w-[100px] sm:w-[90px] max-w-[130px] min-w-[80px]"/>
+                  className="object-cover rounded-[8px] flex-shrink-0 w-[130px] xl:w-[120px] lg:w-[110px] md:w-[100px] sm:w-[90px] h-full max-w-[130px] min-w-[80px]"/>
 
                   {/* Content Section */}
                   <div className="flex flex-col justify-between flex-1 overflow-hidden h-auto">
@@ -358,6 +358,7 @@ const AssetManagement: React.FC = () => {
                 </div>
               ))}
             </div>
+            <hr className="border-t-[1.8px] border-[#D3D3D3]" />
             {renderPagination(currentPropertyPage, 10, setCurrentPropertyPage)}
           </div>
 
@@ -394,14 +395,14 @@ const AssetManagement: React.FC = () => {
                           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#009224]" />
                         </div>
                         {/* Labels */}
-                        <div className="relative mt-2 h-4">
+                        <div className="relative mt-2 h-4 ">
                           <span className="absolute left-[7%] -translate-x-1/2 text-sm text-[#4F4F4F]">
                             Acquisition
                           </span>
-                          <span className="absolute left-[28%] -translate-x-1/2 text-sm text-[#4F4F4F]">
+                          <span className="absolute left-[28%] -translate-x-1/2 text-sm text-[#4F4F4F] ml-4">
                             Operation
                           </span>
-                          <span className="absolute left-[50%] -translate-x-1/2 text-sm text-[#4F4F4F]">
+                          <span className="absolute left-[50%] -translate-x-1/2 text-sm text-[#4F4F4F] ml-8">
                             Maintenance
                           </span>
                         </div>
@@ -424,7 +425,7 @@ const AssetManagement: React.FC = () => {
               <h2 className="text-md font-semibold text-[#181D27] mb-5 pt-5 pl-6">Ledger</h2>
               <hr className="border-[#D3D3D3]" />
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[1024px] 2xl:min-w-full">
                   <thead>
                     <tr className="border-b border-[#D3D3D3] bg-[#FAFAFA]">
                       <th className="text-left py-3 px-3 text-xs font-medium text-[#717680]">Date</th>

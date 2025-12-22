@@ -20,15 +20,15 @@ import InvestorEnrollment from "./pages/ProjectPartnershipInvestor.tsx";
 import Footer from "./components/layouts/footer.tsx";
 import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
 import AssetManagement from "./pages/AssetManagement.tsx";
-// import EmailVerification from "./components/InvestorTabs/EmailVerification.tsx";
+import EmailVerification from "./components/InvestorTabs/EmailVerification.tsx";
 import ProjectOwnerPartnership from "./pages/ProjectPartnershipProjectOwner.tsx";
 import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
 import Partnerships from "./pages/Partnerships.tsx";
 
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
-  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login";
+  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/verify-email" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
+  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/verify-email";
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -46,7 +46,7 @@ function AppContent() {
           <Route path="/signin" element={<SigninPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/investor-registration" element={<InvestorRegistrationPage />} />
-          {/* <Route path="/verify-email" element={<EmailVerification />} /> */}
+          <Route path="/verify-email" element={<EmailVerification />} />
           <Route path="/lakeside-villas" element={<LakesideVillasDashboard />} />
           <Route path="/syndicate-coinvest" element={<SyndicateCoinvestDashboard />} />
           <Route path="/syndicate-residential" element={<SyndicateResidential />} />

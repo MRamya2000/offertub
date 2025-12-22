@@ -8,7 +8,7 @@ interface Step9Props {
     onPrevious: () => void;
 }
 
-const Step9_ReviewSubmitApplication: React.FC<Step9Props> = ({ formData, onPrevious }) => {
+const Step9_ReviewSubmitApplication: React.FC<Step9Props> = ({ onPrevious }) => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [fetchLoading, setFetchLoading] = useState(true);

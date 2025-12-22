@@ -23,7 +23,7 @@ const SyndicateCoinvestDashboard = () => {
 
       {/* ---------- FLOATING TABS SECTION (Search box) ---------- */}
       <div className="w-full mx-auto h-[80px] bg-[#FCFCFC] rounded-[10px] shadow-[3px_6px_6px_0px_rgba(0,0,0,0.2)] z-20 max-w-[95%] 
-      px-8 mt-[-30px] md:max-w-[850px] md:px-12 md:mt-[-50px] lg:max-w-[950px] lg:px-16 xl:max-w-[clamp(900px,75vw,1450px)] xl:px-0 xl:mt-[-45px]">
+      px-8 mt-[-30px] md:max-w-[850px] md:px-12 md:mt-[-50px] lg:max-w-[950px] lg:px-16 xl:max-w-[clamp(900px,75vw,1500px)] xl:px-0 xl:mt-[-45px]">
         {/* Search Section */}
         <div className="w-full box-border flex items-center justify-between px-[34px] pt-[17px]">
           {/* Search Input */}
@@ -54,3 +54,6 @@ const SyndicateCoinvestDashboard = () => {
 };
 
 export default SyndicateCoinvestDashboard;
+
+
+      

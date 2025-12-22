@@ -21,7 +21,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
     const [loading, setLoading] = useState(false);
     const [fetchLoading, setFetchLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [existingDataId, setExistingDataId] = useState<number | null>(null);
+    const [dataExists, setDataExists] = useState(false); // Changed from existingDataId
     const hasLoadedRef = useRef(false);
 
     // Helper function to format number with commas
@@ -105,51 +105,54 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                     },
                 });
 
-                if (!response.ok) {
-                    console.log('No existing investment capacity data found');
-                    setFetchLoading(false);
-                    hasLoadedRef.current = true;
-                    return;
-                }
+                console.log('GET Response status:', response.status);
 
-                const responseData = await response.json();
-                console.log('Investment Capacity API Response:', responseData);
-                
-                const data = responseData?.data;
+                if (response.ok) {
+                    const responseData = await response.json();
+                    console.log('Investment Capacity GET Response:', responseData);
+                    
+                    const data = responseData?.data || responseData;
 
-                if (data) {
-                    // Store the ID for update operation
-                    if (data.id) {
-                        setExistingDataId(data.id);
+                    // If we got data back, mark that data exists
+                    if (data && Object.keys(data).length > 0) {
+                        console.log('✅ Existing data found - will use UPDATE on save');
+                        setDataExists(true);
+                        
+                        setTimeout(() => {
+                            // Populate fields with formatted values
+                            if (data.maximum_lump_sum_capacity) {
+                                onInputChange('maxLumpSum', formatAmount(data.maximum_lump_sum_capacity));
+                            }
+                            if (data.comfortable_cheque_size_minimum) {
+                                onInputChange('comfortableChequeMin', reverseChequeSize(data.comfortable_cheque_size_minimum, false));
+                            }
+                            if (data.comfortable_cheque_size_maximum) {
+                                onInputChange('comfortableChequeMax', reverseChequeSize(data.comfortable_cheque_size_maximum, true));
+                            }
+                            if (data.liquidity_assessment) {
+                                onInputChange('liquidity', reverseLiquidity(data.liquidity_assessment));
+                            }
+                            if (data.maximum_exposure_per_builder_developer) {
+                                onInputChange('maxExposureBuilder', formatAmount(data.maximum_exposure_per_builder_developer));
+                            }
+                            if (data.maximum_exposure_per_project) {
+                                onInputChange('maxExposureProject', formatAmount(data.maximum_exposure_per_project));
+                            }
+                            if (data.maximum_exposure_per_city) {
+                                onInputChange('maxExposureCity', formatAmount(data.maximum_exposure_per_city));
+                            }
+                        }, 100);
+                    } else {
+                        console.log('✅ No existing data - will use CREATE on save');
+                        setDataExists(false);
                     }
-
-                    setTimeout(() => {
-                        // Populate fields with formatted values
-                        if (data.maximum_lump_sum_capacity) {
-                            onInputChange('maxLumpSum', formatAmount(data.maximum_lump_sum_capacity));
-                        }
-                        if (data.comfortable_cheque_size_minimum) {
-                            onInputChange('comfortableChequeMin', reverseChequeSize(data.comfortable_cheque_size_minimum, false));
-                        }
-                        if (data.comfortable_cheque_size_maximum) {
-                            onInputChange('comfortableChequeMax', reverseChequeSize(data.comfortable_cheque_size_maximum, true));
-                        }
-                        if (data.liquidity_assessment) {
-                            onInputChange('liquidity', reverseLiquidity(data.liquidity_assessment));
-                        }
-                        if (data.maximum_exposure_per_builder_developer) {
-                            onInputChange('maxExposureBuilder', formatAmount(data.maximum_exposure_per_builder_developer));
-                        }
-                        if (data.maximum_exposure_per_project) {
-                            onInputChange('maxExposureProject', formatAmount(data.maximum_exposure_per_project));
-                        }
-                        if (data.maximum_exposure_per_city) {
-                            onInputChange('maxExposureCity', formatAmount(data.maximum_exposure_per_city));
-                        }
-                    }, 100);
+                } else {
+                    console.log('✅ No existing data found - will use CREATE on save');
+                    setDataExists(false);
                 }
             } catch (error) {
                 console.error('Error fetching investment capacity:', error);
+                setDataExists(false);
             } finally {
                 setFetchLoading(false);
                 hasLoadedRef.current = true;
@@ -197,6 +200,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
             const accessToken = localStorage.getItem('access_token');
             if (!accessToken) {
                 setError('No access token found. Please login again.');
+                setLoading(false);
                 return;
             }
 
@@ -211,17 +215,18 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                 maximum_exposure_per_city: parseAmount(formData.maxExposureCity)
             };
 
-            console.log('Sending payload:', payload);
-            console.log('Existing data ID:', existingDataId);
+            console.log('Sending payload:', JSON.stringify(payload, null, 2));
+            console.log('Data exists?', dataExists);
 
-            // Determine if we should use POST (create) or PUT (update)
-            const apiUrl = existingDataId 
-                ? `http://offertub-backend.caterhealth.in/api/investment-capacity/update/${existingDataId}/`
+            // Use UPDATE if data exists, CREATE if not
+            // NO ID IN URL - backend uses access token to identify user's record
+            const apiUrl = dataExists 
+                ? 'http://offertub-backend.caterhealth.in/api/investment-capacity/update/'
                 : 'http://offertub-backend.caterhealth.in/api/investment-capacity/create/';
             
-            const method = existingDataId ? 'PUT' : 'POST';
+            const method = dataExists ? 'PUT' : 'POST';
 
-            console.log(`Using ${method} request to:`, apiUrl);
+            console.log(`🔄 Using ${method} to: ${apiUrl}`);
 
             const response = await fetch(apiUrl, {
                 method: method,
@@ -232,23 +237,71 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                 body: JSON.stringify(payload)
             });
 
-            const responseData = await response.json();
-            console.log('API Response:', responseData);
+            const responseText = await response.text();
+            console.log('Response status:', response.status);
+
+            // If we get "already exists" error, automatically retry with UPDATE
+            if (!response.ok && responseText.includes('already exists')) {
+                console.log('⚠️ Got "already exists" error - switching to UPDATE...');
+                setDataExists(true);
+                
+                const retryResponse = await fetch('http://offertub-backend.caterhealth.in/api/investment-capacity/update/', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const retryText = await retryResponse.text();
+                console.log('Retry response status:', retryResponse.status);
+
+                if (!retryResponse.ok) {
+                    const retryData = retryText ? JSON.parse(retryText) : null;
+                    throw new Error(retryData?.message || retryData?.detail || 'Failed to update investment capacity');
+                }
+
+                const retryData = retryText ? JSON.parse(retryText) : null;
+                console.log('✅ Retry success! Response:', retryData);
+                
+                onNext();
+                return;
+            }
 
             if (!response.ok) {
-                throw new Error(responseData.message || `Failed to ${existingDataId ? 'update' : 'save'} investment capacity`);
+                try {
+                    const errorData = JSON.parse(responseText);
+                    if (errorData?.message) {
+                        throw new Error(errorData.message);
+                    } else if (errorData?.errors) {
+                        const errors = Object.values(errorData.errors).join(', ');
+                        throw new Error(errors);
+                    } else if (errorData?.detail) {
+                        throw new Error(errorData.detail);
+                    }
+                } catch (parseErr) {
+                    const match = responseText.match(/<pre class="exception_value">(.*?)<\/pre>/);
+                    if (match) {
+                        const errorMsg = match[1].replace(/&#x27;/g, "'");
+                        throw new Error(errorMsg);
+                    }
+                    throw new Error(`Server error ${response.status}`);
+                }
             }
 
-            // Store the ID if this was a create operation
-            if (!existingDataId && responseData?.data?.id) {
-                setExistingDataId(responseData.data.id);
+            const responseData = responseText ? JSON.parse(responseText) : null;
+            console.log('✅ Success! Response:', responseData);
+
+            // Mark that data now exists for future saves
+            if (!dataExists) {
+                setDataExists(true);
             }
 
-            // If successful, proceed to next step
             onNext();
 
         } catch (err: any) {
-            console.error('Error saving investment capacity:', err);
+            console.error('❌ Error:', err);
             setError(err.message || 'Failed to save investment capacity. Please try again.');
         } finally {
             setLoading(false);
@@ -286,7 +339,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                 )}
 
                 <div className="space-y-8">
-                    <div className='mb-8 bg-white  rounded-[16px] border border-[#E5E5E5] p-8'>
+                    <div className='mb-8 bg-white rounded-[16px] border border-[#E5E5E5] p-8'>
                         <h3 className="text-lg font-semibold text-[#000A35] mb-4">Overall Investment Capacity</h3>
                         
                         <div className="mb-6">
@@ -298,7 +351,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                                 placeholder="e.g., 50,00,00,000"
                                 value={formData.maxLumpSum}
                                 onChange={(e) => onInputChange('maxLumpSum', e.target.value)}
-                                className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg"
+                                className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                             />
                             <p className="text-xs text-gray-500 mt-1">Maximum single investment you can commit (₹000's)</p>
                         </div>
@@ -311,7 +364,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                                 <select
                                     value={formData.comfortableChequeMin}
                                     onChange={(e) => onInputChange('comfortableChequeMin', e.target.value)}
-                                    className="px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg text-[#000A35]"
+                                    className="px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg text-[#000A35] focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                                 >
                                     <option value="">Minimum</option>
                                     <option value="10L">₹10 Lakhs</option>
@@ -321,7 +374,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                                 <select
                                     value={formData.comfortableChequeMax}
                                     onChange={(e) => onInputChange('comfortableChequeMax', e.target.value)}
-                                    className="px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg text-[#000A35]"
+                                    className="px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg text-[#000A35] focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                                 >
                                     <option value="">Maximum</option>
                                     <option value="5Cr">₹5 Crores</option>
@@ -332,7 +385,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                         </div>
                     </div>
 
-                    <div className='mb-8 bg-white  rounded-[16px] border border-[#E5E5E5] p-8'>
+                    <div className='mb-8 bg-white rounded-[16px] border border-[#E5E5E5] p-8'>
                         <h3 className="text-lg font-semibold text-[#000A35] mb-4">Liquidity Assessment</h3>
                         <div className="grid grid-cols-2 gap-4">
                             {['Immediate', '1-3 months', '3-6 months', '6+ months'].map(option => (
@@ -357,48 +410,48 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                         </div>
                     </div>
 
-                    <div className='mb-8 bg-white  rounded-[16px] border border-[#E5E5E5] p-8'>
+                    <div className='mb-8 bg-white rounded-[16px] border border-[#E5E5E5] p-8'>
                         <h3 className="text-lg font-semibold text-[#000A35] mb-4">Risk Exposure Limits</h3>
                         
                         <div className="space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-[#000A35] mb-2">
-                                    Maximum Exposure Per Builder/Developer
+                                    Maximum Exposure Per Builder/Developer <span className="text-[#000A35]">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     placeholder="e.g., 10,00,00,000"
                                     value={formData.maxExposureBuilder}
                                     onChange={(e) => onInputChange('maxExposureBuilder', e.target.value)}
-                                    className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg"
+                                    className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                                 />
                                 <p className="text-xs text-gray-500 mt-1">Maximum you'll invest with a single developer</p>
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-[#000A35] mb-2">
-                                    Maximum Exposure Per Project
+                                    Maximum Exposure Per Project <span className="text-[#000A35]">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     placeholder="e.g., 10,00,00,000"
                                     value={formData.maxExposureProject}
                                     onChange={(e) => onInputChange('maxExposureProject', e.target.value)}
-                                    className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg"
+                                    className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                                 />
                                 <p className="text-xs text-gray-500 mt-1">Maximum bet on any single project</p>
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-[#000A35] mb-2">
-                                    Maximum Exposure Per City
+                                    Maximum Exposure Per City <span className="text-[#000A35]">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     placeholder="e.g., 30,00,00,000"
                                     value={formData.maxExposureCity}
                                     onChange={(e) => onInputChange('maxExposureCity', e.target.value)}
-                                    className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg"
+                                    className="w-full px-4 py-2.5 bg-[#F5F5F5] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4A953]"
                                 />
                                 <p className="text-xs text-gray-500 mt-1">Maximum concentration in one geographic area</p>
                             </div>
@@ -423,7 +476,7 @@ const Step3_InvestmentCapacityDeclaration: React.FC<Step3Props> = ({ formData, o
                         {loading ? (
                             <>
                                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                                {existingDataId ? 'Updating...' : 'Saving...'}
+                                {dataExists ? 'Updating...' : 'Saving...'}
                             </>
                         ) : (
                             'Save & Continue'

@@ -17,23 +17,23 @@ interface UploadedDoc {
   s3Key?: string;
 }
 
-interface PresignedUrlResponse {
-  success: boolean;
-  documents_uploaded_count: number;
-  status: string;
-  updated_at: string;
-  presigned_put_urls: {
-    [key: string]: {
-      url: string;
-      key: string;
-      expires_at: string;
-    };
-  };
-  s3_keys_saved: {
-    [key: string]: string;
-  };
-  warning?: string;
-}
+// interface PresignedUrlResponse {
+//   success: boolean;
+//   documents_uploaded_count: number;
+//   status: string;
+//   updated_at: string;
+//   presigned_put_urls: {
+//     [key: string]: {
+//       url: string;
+//       key: string;
+//       expires_at: string;
+//     };
+//   };
+//   s3_keys_saved: {
+//     [key: string]: string;
+//   };
+//   warning?: string;
+// }
 
 export default function ValidationForm() {
   const [uploadedDocs, setUploadedDocs] = useState({

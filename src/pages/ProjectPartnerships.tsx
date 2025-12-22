@@ -20,10 +20,10 @@ const ProjectPartnerships: React.FC = () => {
             <div className="max-w-[1400px] mx-auto">
              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-32 2xl:gap-40 items-center">
                 {/* LEFT CONTENT */}
-                <div className="max-w-[720px]">
+                <div className="max-w-[720px] ">
                   {/* SINGLE-LINE HEADING */}
-                  <h1 className="mb-4 font-['Onest'] font-semibold text-[28px] sm:text-[36px] xl:text-[44px] 2xl:text-[48px] leading-tight whitespace-normal lg:whitespace-nowrap">Become a Project Partner</h1>
-                  <p className="font-['Onest'] font-normal text-[16px] sm:text-[18px] xl:text-[20px] leading-[1.6] text-gray-300 mb-8 max-w-[680px]">Co-invest in vetted real estate projects with verified developers</p>
+                  <h1 className="mb-4 font-['Onest'] font-semibold text-[28px] sm:text-[26px] xl:text-[44px] 2xl:text-[48px] leading-tight whitespace-normal lg:whitespace-nowrap ">Become a Project Partner</h1>
+                  <p className="font-['Onest'] font-normal text-[16px] sm:text-[18px] xl:text-[20px]  leading-[1.6] text-gray-300 mb-8 max-w-[680px]">Co-invest in vetted real estate projects with verified developers</p>
 
                   <div className="flex flex-wrap gap-4">
                     {/* PRIMARY BUTTON */}

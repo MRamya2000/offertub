@@ -131,17 +131,17 @@ const EarlyBirdOffers: React.FC = () => {
 
                 {/* Oakwood Builders  and Sunrise Estates cards */}
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 p-5 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 p-4 mb-5">
                   {props.map((property) => (
                <div key={property.id} className="relative overflow-hidden bg-gray-50 border border-gray-300 shadow-[0_4px_20px_rgba(156,163,175,0.55)] hover:shadow-[0_6px_28px_rgba(156,163,175,0.7)] transition-all duration-300 w-full max-w-[360px] xl:max-w-[380px] 2xl:max-w-[420px] mx-auto rounded-[16px] flex flex-col">
                   {/* EARLY BIRD TAG */}
                   <div
-                    className="absolute top-0 left-0 text-white px-3 py-2 rounded-br-2xl shadow-lg z-10 w-[100px]"
+                    className="absolute top-0 left-0 text-white px-3 py-2 rounded-br-2xl shadow-lg z-10 w-[90px]"
                     style={{ background: 'linear-gradient(180deg, #C69A31 0%, #E8C468 100%)' }}
                   >
-                    <div className="text-center text-xs font-bold">
+                    <div className="text-center text-[11px] font-bold">
                       EARLY BIRD
-                      <div className="text-sm">{property.discount}</div>
+                    <div className="text-[11px]">{property.discount}</div>
                     </div>
                   </div>
 
@@ -222,12 +222,12 @@ const EarlyBirdOffers: React.FC = () => {
                           <circle cx="12" cy="12" r="10" />
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
                         </svg>
-                        <span className="line-clamp-1 text-[#000A35]">
+                        <span className="line-clamp-1 text-[#000A35] flex flex-col lg:flex-row lg:justify-between gap-2 lg:gap-0">
                           Offer valid till {property.offerValidTill}
                         </span>
                       </div>
 
-                      <button className="bg-[#C69A31] text-white px-3 py-1 text-xs rounded-md shadow whitespace-nowrap">
+                      <button className="bg-[#C69A31] text-white px-3 py-[8px] text-xs rounded-md shadow whitespace-nowrap transition duration-200 hover:bg-[#bea15b] active:[#bea15b">
                         INVEST NOW
                       </button>
                     </div>

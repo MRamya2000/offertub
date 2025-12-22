@@ -24,6 +24,7 @@ import EmailVerification from "./components/InvestorTabs/EmailVerification.tsx";
 import ProjectOwnerPartnership from "./pages/ProjectPartnershipProjectOwner.tsx";
 import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
 import Partnerships from "./pages/Partnerships.tsx";
+import ContactForm from "./pages/ContactForm.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -62,6 +63,7 @@ function AppContent() {
           <Route path="/project-partnership-project-owner" element={<ProjectOwnerPartnership/>} />
           <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard/>} />
           <Route path="/partnerships" element={<Partnerships/>} />
+          <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => {}} />} />
         </Routes>
       
       </main>

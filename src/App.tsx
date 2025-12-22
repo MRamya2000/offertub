@@ -25,6 +25,7 @@ import ProjectOwnerPartnership from "./pages/ProjectPartnershipProjectOwner.tsx"
 import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
 import Partnerships from "./pages/Partnerships.tsx";
 import ContactForm from "./pages/ContactForm.tsx";
+import ForgotPassword from "./pages/auth/ForgotPassword.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -64,8 +65,8 @@ function AppContent() {
           <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard/>} />
           <Route path="/partnerships" element={<Partnerships/>} />
           <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => {}} />} />
+          <Route path="/forgot-password" element={<ForgotPassword isOpen={true} onClose={() => {}} />} />
         </Routes>
-      
       </main>
       {!hideFooter &&(<Footer />)}
       

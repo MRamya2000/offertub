@@ -13,25 +13,6 @@ import {
   Building2,
 } from "lucide-react";
 
-// interface PresignedUrlResponse {
-//   message: string;
-//   investor_id: number;
-//   pan_verified: boolean;
-//   presigned_uploads?: {
-//     photo_id?: {
-//       url: string;
-//       key: string;
-//       expires_in: number;
-//     };
-//     passport_photo?: {
-//       url: string;
-//       key: string;
-//       expires_in: number;
-//     };
-//   };
-//   warning?: string;
-// }
-
 interface RegistrationFormProps {
   onRegistrationSuccess?: () => void;
 }
@@ -51,10 +32,10 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     nationality: "Indian",
     pan_number: "",
     aadhar_number: "",
-    entity_type: "Individual",
+    entity_type: "individual",
     // Corporate fields
     company_name: "",
-    // entity_type: "",
+    company_entity_type: "", // Fixed field name to match API
     authorized_signatory_name: "",
     designation: "",
     company_pan: "",
@@ -63,9 +44,9 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     date_of_incorporation: "",
     authorized_signatory_aadhar: "",
     registered_office_address: "",
-    correspondence_address_different: false,
+    correspondence_address_is_different: false, // Fixed field name to match API
     company_website: "",
-    industry_type: "",
+    industry_business_type: "", // Fixed field name to match API
     annual_turnover_range: "",
   });
 
@@ -177,7 +158,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     setIsCorporate(checked);
     setFormData((prev) => ({
       ...prev,
-      entity_type: checked ? "Corporate" : "Individual",
+      entity_type: checked ? "corporate" : "individual",
     }));
   };
 
@@ -186,12 +167,16 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     if (isCorporate) {
       // Corporate validation
       if (!formData.company_name.trim()) return "Company name is required";
-      if (!formData.entity_type) return "Entity type is required";
+      if (!formData.company_entity_type) return "Company entity type is required";
       if (!formData.authorized_signatory_name.trim()) return "Authorized signatory name is required";
       if (!formData.designation) return "Designation is required";
       if (!formData.company_pan.trim()) return "Company PAN is required";
       if (!formData.date_of_incorporation) return "Date of incorporation is required";
       if (!formData.registered_office_address.trim()) return "Registered office address is required";
+      if (!formData.email.trim()) return "Email is required";
+      if (!formData.mobile_number.trim()) return "Mobile number is required";
+      if (formData.mobile_number.length !== 10) return "Mobile number must be 10 digits";
+      if (!formData.password.trim()) return "Password is required";
       if (!authSignatoryPhotoId) return "Authorized signatory photo ID is required";
       if (!authSignatoryPhoto) return "Authorized signatory photo is required";
       if (!certificateOfIncorporation) return "Certificate of incorporation is required";
@@ -232,40 +217,47 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       // Step 1: Submit registration with file names to get presigned URLs
       console.log("Step 1: Submitting registration data...");
 
-      // FIXED: Send different fields based on investor type
       let requestBody: any;
+      let apiUrl: string;
 
       if (isCorporate) {
-        // Corporate investor - send corporate fields
+        // Corporate investor - use corporate endpoint with proper field names
+        apiUrl = "http://offertub-backend.caterhealth.in/api/investor/corporate/register/";
+        
         requestBody = {
-          entity_type: "Corporate",
+          entity_type: "corporate",
+          company_entity_type: formData.company_entity_type,
           company_name: formData.company_name,
-          // entity_type: formData.entity_type,
           authorized_signatory_name: formData.authorized_signatory_name,
           designation: formData.designation,
           company_pan: formData.company_pan,
-          cin_llpin_number: formData.cin_llpin_number,
-          gst_number: formData.gst_number,
+          cin_llpin_number: formData.cin_llpin_number || "",
+          gst_number: formData.gst_number || "",
           date_of_incorporation: formData.date_of_incorporation,
-          authorized_signatory_aadhar: formData.authorized_signatory_aadhar,
+          authorized_signatory_aadhar: formData.authorized_signatory_aadhar || "",
           registered_office_address: formData.registered_office_address,
-          correspondence_address_different: formData.correspondence_address_different,
-          company_website: formData.company_website,
-          industry_type: formData.industry_type,
-          annual_turnover_range: formData.annual_turnover_range,
-          // Corporate documents
-          auth_signatory_photo_id: authSignatoryPhotoId?.name || "",
-          auth_signatory_photo: authSignatoryPhoto?.name || "",
-          certificate_of_incorporation: certificateOfIncorporation?.name || "",
-          moa_aoa: moaAoa?.name || "",
-          board_resolution: boardResolution?.name || "",
-          company_pan_card: companyPanCard?.name || "",
-          gst_certificate: gstCertificate?.name || "",
+          correspondence_address_is_different: formData.correspondence_address_is_different,
+          company_website: formData.company_website || "",
+          industry_business_type: formData.industry_business_type || "",
+          annual_turnover_range: formData.annual_turnover_range || "",
+          email: formData.email,
+          mobile_number: formData.mobile_number,
+          password: formData.password,
+          // Corporate documents - use correct field names ending with _filename
+          authorized_signatory_photo_id_filename: authSignatoryPhotoId?.name || "",
+          authorized_signatory_photo_filename: authSignatoryPhoto?.name || "",
+          certificate_of_incorporation_filename: certificateOfIncorporation?.name || "",
+          moa_aoa_filename: moaAoa?.name || "",
+          board_resolution_filename: boardResolution?.name || "",
+          company_pan_filename: companyPanCard?.name || "",
+          gst_registration_certificate_filename: gstCertificate?.name || "",
         };
       } else {
-        // Individual investor - send individual fields only
+        // Individual investor - use individual endpoint
+        apiUrl = "http://offertub-backend.caterhealth.in/api/investor/register/";
+        
         requestBody = {
-          entity_type: "Individual",
+          entity_type: "individual",
           full_name: formData.full_name,
           email: formData.email,
           password: formData.password,
@@ -281,9 +273,10 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
         };
       }
 
+      console.log("API URL:", apiUrl);
       console.log("Request body:", requestBody);
 
-      const response = await fetch("http://offertub-backend.caterhealth.in/api/investor/register/", {
+      const response = await fetch(apiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -301,10 +294,9 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
         }
 
         if (errorData.errors) {
-          // FIXED: Handle both string and array error formats
+          // Handle both string and array error formats
           const errorMessages = Object.entries(errorData.errors)
             .map(([field, errors]: [string, any]) => {
-              // Check if errors is an array or a string
               const errorText = Array.isArray(errors) ? errors.join(", ") : errors;
               return `${field}: ${errorText}`;
             })
@@ -326,10 +318,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       if (!data.presigned_uploads) {
         console.warn("No presigned URLs received, registration completed without file upload");
         setSuccess(true);
-        
-        // Show alert without redirecting
         alert("Registration successful! Please check your email to verify your account.");
-        
         return;
       }
 
@@ -340,9 +329,9 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       const uploadPromises: Promise<void>[] = [];
 
       if (isCorporate) {
-        // Upload corporate documents
-        if (authSignatoryPhotoId && data.presigned_uploads.auth_signatory_photo_id) {
-          const presignedInfo = data.presigned_uploads.auth_signatory_photo_id;
+        // Upload corporate documents with correct field names
+        if (authSignatoryPhotoId && data.presigned_uploads.authorized_signatory_photo_id) {
+          const presignedInfo = data.presigned_uploads.authorized_signatory_photo_id;
           console.log(`  Uploading ${authSignatoryPhotoId.name} to S3...`);
 
           uploadPromises.push(
@@ -359,8 +348,8 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           );
         }
 
-        if (authSignatoryPhoto && data.presigned_uploads.auth_signatory_photo) {
-          const presignedInfo = data.presigned_uploads.auth_signatory_photo;
+        if (authSignatoryPhoto && data.presigned_uploads.authorized_signatory_photo) {
+          const presignedInfo = data.presigned_uploads.authorized_signatory_photo;
           console.log(`  Uploading ${authSignatoryPhoto.name} to S3...`);
 
           uploadPromises.push(
@@ -419,8 +408,8 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           );
         }
 
-        if (companyPanCard && data.presigned_uploads.company_pan_card) {
-          const presignedInfo = data.presigned_uploads.company_pan_card;
+        if (companyPanCard && data.presigned_uploads.company_pan) {
+          const presignedInfo = data.presigned_uploads.company_pan;
           uploadPromises.push(
             fetch(presignedInfo.url, {
               method: "PUT",
@@ -433,8 +422,8 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           );
         }
 
-        if (gstCertificate && data.presigned_uploads.gst_certificate) {
-          const presignedInfo = data.presigned_uploads.gst_certificate;
+        if (gstCertificate && data.presigned_uploads.gst_registration_certificate) {
+          const presignedInfo = data.presigned_uploads.gst_registration_certificate;
           uploadPromises.push(
             fetch(presignedInfo.url, {
               method: "PUT",
@@ -867,22 +856,22 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
               />
             </div>
 
-            {/* Entity Type */}
+            {/* Company Entity Type */}
             <div>
               <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
                 <FileText width={20} height={20} color="#B8922E" />
-                Entity Type *
+                Company Entity Type *
               </label>
               <select
-                name="entity_type"
-                value={formData.entity_type}
+                name="company_entity_type"
+                value={formData.company_entity_type}
                 onChange={handleInputChange}
                 className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
                 required
               >
                 <option value="">Select</option>
-                <option value="Private Limited">Private Limited</option>
-                <option value="Public Limited">Public Limited</option>
+                <option value="Private Limited Company">Private Limited Company</option>
+                <option value="Public Limited Company">Public Limited Company</option>
                 <option value="LLP">LLP</option>
                 <option value="Partnership">Partnership</option>
                 <option value="Sole Proprietorship">Sole Proprietorship</option>
@@ -1036,14 +1025,66 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
-                name="correspondence_address_different"
-                checked={formData.correspondence_address_different}
+                name="correspondence_address_is_different"
+                checked={formData.correspondence_address_is_different}
                 onChange={handleInputChange}
                 className="w-4 h-4 text-[#5B67CA] border-gray-300 rounded focus:ring-[#5B67CA]"
               />
               <label className="text-sm text-gray-700">
                 Correspondence address is different
               </label>
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
+                <Mail width={20} height={20} color="#B8922E" />
+                Email ID *
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                placeholder="corporate@company.com"
+                className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
+                required
+              />
+            </div>
+
+            {/* Mobile Number */}
+            <div>
+              <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
+                <Phone width={20} height={20} color="#B8922E" />
+                Mobile Number *
+              </label>
+              <input
+                type="tel"
+                name="mobile_number"
+                value={formData.mobile_number}
+                onChange={handleInputChange}
+                placeholder="10-digit mobile number"
+                maxLength={10}
+                className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
+                required
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
+                <FileText width={20} height={20} color="#B8922E" />
+                Password *
+              </label>
+              <input
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleInputChange}
+                placeholder="Enter password"
+                className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
+                required
+              />
             </div>
 
             {/* Company Website */}
@@ -1069,14 +1110,14 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                 Industry/Business Type
               </label>
               <select
-                name="industry_type"
-                value={formData.industry_type}
+                name="industry_business_type"
+                value={formData.industry_business_type}
                 onChange={handleInputChange}
                 className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
               >
                 <option value="">Select</option>
                 <option value="Real Estate">Real Estate</option>
-                <option value="Technology">Technology</option>
+                <option value="Technology / SaaS">Technology / SaaS</option>
                 <option value="Manufacturing">Manufacturing</option>
                 <option value="Finance">Finance</option>
                 <option value="Healthcare">Healthcare</option>
@@ -1098,12 +1139,13 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                 className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
               >
                 <option value="">Select</option>
-                <option value="Below 1 Cr">Below ₹1 Crore</option>
-                <option value="1-5 Cr">₹1-5 Crores</option>
-                <option value="5-10 Cr">₹5-10 Crores</option>
-                <option value="10-50 Cr">₹10-50 Crores</option>
-                <option value="50-100 Cr">₹50-100 Crores</option>
-                <option value="Above 100 Cr">Above ₹100 Crores</option>
+                <option value="below_1_cr">Below ₹1 Crore</option>
+                <option value="1-5_cr">₹1-5 Crores</option>
+                <option value="5-10_cr">₹5-10 Crores</option>
+                <option value="10-25_cr">₹10-25 Crores</option>
+                <option value="25-50_cr">₹25-50 Crores</option>
+                <option value="50-100_cr">₹50-100 Crores</option>
+                <option value="above_100_cr">Above ₹100 Crores</option>
               </select>
             </div>
 

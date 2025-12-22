@@ -237,14 +237,20 @@ export default function SigninPage() {
 
             {/* Action Buttons */}
             <div className="space-y-2.5 xl:space-y-3 mb-5 xl:mb-6">
+              <div>
               <a href="/login">
                 <ActionButton variant="investor">
                   Login as Investor
                 </ActionButton>
               </a>
+              </div>
+              <div>
+              <a href="/builder-login">
               <ActionButton variant="builder">
                 Login as Builder
               </ActionButton>
+              </a>
+              </div>
             </div>
 
             {/* Footer */}

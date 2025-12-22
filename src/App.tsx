@@ -24,13 +24,15 @@ import AssetManagement from "./pages/AssetManagement.tsx";
 import ProjectOwnerPartnership from "./pages/ProjectPartnershipProjectOwner.tsx";
 import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
 import Partnerships from "./pages/Partnerships.tsx";
+import BuilderLogin from './pages/auth/BuilderLogin';
+import BuilderRegistrationPage from "./pages/auth/BuilderRegistrationPage.tsx";
 import ContactForm from "./pages/ContactForm.tsx";
 import ForgotPassword from "./pages/auth/ForgotPassword.tsx";
 
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
-  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home";
+  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
+  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home" || location.pathname === "/builder-registration" || location.pathname === "/builder-login";
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -64,6 +66,9 @@ function AppContent() {
           <Route path="/project-partnership-project-owner" element={<ProjectOwnerPartnership/>} />
           <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard/>} />
           <Route path="/partnerships" element={<Partnerships/>} />
+          <Route path="/builder-login" element={<BuilderLogin />} />
+          <Route path="/builder-registration" element={<BuilderRegistrationPage />} />
+          <Route path="/contact-us" element={<ContactForm />} />
           <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => {}} />} />
           <Route path="/forgot-password" element={<ForgotPassword isOpen={true} onClose={() => {}} />} />
         </Routes>

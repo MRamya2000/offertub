@@ -27,6 +27,7 @@ import Partnerships from "./pages/Partnerships.tsx";
 import BuilderLogin from './pages/auth/BuilderLogin';
 import BuilderRegistrationPage from "./pages/auth/BuilderRegistrationPage.tsx";
 import ContactForm from "./pages/ContactForm.tsx";
+import ForgotPassword from "./pages/auth/ForgotPassword.tsx";
 
 function AppContent() {
   const location = useLocation();
@@ -68,8 +69,9 @@ function AppContent() {
           <Route path="/builder-login" element={<BuilderLogin />} />
           <Route path="/builder-registration" element={<BuilderRegistrationPage />} />
           <Route path="/contact-us" element={<ContactForm />} />
+          <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => {}} />} />
+          <Route path="/forgot-password" element={<ForgotPassword isOpen={true} onClose={() => {}} />} />
         </Routes>
-      
       </main>
       {!hideFooter &&(<Footer />)}
       

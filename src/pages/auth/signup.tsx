@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { TrendingUp, Shield, Building2, Users, ArrowRight } from "lucide-react";
+import ContactForm from "../ContactForm";
 
 // Reusable Feature Card Component
 interface FeatureCardProps {
@@ -91,6 +92,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({ variant, children, onClick 
 };
 
 export default function SignupPage() {
+  const [isContactFormOpen, setIsContactFormOpen] = useState(false);
   // Feature cards data
   const features = [
     {
@@ -235,14 +237,20 @@ export default function SignupPage() {
 
             {/* Action Buttons */}
             <div className="space-y-2.5 xl:space-y-3 mb-5 xl:mb-6">
+              <div>
               <a href="/investor-registration">
-              <ActionButton variant="investor">
-                Register as Investor
-              </ActionButton>
+                <ActionButton variant="investor">
+                  Register as Investor
+                </ActionButton>
               </a>
+              </div>
+              <div>
+              <a href="/builder-registration">
               <ActionButton variant="builder">
                 Register as Builder
               </ActionButton>
+              </a>
+              </div>
             </div>
 
             {/* Footer */}
@@ -256,15 +264,21 @@ export default function SignupPage() {
 
           <p className="text-xs md:text-sm text-white mt-3 xl:mt-4 font-onset">
             Need help?{" "}
-            <a
+            <button onClick={() => setIsContactFormOpen(true)}>
+               <a
               href="#"
               className="text-[#C69A31] font-medium hover:underline"
             >
               Contact our team
             </a>
+            </button>
           </p>
         </div>
       </div>
+      <ContactForm
+        isOpen={isContactFormOpen}
+        onClose={() => setIsContactFormOpen(false)}
+      />
     </div>
   );
 }

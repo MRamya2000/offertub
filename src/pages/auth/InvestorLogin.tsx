@@ -1,6 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import { TrendingUp, Shield, Building2, Users, ArrowRight, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import ContactForm from "../ContactForm";
+import ForgotPassword from "./ForgotPassword";
 
 // Reusable Feature Card Component
 interface FeatureCardProps {
@@ -74,6 +77,8 @@ interface LoginResponse {
 }
 
 export default function LoginPage() {
+  const [isContactFormOpen, setIsContactFormOpen] = useState(false);
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({
@@ -367,13 +372,12 @@ export default function LoginPage() {
                   />
                   <span className="text-sm text-[#656565]">Remember me</span>
                 </label>
-                
-                <a
-                  href="/forgot-password"
-                  className="text-sm text-[#C69A31] font-medium hover:underline"
+                <button
+                  onClick={() => setIsForgotOpen(true)}
+                  className="text-[#C69A31] font-medium hover:underline"
                 >
                   Forgot Password?
-                </a>
+                </button>
               </div>
 
               {/* Submit Button */}
@@ -410,15 +414,23 @@ export default function LoginPage() {
 
           <p className="text-xs md:text-sm text-white mt-3 xl:mt-4 font-onset">
             Need help?{" "}
-            <a
-              href="#"
+            <button
+              onClick={() => setIsContactFormOpen(true)}
               className="text-[#C69A31] font-medium hover:underline"
             >
               Contact our team
-            </a>
+            </button>
           </p>
         </div>
       </div>
+      <ContactForm
+        isOpen={isContactFormOpen}
+        onClose={() => setIsContactFormOpen(false)}
+      />
+      <ForgotPassword
+        isOpen={isForgotOpen}
+        onClose={() => setIsForgotOpen(false)}
+      />
     </div>
   );
 }

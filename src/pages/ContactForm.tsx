@@ -1,12 +1,26 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Mail, MessageSquare, UserRound, Phone } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface ContactFormProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
-const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
+const ContactForm: React.FC<ContactFormProps> = ({
+  isOpen = true,
+  onClose,
+}) => {
+  const navigate = useNavigate();
+
+  const handleClose = () => {
+    if (onClose) {
+      onClose();
+    } else {
+      navigate(-1); // works for direct URL access
+    }
+  };
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,108 +28,61 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
     message: ''
   });
 
-  const [errors, setErrors] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: ''
-  });
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-    // Clear error when user starts typing
-    if (errors[name as keyof typeof errors]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
-    }
-  };
-
-  const validateForm = () => {
-    const newErrors = {
-      name: '',
-      email: '',
-      phone: '',
-      message: ''
-    };
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Name is required';
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Invalid email format';
-    }
-
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required';
-    } else if (!/^\d{10}$/.test(formData.phone.replace(/\s/g, ''))) {
-      newErrors.phone = 'Invalid phone number';
-    }
-
-    if (!formData.message.trim()) {
-      newErrors.message = 'Message is required';
-    }
-
-    setErrors(newErrors);
-    return !Object.values(newErrors).some(error => error !== '');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (validateForm()) {
-      console.log('Form submitted:', formData);
-      // Add your API call here
-      alert('Message sent successfully!');
-      
-      // Reset form
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        message: ''
-      });
-      onClose();
-    }
+    console.log('Form submitted:', formData);
+    alert('Message sent successfully!');
+
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      message: ''
+    });
+
+    handleClose();
   };
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Only close if clicking the backdrop itself, not the card
     if (e.target === e.currentTarget) {
-      onClose();
+      handleClose();
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div 
+    <div
       className="fixed inset-0 flex items-center justify-center z-50 p-4"
       style={{ background: '#000A35D9' }}
       onClick={handleBackdropClick}
     >
-      <div 
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto relative"
+      <div
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto relative"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header with Close Button */}
+        {/* Header */}
         <div className="px-8 pt-8 pb-6 border-b border-gray-100 relative">
           <button
-            onClick={onClose}
+            onClick={handleClose}
             type="button"
             className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition-colors"
           >
             <X size={24} />
           </button>
-          <h2 className="text-2xl font-bold text-[#000A35] pr-10">Contact Us</h2>
+          <h2 className="text-2xl font-bold text-[#C69A31] pr-10">
+            Contact Us
+          </h2>
           <p className="text-sm text-gray-500 mt-2">
             Get in touch with our team
           </p>
@@ -123,94 +90,78 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose }) => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="px-8 py-6 space-y-4">
-          {/* Name Field */}
+          {/* Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-[#000A35] mb-2">
+            <label className="block text-sm font-medium text-[#000A35] mb-2">
+              <UserRound className="inline mr-2 text-[#C69A31]" size={16} />
               Full Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
-              id="name"
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`w-full px-4 py-3 rounded-lg border ${
-                errors.name ? 'border-red-500' : 'border-gray-200'
-              } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all`}
+              required
+              className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#C69A31]"
               placeholder="Enter your full name"
             />
-            {errors.name && (
-              <p className="text-red-500 text-xs mt-1">{errors.name}</p>
-            )}
           </div>
 
-          {/* Email Field */}
+          {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-[#000A35] mb-2">
+            <label className="block text-sm font-medium text-[#000A35] mb-2">
+              <Mail className="inline mr-2 text-[#C69A31]" size={16} />
               Email Address <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
-              id="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`w-full px-4 py-3 rounded-lg border ${
-                errors.email ? 'border-red-500' : 'border-gray-200'
-              } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all`}
+              required
+              className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#C69A31]"
               placeholder="Enter your email"
             />
-            {errors.email && (
-              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
-            )}
           </div>
 
-          {/* Phone Field */}
+          {/* Phone */}
           <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-[#000A35] mb-2">
+            <label className="block text-sm font-medium text-[#000A35] mb-2">
+              <Phone className="inline mr-2 text-[#C69A31]" size={16} />
               Phone Number <span className="text-red-500">*</span>
             </label>
             <input
               type="tel"
-              id="phone"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className={`w-full px-4 py-3 rounded-lg border ${
-                errors.phone ? 'border-red-500' : 'border-gray-200'
-              } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all`}
+              required
+              className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#C69A31]"
               placeholder="Enter your phone number"
             />
-            {errors.phone && (
-              <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
-            )}
           </div>
 
-          {/* Message Field */}
+          {/* Message */}
           <div>
-            <label htmlFor="message" className="block text-sm font-medium text-[#000A35] mb-2">
+            <label className="block text-sm font-medium text-[#000A35] mb-2">
+              <MessageSquare className="inline mr-2 text-[#C69A31]" size={16} />
               Message <span className="text-red-500">*</span>
             </label>
             <textarea
-              id="message"
               name="message"
               value={formData.message}
               onChange={handleChange}
+              required
               rows={4}
-              className={`w-full px-4 py-3 rounded-lg border ${
-                errors.message ? 'border-red-500' : 'border-gray-200'
-              } focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all resize-none`}
+              className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#C69A31] resize-none"
               placeholder="Enter your message"
             />
-            {errors.message && (
-              <p className="text-red-500 text-xs mt-1">{errors.message}</p>
-            )}
           </div>
 
-          {/* Submit Button */}
+          {/* Button */}
           <button
             type="submit"
-            className="w-full bg-[#C69A31] text-white font-semibold py-3 rounded-lg transition-colors duration-200 mt-6"
+            className="w-full bg-[#C69A31] text-white font-semibold py-3 rounded-lg mt-6"
           >
             Send Message
           </button>

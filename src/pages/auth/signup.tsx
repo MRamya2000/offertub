@@ -237,14 +237,20 @@ export default function SignupPage() {
 
             {/* Action Buttons */}
             <div className="space-y-2.5 xl:space-y-3 mb-5 xl:mb-6">
+              <div>
               <a href="/investor-registration">
                 <ActionButton variant="investor">
                   Register as Investor
                 </ActionButton>
               </a>
+              </div>
+              <div>
+              <a href="/builder-registration">
               <ActionButton variant="builder">
                 Register as Builder
               </ActionButton>
+              </a>
+              </div>
             </div>
 
             {/* Footer */}

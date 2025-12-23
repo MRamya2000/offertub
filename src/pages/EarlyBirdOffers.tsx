@@ -227,7 +227,7 @@ const EarlyBirdOffers: React.FC = () => {
                         </span>
                       </div>
 
-                      <button className="bg-[#C69A31] text-white px-3 py-[8px] text-xs rounded-md shadow whitespace-nowrap transition duration-200 hover:bg-[#bea15b] active:[#bea15b">
+                      <button className="bg-[#C69A31] text-white px-3 py-[8px] text-xs rounded-md shadow whitespace-nowrap transition duration-200 hover:bg-[#bea15b] active:[#bea15b mt-[15px]">
                         INVEST NOW
                       </button>
                     </div>

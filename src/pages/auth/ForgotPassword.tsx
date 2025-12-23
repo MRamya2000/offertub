@@ -26,31 +26,31 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
     confirmPassword: ''
   });
 
-  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setEmail(e.target.value);
-    if (errors.email) {
-      setErrors(prev => ({ ...prev, email: '' }));
-    }
-  };
+const handleOtpSubmit = () => {
+  const otpValue = otp.join('');
 
-  const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) return;
-    if (value && !/^\d$/.test(value)) return;
+  if (!otpValue) {
+    setErrors(prev => ({
+      ...prev,
+      otp: 'OTP is required',
+    }));
+    return;
+  }
 
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
+  if (!/^\d{6}$/.test(otpValue)) {
+    setErrors(prev => ({
+      ...prev,
+      otp: 'Please enter a valid 6-digit OTP',
+    }));
+    return;
+  }
 
-    // Auto-focus next input
-    if (value && index < 5) {
-      const nextInput = document.getElementById(`otp-${index + 1}`);
-      nextInput?.focus();
-    }
+  // ✅ OTP correct
+  setErrors(prev => ({ ...prev, otp: '' }));
+  console.log('OTP verified:', otpValue);
+  setStep('password');
+};
 
-    if (errors.otp) {
-      setErrors(prev => ({ ...prev, otp: '' }));
-    }
-  };
 
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
@@ -61,31 +61,32 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
 
   const handleEmailSubmit = () => {
     if (!email.trim()) {
-      setErrors(prev => ({ ...prev, email: 'Email is required' }));
-      return;
-    }
-    
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setErrors(prev => ({ ...prev, email: 'Invalid email format' }));
+      setErrors(prev => ({
+        ...prev,
+        email: 'Email is required',
+      }));
       return;
     }
 
-    // Simulate sending OTP
-    console.log('Sending OTP to:', email);
+    if (!strictEmailRegex.test(email)) {
+      setErrors(prev => ({
+        ...prev,
+        email: 'Please enter a valid Gmail address (example: abc@gmail.com)',
+      }));
+      return;
+    }
+
+    // ✅ Correct full email → send OTP
+    setErrors(prev => ({ ...prev, email: '' }));
+    console.log('OTP sent to:', email);
     setStep('otp');
   };
 
-  const handleOtpSubmit = () => {
-    const otpValue = otp.join('');
-    if (otpValue.length !== 6) {
-      setErrors(prev => ({ ...prev, otp: 'Please enter complete 6-digit OTP' }));
-      return;
-    }
+  const strictEmailRegex =
+    /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
 
-    // Simulate OTP verification
-    console.log('Verifying OTP:', otpValue);
-    setStep('password');
-  };
+
+
 
   const handlePasswordSubmit = () => {
     let hasError = false;
@@ -145,12 +146,15 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
       handleClose();
     }
   };
+  const strongPasswordRegex =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
 
   if (!isOpen) return null;
 
   return (
     <div 
-      className="fixed inset-0 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 flex items-center justify-center z-50 p-4 "
       style={{ background: '#000A35D9' }}
       onClick={handleBackdropClick}
     >
@@ -179,30 +183,55 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
             {step === 'otp' && `OTP sent to ${email}`}
             {step === 'password' && 'Create your new password'}
             {step === 'success' && 'Your password has been reset'}
-          </p>
+          </p>  
         </div>
 
         {/* Email Step */}
         {step === 'email' && (
           <div className="px-8 py-6 space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-[#000A35] mb-2">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-[#000A35] mb-2"
+              >
                 <Mail className="inline mr-2 text-[#C69A31]" size={16} />
                 Email Address <span className="text-red-500">*</span>
               </label>
-              <input
+
+            <input
                 type="email"
                 id="email"
                 value={email}
-                onChange={handleEmailChange}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEmail(value);
+
+                  if (!value) {
+                    setErrors(prev => ({
+                      ...prev,
+                      email: 'Email is required',
+                    }));
+                  } else if (!strictEmailRegex.test(value)) {
+                    setErrors(prev => ({
+                      ...prev,
+                      email: 'Enter complete email like abc@gmail.com',
+                    }));
+                  } else {
+                    setErrors(prev => ({ ...prev, email: '' }));
+                  }
+                }}
                 onKeyDown={(e) => e.key === 'Enter' && handleEmailSubmit()}
                 className={`w-full px-4 py-3 rounded-lg border ${
                   errors.email ? 'border-red-500' : 'border-gray-200'
-                } focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent transition-all`}
+                } focus:outline-none focus:ring-2 focus:ring-[#C69A31]`}
                 placeholder="Enter your email"
               />
+
+
               {errors.email && (
-                <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.email}
+                </p>
               )}
             </div>
 
@@ -215,6 +244,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
           </div>
         )}
 
+
         {/* OTP Step */}
         {step === 'otp' && (
           <div className="px-8 py-6 space-y-4">
@@ -222,6 +252,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
               <label className="block text-sm font-medium text-[#000A35] mb-4 text-center">
                 Enter 6-Digit OTP
               </label>
+
               <div className="flex justify-center gap-2 mb-2">
                 {otp.map((digit, index) => (
                   <input
@@ -230,9 +261,29 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
                     type="text"
                     maxLength={1}
                     value={digit}
-                    onChange={(e) => handleOtpChange(index, e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value;
+
+                      // allow only numbers
+                      if (!/^\d?$/.test(value)) return;
+
+                      const newOtp = [...otp];
+                      newOtp[index] = value; 
+                      setOtp(newOtp);
+
+                      // auto-focus next
+                      if (value && index < 5) {
+                        document.getElementById(`otp-${index + 1}`)?.focus();
+                      }
+
+                      // clear OTP error while typing
+                      if (errors.otp) {
+                        setErrors(prev => ({ ...prev, otp: '' }));
+                      }
+                    }}
                     onKeyDown={(e) => {
                       handleOtpKeyDown(index, e);
+
                       if (e.key === 'Enter' && otp.every(d => d)) {
                         handleOtpSubmit();
                       }
@@ -243,8 +294,11 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
                   />
                 ))}
               </div>
+
               {errors.otp && (
-                <p className="text-red-500 text-xs mt-2 text-center">{errors.otp}</p>
+                <p className="text-red-500 text-xs mt-2 text-center">
+                  {errors.otp}
+                </p>
               )}
             </div>
 
@@ -264,22 +318,41 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
           </div>
         )}
 
+
         {/* Password Step */}
         {step === 'password' && (
           <div className="px-8 py-6 space-y-4">
+            {/* NEW PASSWORD */}
             <div>
-              <label htmlFor="newPassword" className="block text-sm font-medium text-[#000A35] mb-2">
+              <label
+                htmlFor="newPassword"
+                className="block text-sm font-medium text-[#000A35] mb-2"
+              >
                 <Lock className="inline mr-2 text-[#C69A31]" size={16} />
                 New Password <span className="text-red-500">*</span>
               </label>
+
               <div className="relative">
                 <input
                   type={showNewPassword ? "text" : "password"}
                   id="newPassword"
                   value={newPassword}
                   onChange={(e) => {
-                    setNewPassword(e.target.value);
-                    if (errors.newPassword) {
+                    const value = e.target.value;
+                    setNewPassword(value);
+
+                    if (!value) {
+                      setErrors(prev => ({
+                        ...prev,
+                        newPassword: 'New password is required',
+                      }));
+                    } else if (!strongPasswordRegex.test(value)) {
+                      setErrors(prev => ({
+                        ...prev,
+                        newPassword:
+                          ' Password Must be 8+ chars with uppercase, lowercase, number & symbol',
+                      }));
+                    } else {
                       setErrors(prev => ({ ...prev, newPassword: '' }));
                     }
                   }}
@@ -288,32 +361,53 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
                   } focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent transition-all`}
                   placeholder="Enter new password"
                 />
+
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-[#C69A31] transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#C69A31]"
                 >
                   {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
+
               {errors.newPassword && (
-                <p className="text-red-500 text-xs mt-1">{errors.newPassword}</p>
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.newPassword}
+                </p>
               )}
             </div>
 
+            {/* CONFIRM PASSWORD */}
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-[#000A35] mb-2">
+              <label
+                htmlFor="confirmPassword"
+                className="block text-sm font-medium text-[#000A35] mb-2"
+              >
                 <Lock className="inline mr-2 text-[#C69A31]" size={16} />
                 Confirm Password <span className="text-red-500">*</span>
               </label>
+
               <div className="relative">
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   id="confirmPassword"
                   value={confirmPassword}
                   onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    if (errors.confirmPassword) {
+                    const value = e.target.value;
+                    setConfirmPassword(value);
+
+                    if (!value) {
+                      setErrors(prev => ({
+                        ...prev,
+                        confirmPassword: 'Confirm password is required',
+                      }));
+                    } else if (newPassword !== value) {
+                      setErrors(prev => ({
+                        ...prev,
+                        confirmPassword: 'Passwords do not match',
+                      }));
+                    } else {
                       setErrors(prev => ({ ...prev, confirmPassword: '' }));
                     }
                   }}
@@ -323,19 +417,24 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
                   } focus:outline-none focus:ring-2 focus:ring-[#C69A31] focus:border-transparent transition-all`}
                   placeholder="Confirm new password"
                 />
+
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-[#C69A31] transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#C69A31]"
                 >
                   {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
+
               {errors.confirmPassword && (
-                <p className="text-red-500 text-xs mt-1">{errors.confirmPassword}</p>
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.confirmPassword}
+                </p>
               )}
             </div>
 
+            {/* SUBMIT */}
             <button
               onClick={handlePasswordSubmit}
               className="w-full bg-[#C69A31] hover:bg-[#B38A28] text-white font-semibold py-3 rounded-lg transition-colors duration-200 mt-6"
@@ -344,6 +443,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
             </button>
           </div>
         )}
+
 
         {/* Success Step */}
         {step === 'success' && (
@@ -376,4 +476,4 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ isOpen, onClose, onNavi
   );
 };
 
-export default ForgotPassword;
+export default ForgotPassword;  

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Briefcase, DollarSign, TrendingUp, Target, Landmark, UserPlus, ChevronDown, ChevronUp, PenTool, Save, ChevronLeft } from "lucide-react";
 
@@ -107,31 +106,30 @@ export default function ProfileForm() {
   };
 
   const handleSignatureUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  // Validate file type
-  if (!file.type.startsWith("image/")) {
-    alert("Please upload a valid image file");
-    return;
-  }
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      alert("Please upload a valid image file");
+      return;
+    }
 
-  // Validate file size (<1MB)
-  if (file.size > 1 * 1024 * 1024) {
-    alert("File size must be less than 1MB");
-    return;
-  }
+    // Validate file size (<1MB)
+    if (file.size > 1 * 1024 * 1024) {
+      alert("File size must be less than 1MB");
+      return;
+    }
 
-  // Store file object for upload
-  setSignature(file);
+    // Store file object for upload
+    setSignature(file);
 
-  // Store only the file name in formData
-  setFormData((prev) => ({
-    ...prev,
-    digital_signature_name: file.name, // just the name
-  }));
-};
-
+    // ✅ FIX: Store filename in digital_signature (not digital_signature_name)
+    setFormData((prev) => ({
+      ...prev,
+      digital_signature: file.name,
+    }));
+  };
 
   const validateForm = () => {
     if (!formData.professional_background.trim()) {
@@ -164,9 +162,12 @@ export default function ProfileForm() {
     if (!formData.account_type) {
       return "Account type is required";
     }
-    if (!formData.digital_signature) {
+    
+    // ✅ FIX: Check both formData.digital_signature AND signature file
+    if (!formData.digital_signature && !signature) {
       return "Digital signature is required";
     }
+    
     if (!formData.declaration_consent) {
       return "You must agree to the terms and conditions";
     }
@@ -188,68 +189,75 @@ export default function ProfileForm() {
     setError(null);
 
     try {
-      const accessToken = localStorage.getItem("access_token") || "demo-token-12345";
+      const accessToken = localStorage.getItem("access_token");
       
-      // FIXED: Use correct endpoint
-      // const endpoint = "http://offertub-backend.caterhealth.in/api/investor/investment-profile/create/";
+      if (!accessToken) {
+        throw new Error("Please log in to continue");
+      }
+
+      const cleanToken = accessToken.startsWith('Bearer ') ? accessToken.substring(7) : accessToken;
+      
       const endpoint = isUpdate
-      ? "http://offertub-backend.caterhealth.in/api/investor/investment-profile/update/"
-      : "http://offertub-backend.caterhealth.in/api/investor/investment-profile/create/";
+        ? "http://offertub-backend.caterhealth.in/api/investor/investment-profile/update/"
+        : "http://offertub-backend.caterhealth.in/api/investor/investment-profile/create/";
 
       console.log(`${isUpdate ? "Updating" : "Creating"} profile:`, formData);
 
-      console.log("Submitting profile data:", formData);
       const method = isUpdate ? "PUT" : "POST";
 
       const response = await fetch(endpoint, {
         method,
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${cleanToken}`,
         },
         body: JSON.stringify(formData),
       });
 
       const text = await response.text();
-    let data: any = null;
+      let data: any = null;
 
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      data = { detail: text };
-    }
-
-    if (!response.ok) {
-      console.error("Profile submission error:", data);
-
-      if (data.errors) {
-        const errorMessages = Object.entries(data.errors)
-          .map(([field, errors]: [string, any]) => {
-            if (Array.isArray(errors)) return `${field}: ${errors.join(", ")}`;
-            return `${field}: ${errors}`;
-          })
-          .join("\n");
-        throw new Error(errorMessages);
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = { detail: text };
       }
 
-      if (data.detail) throw new Error(data.detail);
+      if (!response.ok) {
+        console.error("Profile submission error:", data);
 
-      throw new Error("Profile submission failed");
+        if (data.errors) {
+          const errorMessages = Object.entries(data.errors)
+            .map(([field, errors]: [string, any]) => {
+              if (Array.isArray(errors)) return `${field}: ${errors.join(", ")}`;
+              return `${field}: ${errors}`;
+            })
+            .join("\n");
+          throw new Error(errorMessages);
+        }
+
+        if (data.detail) throw new Error(data.detail);
+
+        throw new Error("Profile submission failed");
+      }
+
+      setSuccess(true);
+      alert(`✅ ${isUpdate ? "Profile updated" : "Profile created"} successfully!`);
+      localStorage.removeItem("investor_profile_draft");
+
+      // Clear signature after successful submission
+      setSignature(null);
+
+    } catch (err: any) {
+      console.error("Profile submission error:", err);
+      const errorMessage = err.message || "An error occurred while saving profile";
+      setError(errorMessage);
+      alert(`❌ Profile Save Failed:\n\n${errorMessage}`);
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    setSuccess(true);
-    alert(`${isUpdate ? "Profile updated" : "Profile created"} successfully!`);
-    localStorage.removeItem("investor_profile_draft");
-
-  } catch (err: any) {
-    console.error("Profile submission error:", err);
-    const errorMessage = err.message || "An error occurred while saving profile";
-    setError(errorMessage);
-    alert(`Profile Save Failed:\n\n${errorMessage}`);
-  } finally {
-    setIsLoading(false);
-  }
-};
   const handleSaveDraft = () => {
     localStorage.setItem("investor_profile_draft", JSON.stringify(formData));
     alert("Draft saved successfully!");
@@ -277,38 +285,39 @@ export default function ProfileForm() {
   }, []);
 
   // Fetch existing profile from backend on mount
-React.useEffect(() => {
-  const fetchProfile = async () => {
-    const token = localStorage.getItem("access_token");
-    if (!token) return;
+  React.useEffect(() => {
+    const fetchProfile = async () => {
+      const token = localStorage.getItem("access_token");
+      if (!token) return;
 
-    try {
-      const res = await fetch(
-        "http://offertub-backend.caterhealth.in/api/investor/investment-profile/get/",
-        {
-          headers: { Authorization: `Bearer ${token}` },
+      const cleanToken = token.startsWith('Bearer ') ? token.substring(7) : token;
+
+      try {
+        const res = await fetch(
+          "http://offertub-backend.caterhealth.in/api/investor/investment-profile/get/",
+          {
+            headers: { Authorization: `Bearer ${cleanToken}` },
+          }
+        );
+
+        if (!res.ok) return;
+
+        const data = await res.json();
+        setFormData(data);
+        if (data.preferred_investment_types) {
+          setSelectedInvestmentTypes([data.preferred_investment_types]);
         }
-      );
-
-      if (!res.ok) return;
-
-      const data = await res.json();
-      setFormData(data);
-      if (data.preferred_investment_types) {
-        setSelectedInvestmentTypes([data.preferred_investment_types]);
+        setIsUpdate(true); // mark form as update mode
+      } catch (e) {
+        console.error("Failed to fetch profile:", e);
       }
-      setIsUpdate(true); // mark form as update mode
-    } catch (e) {
-      console.error("Failed to fetch profile:", e);
-    }
-  };
+    };
 
-  fetchProfile();
-}, []);
-
+    fetchProfile();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 ">
+    <div className="min-h-screen bg-gray-50">
       <div className="">
         <div className="bg-white shadow-lg rounded-2xl p-10">
           <h2 className="text-3xl text-[#000A35] font-semibold mb-2">Complete Investment Profile</h2>
@@ -419,37 +428,6 @@ React.useEffect(() => {
                         <option value="Other">Other</option>
                       </select>
                     </div>
-
-                    {/* <div>
-                      <label className="text-lg font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
-                        <TrendingUp width={20} height={20} color="#B8922E" />
-                        Investment Experience (Years)
-                      </label>
-                      <input
-                        type="number"
-                        name="investment_experience_years"
-                        value={formData.investment_experience_years}
-                        onChange={handleInputChange}
-                        min="0"
-                        placeholder="Enter years of experience"
-                        className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]"
-                      />
-                    </div> */}
-
-                    {/* <div>
-                      <label className="text-lg font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
-                        <TrendingUp width={20} height={20} color="#B8922E" />
-                        Investment Experience Asset Classes
-                      </label>
-                      <input
-                        type="text"
-                        name="investment_experience_asset_classes"
-                        value={formData.investment_experience_asset_classes}
-                        onChange={handleInputChange}
-                        placeholder="e.g., Equity, Mutual Funds, Real Estate"
-                        className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]"
-                      />
-                    </div> */}
                   </div>
                 </div>
               )}
@@ -521,7 +499,7 @@ React.useEffect(() => {
                       </label>
                       <div className="grid grid-cols-2 gap-3">
                         {[
-                          { value: "private_equity", label: "Private Equity" },
+                          // { value: "private_equity", label: "Private Equity" },
                           { value: "startups", label: "Startups" },
                           { value: "real_estate", label: "Real Estate" },
                           { value: "bonds", label: "Bonds" },
@@ -698,142 +676,141 @@ React.useEffect(() => {
                       />
                     </div>
 
-                {/* Relationship */}
-                <div>
-                  <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
-                    <UserPlus width={20} height={20} color="#B8922E" />
-                    Relationship
-                  </label>
-                  <input
-                    type="text"
-                    name="relationship"
-                    value={formData.relationship}
-                    onChange={handleInputChange}
-                    placeholder="e.g., Spouse, Business Partner"
-                    className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]"
-                  />
-                </div>
+                    <div>
+                      <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
+                        <UserPlus width={20} height={20} color="#B8922E" />
+                        Relationship
+                      </label>
+                      <input
+                        type="text"
+                        name="relationship"
+                        value={formData.relationship}
+                        onChange={handleInputChange}
+                        placeholder="e.g., Spouse, Business Partner"
+                        className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]"
+                      />
+                    </div>
 
-                {/* Contact Number */}
-                <div>
-                  <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
-                    <UserPlus width={20} height={20} color="#B8922E" />
-                    Contact Number
-                  </label>
-                  <input
-                    type="tel"
-                    name="contact_number"
-                    value={formData.contact_number}
-                    onChange={handleInputChange}
-                    placeholder="10-digit mobile number"
-                    maxLength={10}
-                    className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]"
-                  />
+                    <div>
+                      <label className="text-md font-semibold mb-2 block flex items-center gap-2 text-[#000A35]">
+                        <UserPlus width={20} height={20} color="#B8922E" />
+                        Contact Number
+                      </label>
+                      <input
+                        type="tel"
+                        name="contact_number"
+                        value={formData.contact_number}
+                        onChange={handleInputChange}
+                        placeholder="10-digit mobile number"
+                        maxLength={10}
+                        className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-4 text-md focus:outline-none focus:border-[#5B67CA] focus:ring-1 focus:ring-[#5B67CA]"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
-          )}
-        </div>
 
-        {/* Digital Signature */}
-        <div className="border border-gray-200 rounded-xl p-6 mb-8">
-          <label className="text-lg font-semibold mb-4 block flex items-center gap-2 text-[#000A35]">
-            <PenTool width={20} height={20} color="#B8922E" />
-            Digital Signature *
-          </label>
-          <label
-            htmlFor="signatureUpload"
-            className="border-2 border-dashed border-gray-300 rounded-xl p-12 bg-white flex flex-col items-center text-center hover:border-[#B8922E] transition-colors cursor-pointer"
-          >
-            <input
-              id="signatureUpload"
-              type="file"
-              accept="image/*"
-              onChange={handleSignatureUpload}
-              className="hidden"
-              disabled={isLoading}
-            />
-            <PenTool width={48} height={48} color="#B8922E" className="mb-4" />
-            {signature ? (
-              <p className="text-md font-semibold text-[#B8922E] mb-1">
-                ✓ {signature.name}
-              </p>
-            ) : (
-              <>
-                <p className="text-md font-semibold text-gray-700 mb-1 text-[#000A35]">
-                  Upload Signature Image
-                </p>
-                <p className="text-xs text-gray-400">
-                  PNG/JPG with transparent background (Max 1MB)
-                </p>
-              </>
-            )}
-          </label>
-        </div>
+            {/* Digital Signature */}
+            <div className="border border-gray-200 rounded-xl p-6 mb-8">
+              <label className="text-lg font-semibold mb-4 block flex items-center gap-2 text-[#000A35]">
+                <PenTool width={20} height={20} color="#B8922E" />
+                Digital Signature *
+              </label>
+              <label
+                htmlFor="signatureUpload"
+                className="border-2 border-dashed border-gray-300 rounded-xl p-12 bg-white flex flex-col items-center text-center hover:border-[#B8922E] transition-colors cursor-pointer"
+              >
+                <input
+                  id="signatureUpload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleSignatureUpload}
+                  className="hidden"
+                  disabled={isLoading}
+                />
+                <PenTool width={48} height={48} color="#B8922E" className="mb-4" />
+                {signature ? (
+                  <p className="text-md font-semibold text-[#B8922E] mb-1">
+                    ✓ {signature.name}
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-md font-semibold text-gray-700 mb-1 text-[#000A35]">
+                      Upload Signature Image
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      PNG/JPG with transparent background (Max 1MB)
+                    </p>
+                  </>
+                )}
+              </label>
+            </div>
 
-        {/* Terms & Conditions */}
-        <div className="bg-[#FFF9E8] border border-[#F7E7C1] rounded-xl p-5 mb-8">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              name="declaration_consent"
-              checked={formData.declaration_consent}
-              onChange={handleInputChange}
-              className="w-5 h-5 text-[#5B67CA] border-gray-300 rounded focus:ring-[#5B67CA] mt-0.5 flex-shrink-0"
-              disabled={isLoading}
-            />
-            <span className="text-md text-[#000A35]">
-              I confirm that all information provided is accurate and complete. I agree to the{" "}
-              <a href="#" className="text-[#B8922E] underline font-medium">
-                Terms & Conditions
-              </a>
-              ,{" "}
-              <a href="#" className="text-[#B8922E] underline font-medium">
-                Privacy Policy
-              </a>
-              , and understand the{" "}
-              <a href="#" className="text-[#B8922E] underline font-medium">
-                Investment Risks
-              </a>
-              .
-            </span>
-          </label>
-        </div>
+            {/* Terms & Conditions */}
+            <div className="bg-[#FFF9E8] border border-[#F7E7C1] rounded-xl p-5 mb-8">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="declaration_consent"
+                  checked={formData.declaration_consent}
+                  onChange={handleInputChange}
+                  className="w-5 h-5 text-[#5B67CA] border-gray-300 rounded focus:ring-[#5B67CA] mt-0.5 flex-shrink-0"
+                  disabled={isLoading}
+                />
+                <span className="text-md text-[#000A35]">
+                  I confirm that all information provided is accurate and complete. I agree to the{" "}
+                  <a href="#" className="text-[#B8922E] underline font-medium">
+                    Terms & Conditions
+                  </a>
+                  ,{" "}
+                  <a href="#" className="text-[#B8922E] underline font-medium">
+                    Privacy Policy
+                  </a>
+                  , and understand the{" "}
+                  <a href="#" className="text-[#B8922E] underline font-medium">
+                    Investment Risks
+                  </a>
+                  .
+                </span>
+              </label>
+            </div>
 
-        {/* Action Buttons */}
-        <div className="flex gap-4">
-          <button
-            type="button"
-            onClick={handleBack}
-            disabled={isLoading}
-            className="px-8 py-3 bg-white border border-gray-300 text-[#000A35] rounded-xl text-md font-medium hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <ChevronLeft className="w-5 h-5" />
-            Back
-          </button>
-          <button
-            type="button"
-            onClick={handleSaveDraft}
-            disabled={isLoading}
-            className="px-8 py-3 bg-white border border-[#C8A042] text-[#C8A042] rounded-xl text-md font-medium hover:bg-[#FFF9E8] transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Save className="w-5 h-5" />
-            Save Draft
-          </button>
-          <button
-            type="submit"
-            disabled={!formData.declaration_consent || isLoading}
-            className={`flex-1 py-3 rounded-xl text-md font-medium transition-colors ${formData.declaration_consent && !isLoading
-              ? "bg-[#C8A042] hover:bg-[#B8922E] text-white"
-              : "bg-gray-200 text-gray-400 cursor-not-allowed"
-              }`}
-          >
-            {isLoading ? "Saving..." : "Save Profile"}
-          </button>
+            {/* Action Buttons */}
+            <div className="flex gap-4">
+              <button
+                type="button"
+                onClick={handleBack}
+                disabled={isLoading}
+                className="px-8 py-3 bg-white border border-gray-300 text-[#000A35] rounded-xl text-md font-medium hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="w-5 h-5" />
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveDraft}
+                disabled={isLoading}
+                className="px-8 py-3 bg-white border border-[#C8A042] text-[#C8A042] rounded-xl text-md font-medium hover:bg-[#FFF9E8] transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Save className="w-5 h-5" />
+                Save Draft
+              </button>
+              <button
+                type="submit"
+                disabled={!formData.declaration_consent || isLoading}
+                className={`flex-1 py-3 rounded-xl text-md font-medium transition-colors ${
+                  formData.declaration_consent && !isLoading
+                    ? "bg-[#C8A042] hover:bg-[#B8922E] text-white"
+                    : "bg-gray-200 text-gray-400 cursor-not-allowed"
+                }`}
+              >
+                {isLoading ? "Saving..." : "Save Profile"}
+              </button>
+            </div>
+          </form>
         </div>
-        </form>
       </div>
-    </div>
     </div>
   );
 }

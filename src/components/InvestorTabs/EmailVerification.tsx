@@ -1,55 +1,47 @@
-// import { useEffect, useState } from "react";
-// import { useNavigate } from "react-router-dom";
+// import React from 'react';
+import { CheckCircle, ArrowRight } from 'lucide-react';
 
-// export default function EmailVerification() {
-//   const [loading, setLoading] = useState(true);
-//   const navigate = useNavigate();
+const EmailVerificationPage = () => {
+  const handleLoginRedirect = () => {
+    // Replace with your actual login page URL
+    window.location.href = '/login';
+  };
 
-//   useEffect(() => {
-//     const urlParams = new URLSearchParams(window.location.search);
-//     const token = urlParams.get("token");
-//     const uid = urlParams.get("uid");
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-2xl shadow-xl p-8">
+          {/* Success State */}
+          <div className="text-center">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-12 h-12 text-green-600" />
+            </div>
+            
+            <h1 className="text-3xl font-bold text-gray-800 mb-3">
+              Email Verified Successfully!
+            </h1>
+            
+            <p className="text-gray-600 text-lg mb-8">
+              Your email has been verified. You can now login to Continue.
+            </p>
+            
+            <button
+              onClick={handleLoginRedirect}
+              className="w-full bg-blue-600 text-white py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-all transform hover:scale-105 flex items-center justify-center gap-2 group shadow-lg"
+            >
+              Continue to Login
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+        </div>
 
-//     if (!token || !uid) {
-//       alert("Invalid verification link");
-//       setLoading(false);
-//       return;
-//     }
+        {/* Help Text */}
+        <p className="text-center text-sm text-gray-600 mt-6">
+          Having trouble? <a href="/support" className="text-blue-600 hover:underline font-medium">Contact Support</a>
+        </p>
+      </div>
+    </div>
+  );
+};
 
-//     // Correct backend API URL
-//     const apiURL = `http://offertub-backend.caterhealth.in/api/investor/verify-email/?uid=${uid}&token=${token}`;
-
-//     fetch(apiURL)
-//       .then(async (res) => {
-//         const data = await res.json();
-
-//         if (res.ok) {
-//           // Save JWT tokens
-//           localStorage.setItem("access_token", data.access_token);
-//           localStorage.setItem("refresh_token", data.refresh_token);
-//           localStorage.setItem("token_type", data.token_type);
-
-//           alert("Email verified successfully!");
-
-//           // Redirect directly to Validation Tab
-//           navigate("/login");
-//         } else {
-//           alert(data.error || "Verification failed");
-//         }
-//       })
-//       .catch(() => {
-//         alert("Something went wrong");
-//       })
-//       .finally(() => setLoading(false));
-//   }, [navigate]);
-
-//   return (
-//     <div className="flex justify-center items-center h-screen">
-//       {loading && (
-//         <p className="text-lg font-medium text-gray-700">
-//           Verifying your email, please wait...
-//         </p>
-//       )}
-//     </div>
-//   );
-// }
+export default EmailVerificationPage;

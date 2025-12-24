@@ -476,4 +476,4 @@ const handleOtpSubmit = () => {
   );
 };
 
-export default ForgotPassword;  
+export default ForgotPassword;

@@ -31,17 +31,17 @@ import ForgotPassword from "./pages/auth/ForgotPassword.tsx";
 import MainLayout from "./pages/dashboardpropjectpartnershipprojectowner.tsx";
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home" || location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/verify-email" || location.pathname === "/Dashboard2"; 
+  const hideSidebar = location.pathname === "/home" || location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/verify-email" || location.pathname === "/Dashboard2";
   const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/verify-email";
   const [isOpen, setIsOpen] = useState(true);
-
+ 
   return (
     <div className="flex h-screen m-0 flex-col">
       {!hideSidebar && (
         <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
       )}
       <main className="flex-1 overflow-auto">
-
+ 
         <Routes>
           <Route path="/" element={<Navigate to="/home" />} />
           <Route path="/home" element={<LandingPage />} />
@@ -75,11 +75,11 @@ function AppContent() {
         </Routes>
       </main>
       {!hideFooter && (<Footer />)}
-
+ 
     </div>
   );
 }
-
+ 
 function App() {
   return (
     <Router>
@@ -87,5 +87,6 @@ function App() {
     </Router>
   );
 }
-
+ 
 export default App;
+ 

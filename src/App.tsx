@@ -31,8 +31,8 @@ import ForgotPassword from "./pages/auth/ForgotPassword.tsx";
 import MainLayout from "./pages/dashboardpropjectpartnershipprojectowner.tsx";
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home" || location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/verify-email" || location.pathname === "/Dashboard2";
-  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/verify-email";
+  const hideSidebar = location.pathname === "/home" || location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/verify-email" || location.pathname === "/projectowner-dashboard"; 
+  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/verify-email"|| location.pathname === "/projectowner-dashboard";
   const [isOpen, setIsOpen] = useState(true);
  
   return (
@@ -71,7 +71,7 @@ function AppContent() {
           <Route path="/contact-us" element={<ContactForm />} />
           <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => { }} />} />
           <Route path="/forgot-password" element={<ForgotPassword isOpen={true} onClose={() => { }} />} />
-          <Route path="/Dashboard2" element={<MainLayout />} />
+          <Route path="/projectowner-dashboard" element={<MainLayout />} />
         </Routes>
       </main>
       {!hideFooter && (<Footer />)}

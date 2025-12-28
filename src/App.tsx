@@ -20,7 +20,7 @@ import InvestorEnrollment from "./pages/ProjectPartnershipInvestor.tsx";
 import Footer from "./components/layouts/footer.tsx";
 import ProjectPartnerships from "./pages/ProjectPartnerships.tsx";
 import AssetManagement from "./pages/AssetManagement.tsx";
-// import EmailVerification from "./components/InvestorTabs/EmailVerification.tsx";
+import EmailVerification from "./components/InvestorTabs/EmailVerification.tsx";
 import ProjectOwnerPartnership from "./pages/ProjectPartnershipProjectOwner.tsx";
 import InvestorPartnershipDashboard from "./pages/investorPartnershipDashboard.tsx";
 import Partnerships from "./pages/Partnerships.tsx";
@@ -28,20 +28,20 @@ import BuilderLogin from './pages/auth/BuilderLogin';
 import BuilderRegistrationPage from "./pages/auth/BuilderRegistrationPage.tsx";
 import ContactForm from "./pages/ContactForm.tsx";
 import ForgotPassword from "./pages/auth/ForgotPassword.tsx";
-
+import MainLayout from "./pages/dashboardpropjectpartnershipprojectowner.tsx";
 function AppContent() {
   const location = useLocation();
-  const hideSidebar = location.pathname === "/home"|| location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner";
-  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home" || location.pathname === "/builder-registration" || location.pathname === "/builder-login";
+  const hideSidebar = location.pathname === "/home" || location.pathname === "/investor-registration" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/login" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/verify-email" || location.pathname === "/projectowner-dashboard"; 
+  const hideFooter = location.pathname === "/project-partnership-investor" || location.pathname === "/project-partnership-project-owner" || location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/signin" || location.pathname === "/home" || location.pathname === "/builder-registration" || location.pathname === "/builder-login" || location.pathname === "/verify-email"|| location.pathname === "/projectowner-dashboard";
   const [isOpen, setIsOpen] = useState(true);
-
+ 
   return (
     <div className="flex h-screen m-0 flex-col">
       {!hideSidebar && (
-        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} /> 
+        <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
       )}
       <main className="flex-1 overflow-auto">
-        
+ 
         <Routes>
           <Route path="/" element={<Navigate to="/home" />} />
           <Route path="/home" element={<LandingPage />} />
@@ -50,35 +50,36 @@ function AppContent() {
           <Route path="/signin" element={<SigninPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/investor-registration" element={<InvestorRegistrationPage />} />
-          {/* <Route path="/verify-email" element={<EmailVerification />} /> */}
+          <Route path="/verify-email" element={<EmailVerification />} />
           <Route path="/lakeside-villas" element={<LakesideVillasDashboard />} />
           <Route path="/syndicate-coinvest" element={<SyndicateCoinvestDashboard />} />
           <Route path="/syndicate-residential" element={<SyndicateResidential />} />
-          <Route path="/mydashboard" element={<MyDashboard/>} />
-          <Route path="/earlybirdoffers" element= {<EarlyBirdOffers/>}/>
+          <Route path="/mydashboard" element={<MyDashboard />} />
+          <Route path="/earlybirdoffers" element={<EarlyBirdOffers />} />
           <Route path="*" element={<Navigate to="/dashboard" />} />
-          <Route path="/upload-property" element={<UploadNewProperty/>} />
-          <Route path="/featured-properties" element={<FeaturedProperties/>} />
-          <Route path="/uds" element={<UDSPage/>} />
-          <Route path="/project-partnership-investor" element={<InvestorEnrollment/>} />
-          <Route path="/project-partnerships" element={<ProjectPartnerships/>} />
-          <Route path="/asset-management" element={<AssetManagement/>} />
-          <Route path="/project-partnership-project-owner" element={<ProjectOwnerPartnership/>} />
-          <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard/>} />
-          <Route path="/partnerships" element={<Partnerships/>} />
+          <Route path="/upload-property" element={<UploadNewProperty />} />
+          <Route path="/featured-properties" element={<FeaturedProperties />} />
+          <Route path="/uds" element={<UDSPage />} />
+          <Route path="/project-partnership-investor" element={<InvestorEnrollment />} />
+          <Route path="/project-partnerships" element={<ProjectPartnerships />} />
+          <Route path="/asset-management" element={<AssetManagement />} />
+          <Route path="/project-partnership-project-owner" element={<ProjectOwnerPartnership />} />
+          <Route path="/investor-partnership-dashboard" element={<InvestorPartnershipDashboard />} />
+          <Route path="/partnerships" element={<Partnerships />} />
           <Route path="/builder-login" element={<BuilderLogin />} />
           <Route path="/builder-registration" element={<BuilderRegistrationPage />} />
           <Route path="/contact-us" element={<ContactForm />} />
-          <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => {}} />} />
-          <Route path="/forgot-password" element={<ForgotPassword isOpen={true} onClose={() => {}} />} />
+          <Route path="/contact" element={<ContactForm isOpen={true} onClose={() => { }} />} />
+          <Route path="/forgot-password" element={<ForgotPassword isOpen={true} onClose={() => { }} />} />
+          <Route path="/projectowner-dashboard" element={<MainLayout />} />
         </Routes>
       </main>
-      {!hideFooter &&(<Footer />)}
-      
+      {!hideFooter && (<Footer />)}
+ 
     </div>
   );
 }
-
+ 
 function App() {
   return (
     <Router>
@@ -86,5 +87,6 @@ function App() {
     </Router>
   );
 }
-
+ 
 export default App;
+ 

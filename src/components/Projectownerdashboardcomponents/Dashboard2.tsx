@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { TrendingUp,ArrowUp, Users, Activity, FolderOpen, Plus, Upload, Calendar, BarChart3, Phone, Mail, MessageSquare, Eye, CheckCircle, AlertCircle, Info, Clock } from 'lucide-react';
+import { TrendingUp,ArrowUp, Users, Activity, FolderOpen, Plus, Upload, Calendar, BarChart3, Phone, Mail, MessageCircle,MessageSquare, Eye, CheckCircle, AlertCircle, Info, Clock, CircleUser } from 'lucide-react';
 
 // Types
 interface Stats {
@@ -65,12 +65,7 @@ interface ScheduleItem {
   color: 'yellow' | 'green' | 'orange' | 'blue';
 }
 
-interface Alert {
-  id: string;
-  type: 'warning' | 'info' | 'success' | 'error';
-  message: string;
-  color: 'yellow' | 'blue' | 'green' | 'red';
-}
+
 
 interface DashboardData {
   userName: string;
@@ -79,7 +74,6 @@ interface DashboardData {
   relationshipManager: RelationshipManager;
   topProjects: Project[];
   schedule: ScheduleItem[];
-  alerts: Alert[];
 }
 
 const DashboardTab: React.FC = () => {
@@ -202,32 +196,7 @@ const DashboardTab: React.FC = () => {
         color: 'orange',
       },
     ],
-    alerts: [
-      {
-        id: '1',
-        type: 'warning',
-        message: 'Document expiry alert: RERA certificate expires in 15 days - Project Alpha',
-        color: 'yellow',
-      },
-      {
-        id: '2',
-        type: 'info',
-        message: 'New investor match for Project Beta - Review now',
-        color: 'blue',
-      },
-      {
-        id: '3',
-        type: 'success',
-        message: 'Project Gamma approved and now live!',
-        color: 'green',
-      },
-      {
-        id: '4',
-        type: 'error',
-        message: 'Respond to 3 investor queries - Due today',
-        color: 'red',
-      },
-    ],
+    
   };
 
   // Event handlers for UI actions
@@ -263,8 +232,8 @@ const DashboardTab: React.FC = () => {
 
   const getAlertIcon = (type: string) => {
     switch (type) {
-      case 'warning': return <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />;
-      case 'info': return <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />;
+      case 'warning': return <AlertCircle className="w-5 h-5 text-[#FF9800] flex-shrink-0 mt-0.5" />;
+      case 'info': return <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />;
       case 'success': return <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />;
       case 'error': return <Clock className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />;
       default: return <Info className="w-5 h-5 text-gray-600 flex-shrink-0 mt-0.5" />;
@@ -274,9 +243,9 @@ const DashboardTab: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-5 md:p-7 lg:p-10">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-blue-900 to-blue-800 rounded-2xl p-6 md:p-8 mb-6 shadow-lg">
-        <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Welcome Back, {data.userName}</h1>
-        <p className="text-blue-200 text-sm md:text-base">Here's what's happening with your projects today</p>
+      <div className="bg-gradient-to-b from-[#000A35] to-[#1A2F5F] rounded-2xl p-6 md:p-8 mb-6 shadow-lg">
+        <h1 className="text-2xl md:text-[40.45px] font-bold text-white mb-2">Welcome Back, {data.userName}</h1>
+        <p className="text-blue-200 text-sm md:text-[20.22px]">Here's what's happening with your projects today</p>
       </div>
 
       {/* Stats Grid */}
@@ -365,7 +334,6 @@ const DashboardTab: React.FC = () => {
             </div>
           </div>
         </div>
-
         {/* Expressions of Interest */}
         <div className="bg-white p-4 sm:p-5 lg:p-6 shadow-sm hover:shadow-md transition-shadow border border-[#E5E5E5] w-full"
           style={{
@@ -443,37 +411,55 @@ const DashboardTab: React.FC = () => {
               background: 'linear-gradient(180deg, #C69A31 0%, #B08828 100%)'
             }}
           >
-            <Plus className="w-8 h-8" />
-            <span className="font-medium text-sm">List New Project</span>
+            <div className='bg-[#FFFFFF33] w-13  h-13 rounded-xl p-3'>
+               <Plus className="w-8 h-8" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#ffffff]">List New Project</span>
           </button>
           <button onClick={() => handleQuickAction('view-projects')} className="bg-white text-gray-700 rounded-xl p-6 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 min-h-[170px] border-[2.02px] border-[#E5E5E5]">
-            <FolderOpen className="w-8 h-8 text-yellow-600" />
-            <span className="font-medium text-sm">View All Projects</span>
+            <div className='bg-[#FFF9E6] w-13  h-13 rounded-xl p-3'>
+            <FolderOpen className="w-8 h-8 text-[#C69A31]" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#000A35]">View All Projects</span>
           </button>
           <button onClick={() => handleQuickAction('investor-interest')} className="bg-white text-gray-700 rounded-xl p-6 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 min-h-[170px] border-[2.02px] border-[#E5E5E5]">
-            <Users className="w-8 h-8 text-blue-600" />
-            <span className="font-medium text-sm">Investor Interest</span>
+            <div className='bg-[#E3F2FD] w-13  h-13 rounded-xl p-3'>
+              <Users className="w-8 h-8 text-[#1976D2]" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#000A35]">Investor Interest</span>
           </button>
           <button onClick={() => handleQuickAction('messages')} className="bg-white border-[2.02px] border-[#E5E5E5] text-gray-700 rounded-xl p-6 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 min-h-[170px] relative">
-            <MessageSquare className="w-8 h-8 text-purple-600" />
-            <span className="font-medium text-sm">Messages</span>
+            <div className='bg-[#F3E5F5] w-13  h-13 rounded-xl p-3'>
+              <MessageCircle className="w-8 h-8 text-[#7B1FA2]" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#000A35]">Messages</span>
             <span className="absolute top-3 right-3 bg-[#DC2626] text-white text-xs font-bold rounded-full w-7 h-7 flex items-center justify-center">3</span>
           </button>
           <button onClick={() => handleQuickAction('upload-docs')} className="bg-white text-gray-700 rounded-xl p-6 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 min-h-[170px] border-[2.02px] border-[#E5E5E5]">
-            <Upload className="w-8 h-8 text-orange-600" />
-            <span className="font-medium text-sm">Upload Documents</span>
+            <div className='bg-[#FFF3E0] w-13  h-13 rounded-xl p-3'>
+            <Upload className="w-8 h-8 text-[#E65100]" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#000A35]">Upload Documents</span>
           </button>
           <button onClick={() => handleQuickAction('schedule-meeting')} className="bg-white text-gray-700 rounded-xl p-6 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 min-h-[170px] border-[2.02px] border-[#E5E5E5]">
-            <Calendar className="w-8 h-8 text-green-600" />
-            <span className="font-medium text-sm">Schedule Meetings</span>
+            
+            <div className='bg-[#E8F5E9] w-13  h-13 rounded-xl p-3'>
+              <Calendar className="w-8 h-8 text-[#2E7D32]" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#000A35]">Schedule Meetings</span>
           </button>
           <button onClick={() => handleQuickAction('analytics')} className="bg-white text-gray-700 rounded-xl p-6 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 min-h-[170px] border-[2.02px] border-[#E5E5E5]">
-            <BarChart3 className="w-8 h-8 text-purple-600" />
-            <span className="font-medium text-sm">View Analytics</span>
+           
+            <div className='bg-[#F3E5F5] w-13  h-13 rounded-xl p-3'>
+               <BarChart3 className="w-8 h-8 text-[#7B1FA2]" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#000A35]">View Analytics</span>
           </button>
           <button onClick={() => handleQuickAction('contact-rm')} className="bg-white text-gray-700 rounded-xl p-6 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 min-h-[170px] border-[2.02px] border-[#E5E5E5]">
-            <Phone className="w-8 h-8 text-blue-600" />
-            <span className="font-medium text-sm">Contact RM</span>
+            <div className='bg-[#E3F2FD] w-13 h-13 rounded-xl p-3'>
+              <Phone className="w-8 h-8 text-[#1976D2]" />
+            </div>
+            <span className="font-medium text-[17.7px] text-[#000A35]">Contact RM</span>
           </button>
         </div>
       </div>
@@ -482,18 +468,18 @@ const DashboardTab: React.FC = () => {
         {/* Recent Activity */}
         <div className="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm border-[2.02px] border-[#E5E5E5]">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-bold text-gray-800">Recent Activity</h2>
-            <button className="text-orange-500 text-sm hover:underline">View all activity</button>
+            <h2 className="text-[25.28px] font-bold text-[#000A35]">Recent Activity</h2>
+            <button className="text-[#C69A31] text-[17.7px] hover:underline">View all activity</button>
           </div>
           <div className="space-y-6">
             {data.recentActivities.map((activity) => (
               <div key={activity.id} className="flex gap-4 items-start">
-                <div className={`${getActivityBgColor(activity.type)} p-3 rounded-lg w-[50px] h-[50px]`}>
+                <div className={`${getActivityBgColor(activity.type)} p-3 rounded-lg w-[50px] h-[50px] `}>
                   {getActivityIcon(activity.type)}
                 </div>
                 <div className="flex-1">
-                  <p className="text-[#000A35] text-[20px] font-medium">{activity.message}</p>
-                  <p className="text-gray-500 text-xs">{activity.timestamp}</p>
+                  <p className="text-[#000A35] text-[17.7px] font-medium">{activity.message}</p>
+                  <p className="text-[#656565] text-[15.17px]">{activity.timestamp}</p>
                 </div>
               </div>
             ))}
@@ -508,32 +494,32 @@ const DashboardTab: React.FC = () => {
           }}
         >
 
-          <h2 className="text-lg font-bold mb-6">Your Relationship Manager</h2>
+          <h2 className="text-[22.75px] font-bold mb-6 text-[#FFFFFF]">Your Relationship Manager</h2>
           <div className="flex flex-col items-center mb-6">
-            <div className="bg-yellow-500 w-20 h-20 rounded-full flex items-center justify-center mb-3">
-              <span className="text-3xl">👤</span>
+            <div className="bg-[#C69A31] w-24 h-24 rounded-full flex items-center justify-center mb-3">
+              <CircleUser className="w-14 h-14"/>
             </div>
-            <h3 className="font-bold text-lg">{data.relationshipManager.name}</h3>
-            <p className="text-blue-200 text-sm">{data.relationshipManager.title}</p>
+            <h3 className="font-bold text-[20.22px]">{data.relationshipManager.name}</h3>
+            <p className="text-blue-200 text-[15.17px]">{data.relationshipManager.title}</p>
             <div className="flex items-center gap-2 mt-2">
-              <div className={`w-2 h-2 rounded-full ${data.relationshipManager.status === 'online' ? 'bg-green-400' : 'bg-gray-400'}`}></div>
-              <span className="text-xs text-blue-200 capitalize">{data.relationshipManager.status}</span>
+              <div className={`w-2 h-2 round ed-full ${data.relationshipManager.status === 'online' ? 'bg-green-400' : 'bg-gray-400'}`}></div>
+              <span className="text-[15.17px] text-blue-200 capitalize">{data.relationshipManager.status}</span>
             </div>
           </div>
-          <div className="space-y-3">
-            <button onClick={() => handleContactRM('call')} className="w-full bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-semibold py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
+          <div className="space-y-3 ">
+            <button onClick={() => handleContactRM('call')} className="w-full bg-[#C69A31] hover:bg-yellow-600 text-white font-semibold py-3 rounded-lg transition-colors flex items-center justify-center gap-2 ">
               <Phone className="w-4 h-4" />
               Call Now
             </button>
-            <button onClick={() => handleContactRM('email')} className="w-full bg-blue-700 hover:bg-blue-600 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
+            <button onClick={() => handleContactRM('email')} className="w-full bg-[#FFFFFF1A] hover:bg-blue-600 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
               <Mail className="w-4 h-4" />
               Send Email
             </button>
-            <button onClick={() => handleContactRM('whatsapp')} className="w-full bg-blue-700 hover:bg-blue-600 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
+            <button onClick={() => handleContactRM('whatsapp')} className="w-full bg-[#FFFFFF1A] hover:bg-blue-600 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
               <MessageSquare className="w-4 h-4" />
               WhatsApp
             </button>
-            <button onClick={() => handleContactRM('schedule')} className="w-full bg-blue-700 hover:bg-blue-600 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
+            <button onClick={() => handleContactRM('schedule')} className="w-full bg-[#FFFFFF1A] hover:bg-blue-600 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2">
               <Calendar className="w-4 h-4" />
               Schedule Meeting
             </button>
@@ -544,27 +530,27 @@ const DashboardTab: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Top Performing Projects */}
         <div className="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm border-[2.02px] border-[#E5E5E5]">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Top Performing Projects</h2>
-          <div className="overflow-x-auto">
+          <h2 className="text-[25.28px] font-bold text-[#000A35] mb-4">Top Performing Projects</h2>
+          <div className="overflow-x-auto mt-10">
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left text-xs font-semibold text-gray-600 pb-3">Project Name</th>
-                  <th className="text-left text-xs font-semibold text-gray-600 pb-3">Views</th>
-                  <th className="text-left text-xs font-semibold text-gray-600 pb-3">Interest</th>
-                  <th className="text-left text-xs font-semibold text-gray-600 pb-3">Funding Ask</th>
-                  <th className="text-left text-xs font-semibold text-gray-600 pb-3">Status</th>
+                  <th className="text-left text-[15.17px] font-semibold text-[#656565] pb-3">Project Name</th>
+                  <th className="text-left text-[15.17px] font-semibold text-[#656565] pb-3">Views</th>
+                  <th className="text-left text-[15.17px] font-semibold text-[#656565] pb-3">Interest</th>
+                  <th className="text-left text-[15.17px] font-semibold text-[#656565] pb-3">Funding Ask</th>
+                  <th className="text-left text-[15.17px] font-semibold text-[#656565] pb-3">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {data.topProjects.map((project) => (
                   <tr key={project.id} className="border-b last:border-b-0">
-                    <td className="py-4 text-sm font-medium text-gray-800">{project.name}</td>
-                    <td className="py-4 text-sm text-gray-600">{project.views}</td>
-                    <td className="py-4 text-sm text-gray-600">{project.interest}</td>
-                    <td className="py-4 text-sm text-gray-600">{project.fundingAsk}</td>
+                    <td className="py-4 text-[17.7px] font-medium text-[#000A35]">{project.name}</td>
+                    <td className="py-4 text-[17.7px] text-gray-600">{project.views}</td>
+                    <td className="py-4 text-[17.7px] text-gray-600">{project.interest}</td>
+                    <td className="py-4 text-[17.7px] text-[#000A35]">{project.fundingAsk}</td>
                     <td className="py-4">
-                      <span className={`text-xs px-3 py-1 rounded-full font-medium ${
+                      <span className={`text-[15.17px] px-3 py-1 rounded-[10px] font-medium ${
                         project.status === 'Live' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
                       }`}>
                         {project.status}
@@ -579,33 +565,82 @@ const DashboardTab: React.FC = () => {
 
         {/* This Week's Schedule */}
         <div className="bg-white rounded-xl p-6 shadow-sm border-[2.02px] border-[#E5E5E5]">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">This Week's Schedule</h2>
+          <h2 className="text-[22.75px] font-bold text-[#000A35] mb-4">This Week's Schedule</h2>
           <div className="space-y-4">
             {data.schedule.map((item) => (
-              <div key={item.id} className={`border-l-4 border-${item.color}-500 pl-4 py-2`}>
-                <h4 className={`text-${item.color}-600 text-xs font-semibold mb-1`}>{item.type}</h4>
-                <p className="text-gray-800 text-sm font-medium">{item.project}</p>
-                <p className="text-gray-500 text-xs">{item.date}</p>
-                <p className="text-gray-800 text-sm font-semibold mt-1">{item.time}</p>
+              <div
+                key={item.id}
+                className="pl-4 py-2 bg-[#F8F9FA] border-[1.02px] border-[#E5E5E5] rounded-[10px]"
+              >
+                <h4 className="text-[#C69A31] text-[16.43px] font-semibold mb-1">
+                  {item.type}
+                </h4>
+
+                <p className="text-[#656565] text-[15.17px] font-medium">
+                  {item.project}
+                </p>
+
+                {/* Date & Time in one row */}
+                <div className="flex justify-between mt-1">
+                  <p className="text-[#656565] text-[15.17px]">
+                    {item.date}
+                  </p>
+                  <p className="text-[#000A35] text-[15.17px] font-semibold mr-4">
+                    {item.time}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
-          <button className="w-full mt-4 text-[#C69A31] text-[18px] font-medium border-[2.02px] border-[#E5E5E5]  py-3 rounded-[10px] transition-colors flex items-center justify-center gap-2">View Full Calendar</button>
+          <button className="w-full mt-4 text-[#C69A31] text-[17.7px] font-medium border-[2.02px] border-[#E5E5E5]  py-3 rounded-[10px] transition-colors flex items-center justify-center gap-2">View Full Calendar</button>
         </div>
       </div>
 
       {/* Priority Alerts */}
       <div className="bg-white rounded-xl p-6 shadow-sm border-[2.02px] border-[#E5E5E5]">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">Priority Alerts & Notifications</h2>
+        <h2 className="text-[25.28px] font-bold text-[#000A35] mb-4">
+          Priority Alerts & Notifications
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.alerts.map((alert) => (
-            <div key={alert.id} className={`border-l-4 border-${alert.color}-500 bg-${alert.color}-50 p-4 rounded-[15.17px] rounded-l-[5.06px] flex gap-3`}>
-              {getAlertIcon(alert.type)}
-              <div>
-                <p className="text-sm text-gray-800">{alert.message}</p>
-              </div>
+          {/* Alert 1 */}
+          <div className="border-l-4 border-[#FF9800] bg-[#FFF3E0] p-4 rounded-[10px] flex gap-3">
+            {getAlertIcon('warning')}
+            <div>
+              <p className="text-[16.43px] text-[#000A35]">
+                Document expiry alert: RERA certificate expires in 15 days - Project Alpha
+              </p>
             </div>
-          ))}
+          </div>
+
+          {/* Alert 2 */}
+          <div className="border-l-4 border-[#1976D2] bg-[#E3F2FD] p-4 rounded-[10px] flex gap-3">
+            {getAlertIcon('info')}
+            <div>
+              <p className="text-[16.43px] text-[#000A35]">
+                New investor match for Project Beta - Review now
+              </p>
+            </div>
+          </div>
+
+          {/* Alert 3 */}
+          <div className="border-l-4 border-[#2E7D32] bg-[#E8F5E9] p-4 rounded-[10px] flex gap-3">
+            {getAlertIcon('success')}
+            <div>
+              <p className="text-[16.43px] text-[#000A35]">
+                Project Gamma approved and now live!
+              </p>
+            </div>
+          </div>
+
+          {/* Alert 4 */}
+          <div className="border-l-4 border-[#DC2626] bg-[#FFEBEE] p-4 rounded-[10px] flex gap-3">
+            {getAlertIcon('error')}
+            <div>
+              <p className="text-[16.43px] text-[#000A35]">
+                Respond to 3 investor queries - Due today
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

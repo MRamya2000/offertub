@@ -1,6 +1,6 @@
 // src/components/Projectownerdashboardcomponents/myprojects.tsx
 import React, { useState } from 'react';
-import { Search, Grid3x3, List, Eye, Bookmark, Calendar, SquarePen, BarChart3, MoreVertical, Building2, CircleCheckBig, Users } from 'lucide-react';
+import { Search, Grid3x3, List, Eye, Bookmark, Calendar, SquarePen, BarChart3, MoreVertical, Building2, CircleCheckBig, Users, Plus } from 'lucide-react';
 
 interface Project {
     id: string;
@@ -156,7 +156,7 @@ const MyProjectsTab: React.FC = () => {
                             <p className="text-sm text-[#FFFFFF99]">Manage all your listed projects and track performance</p>
                         </div>
                         <button className="bg-[#C69A31] hover:bg-[#B58A21] text-white px-5 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-sm w-full sm:w-auto">
-                            <span className="text-lg">+</span>
+                            <Plus className="w-4 h-4 text-[#FFFFFF]" />
                             Add New Project
                         </button>
                     </div>
@@ -378,18 +378,22 @@ const MyProjectsTab: React.FC = () => {
                                 </div>
 
                                 {/* Verification Badge and Progress */}
-                                <div className="flex items-center justify-between gap-2 mb-4">
-                                    <div className="flex items-center gap-1 text-xs text-[#2E7D32]">
-                                        <CircleCheckBig className="w-4 h-4" />
+                                <div className="flex items-center justify-between mb-4">
+                                    <div className="flex items-center gap-1 text-xs text-[#059669]">
+                                        <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                        </svg>
                                         <span className="font-medium">{project.verification}</span>
                                     </div>
-                                    <div className="w-20 h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
-                                        <div
-                                            className="h-full bg-[#C69A31] rounded-full transition-all"
-                                            style={{ width: `${project.progress}%` }}
-                                        ></div>
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-20 h-1.5 bg-[#F3F4F6] rounded-full overflow-hidden">
+                                            <div
+                                                className="h-full bg-[#C69A31] rounded-full transition-all"
+                                                style={{ width: `${project.progress}%` }}
+                                            ></div>
+                                        </div>
+                                        <span className="text-xs font-medium text-[#6B7280]">{project.progress}%</span>
                                     </div>
-                                    <span className="text-xs font-medium text-[#656565]">{project.progress}%</span>
                                 </div>
 
                                 {/* Actions */}

@@ -40,7 +40,7 @@ const MainLayout: React.FC = () => {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-[#000A35] border-b border-gray-800">
+            <header className="bg-[#000A35] border- border-gray-800">
                 <div className="max-w-[1920px] mx-auto px-6 lg:px-12">
                     <div className="flex items-center justify-between h-16">
                         {/* Logo and Navigation */}

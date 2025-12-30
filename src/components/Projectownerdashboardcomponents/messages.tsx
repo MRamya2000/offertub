@@ -302,13 +302,13 @@ const MessagesTab: React.FC = () => {
                         onKeyPress={handleKeyPress}
                         placeholder="Type your message..."
                         rows={1}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-sm"
+                        className="w-full h-[80px] max-h-[120px] px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-sm"
                       />
                       <p className="text-xs text-gray-400 mt-1">Press Enter to send, Shift+Enter for new line</p>
                     </div>
                     <button
                       onClick={handleSendMessage}
-                      className="bg-[#C69A31] hover:bg-[#B58A21] text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 flex-shrink-0"
+                      className="bg-[#C69A31] hover:bg-[#B58A21] text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 flex-shrink-0 mb-7"
                     >
                       <Send className="w-5 h-5" />
                       Send
@@ -335,3 +335,4 @@ const MessagesTab: React.FC = () => {
 };
 
 export default MessagesTab;
+

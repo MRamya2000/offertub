@@ -54,7 +54,7 @@ const ProjectPartnerships: React.FC = () => {
         {/* Why Partner Section */}
         <section className="py-16 px-8 lg:px-16 bg-[#ffffff]">
           <div className="max-w-7xl mx-auto">
-          <h2 className="font-[Onest] font-semibold text-[27px] leading-[40.5px] tracking-[0px] text-center mb-12 text-[#000A35]">
+          <h2 className="font-[Onest] font-semibold text-[36px] leading-[40.5px] tracking-[0px] text-center mb-12 text-[#000A35]">
 
             Why Partner With Us
             </h2>
@@ -66,12 +66,12 @@ const ProjectPartnerships: React.FC = () => {
                 <div className="w-14 h-14 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
                   <Building2 className="text-amber-600" size={28} />
                 </div>
-              <h3 className="font-['Onest'] font-semibold text-[16.5px] leading-[24.75px] text-[#000A35] mb-3">
+              <h3 className="font-['Onest'] font-semibold text-[22px] leading-[24.75px] text-[#000A35] mb-3">
 
                 Direct Project Access
                 </h3>
 
-                <p className="text-gray-600 font-onest font-normal text-[11.25px] leading-[18.28px] tracking-[0px]">
+                <p className="text-gray-600 font-onest font-normal text-[15px] leading-[18.28px] tracking-[0px]">
                     Access pre-vetted projects seeking funding partners with full
                     transparency and due diligence support
                  </p>
@@ -83,11 +83,11 @@ const ProjectPartnerships: React.FC = () => {
                 <div className="w-14 h-14 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
                   <PieChart  className="text-amber-600" size={28} />
                 </div>
-              <h3 className="font-['Onest'] font-[600] text-[16.5px] leading-[24.75px] tracking-[0px] text-[#000A35] mb-3">
+              <h3 className="font-['Onest'] font-[600] text-[22px] leading-[24.75px] tracking-[0px] text-[#000A35] mb-3">
 
                   Flexible Investment Structures
                 </h3>
-                <p className="text-gray-600 font-onest font-normal text-[11.25px] leading-[18.28px] tracking-[0px]">
+                <p className="text-gray-600 font-onest font-normal text-[15px] leading-[18.28px] tracking-[0px]">
                   Choose equity, debt, hybrid, or revenue-sharing models
                   tailored to your investment preferences
                 </p>
@@ -98,11 +98,11 @@ const ProjectPartnerships: React.FC = () => {
                 <div className="w-14 h-14 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
                   <Network className="text-amber-600" size={28} />
                 </div>
-                <h3 className="font-['Onest'] font-[600] text-[16.5px] leading-[24.75px] tracking-[0px] text-[#000A35] mb-3">
+                <h3 className="font-['Onest'] font-[600] text-[22px] leading-[24.75px] tracking-[0px] text-[#000A35] mb-3">
 
                   Curated Matchmaking
                 </h3>
-                <p className="text-gray-600 font-onest font-normal text-[11.25px] leading-[18.28px] tracking-[0px]">
+                <p className="text-gray-600 font-onest font-normal text-[15px] leading-[18.28px] tracking-[0px]">
                   AI-powered matching based on your preferences, capacity, and
                   investment philosophy
                 </p>
@@ -117,7 +117,7 @@ const ProjectPartnerships: React.FC = () => {
             <div className="grid lg:grid-cols-2 gap-12">
               {/* Benefits */}
               <div>
-                <h2 className="text-3xl font-bold mb-8 text-[#000A35]">
+                <h2 className="text-[36px] font-bold mb-8 text-[#000A35]">
                   Partnership Benefits
                 </h2>
                 <div className="space-y-4">
@@ -155,7 +155,7 @@ const ProjectPartnerships: React.FC = () => {
 
 
                       </div>
-                      <p className="text-gray-700">{benefit}</p>
+                      <p className="text-gray-700 text-[16px]">{benefit}</p>
                     </div>
                   ))}
                 </div>
@@ -192,7 +192,7 @@ const ProjectPartnerships: React.FC = () => {
                     </svg>
                     </div>
 
-                  <h3 className="text-2xl font-bold text-[#000A35]">
+                  <h3 className="text-[24px] font-bold text-[#000A35]">
                     Eligibility Criteria
                   </h3>
                 </div>
@@ -203,15 +203,15 @@ const ProjectPartnerships: React.FC = () => {
                     }} 
                      className="bg-amber-50 p-4 rounded-lg">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-sm font-semibold text-gray-700">
+                      <span className="text-[14px] font-semibold text-gray-700">
                         Circle Requirement:
                       </span>
-                     <span className="bg-amber-500 text-white text-xs px-3 py-1 font-semibold rounded-[4.5px]">
+                     <span className="bg-[#C69A31] text-white text-[12px] px-3 py-1 font-semibold rounded-[4.5px]">
                     Elite & Above
                     </span>
 
                     </div>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-[13px] text-[#656565]">
                       Available to Elite Circle and above investors with proven
                       investment capacity
                     </p>
@@ -224,10 +224,10 @@ const ProjectPartnerships: React.FC = () => {
                     className="bg-[#E8F5E9] p-4 rounded-lg"
                     >
                     <div className="flex items-center gap-2 mb-2  ">
-                        <span className="text-sm font-semibold text-[#2E7D32]">
+                        <span className="text-[14px] font-semibold text-[#2E7D32]">
                         Minimum Investment:
                         </span>
-                        <span className="text-[#2E7D32] text-lg font-bold ">
+                        <span className="text-[#2E7D32] text-[18px] font-bold ">
                         ₹5 Crore
                         </span>
                     </div>
@@ -241,8 +241,8 @@ const ProjectPartnerships: React.FC = () => {
                   <div className="bg-[#F5F5F5] p-4 rounded-lg" style={{
                         border: "0.6px solid #E5E5E5",
                     }}>
-                    <p className="text-xs text-gray-600">
-                      <span className="font-semibold text-[#000A35]">Note:</span> Application
+                    <p className="text-[13px] text-gray-600">
+                      <span className="font-semibold text-[#000A35] text-[13px]">Note:</span> Application
                       subject to financial verification and background checks
                     </p>
                   </div>
@@ -255,11 +255,11 @@ const ProjectPartnerships: React.FC = () => {
         {/* CTA Section */}
         <section className="py-16 px-8 lg:px-16 bg-white">
           <div className="max-w-4xl mx-auto text-center">
-          <h2 className="font-['Onest'] font-semibold text-[27px] leading-[40.5px] tracking-[0px] text-center text-[#000A35] mb-4">
+          <h2 className="font-['Onest'] font-semibold text-[36px] leading-[40.5px] tracking-[0px] text-center text-[#000A35] mb-4">
             Ready to Start Your Partnership Journey?
             </h2>
 
-            <p className="font-['Onest'] font-normal text-[13.5px] leading-[20.25px] tracking-[0px] text-center text-gray-600 mb-8">
+            <p className="font-['Onest'] font-normal text-[18px] leading-[20.25px] tracking-[0px] text-center text-gray-600 mb-8">
             Complete the enrollment process to get matched with exclusive
             project opportunities
             </p>
@@ -269,12 +269,12 @@ const ProjectPartnerships: React.FC = () => {
                     <button
                     className="
                         bg-[#C69A31] text-white 
-                        w-[219.06875610351562px] h-[44.25px]
+                        w-[293.06875610351562px] h-[59px]
                         rounded-[9px]
                         opacity-100
                         font-semibold 
                         flex items-center justify-center gap-2
-                        hover:opacity-90 transition
+                        hover:opacity-90 transition text-[18px]
                     "
                     >
                 Start Enrollment Now
@@ -285,14 +285,15 @@ const ProjectPartnerships: React.FC = () => {
                 className="
                     border-[1.2px] border-[#C69A31]
                     text-[#C69A31]
-                    w-[310px]
-                    h-[44.25px]
+                    w-[355.82501220703125]
+                    h-[62.20000076293945]
                     rounded-[9px]
                     opacity-100
                     px-8 py-4
                     font-semibold
                     flex items-center gap-2
                     hover:bg-amber-50 transition
+                    text-[18px]
                 "
                 >
 
@@ -305,7 +306,7 @@ const ProjectPartnerships: React.FC = () => {
 
         {/* FAQ Section */}<section className="py-12 px-8 lg:px-16 bg-[#F5F5F5] mb-10 flex items-center justify-center  max-h-[80px] overflow-hidden">
             <div className="max-w-7xl mx-auto text-center">
-            <button className="text-[#C69A31] font-semibold hover:text-[#C69A31] transition flex items-center gap-2 mx-auto">
+            <button className="text-[#C69A31] font-semibold hover:text-[#C69A31] transition flex items-center gap-2 mx-auto text-[15px]">
               Frequently Asked Questions
               <ArrowRight size={18} />
             </button>

@@ -293,7 +293,7 @@ const MessagesTab: React.FC = () => {
                 <div className="p-4 border-t border-gray-200 bg-white">
                   <div className="flex items-end gap-3">
                     <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0">
-                      <Paperclip className="w-5 h-5 text-gray-600" />
+                      <Paperclip className="w-6 h-6 text-gray-600 mb-5" />
                     </button>
                     <div className="flex-1">
                       <textarea

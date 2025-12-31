@@ -1,5 +1,5 @@
-import React from 'react';
-import { House, Building2, ChevronDown, X } from 'lucide-react';
+import React, {useState} from 'react';
+import { House, Building2, ChevronDown, X, Camera } from 'lucide-react';
 import { FIELD_OPTIONS } from '../../types/property-types-config';
 
 interface Configuration {
@@ -9,22 +9,22 @@ interface Configuration {
     priceTo: number;
     availableUnits: number;
     pricePerUnit: number;
-    
+
     // Residential specific
     superBuiltUpArea?: number;
     builtUpArea?: number;
     carpetArea?: number;
-    
+
     // Commercial specific
     totalArea?: number;
     frontage?: number;
-    
+
     // Farmlands specific
     plotSizeAcres?: number;
     soilType?: string;
     waterAvailability?: string;
     pricePerAcre?: number;
-    
+
     // Industrial specific
     plotSizeSqft?: number;
     powerLoadKW?: number;
@@ -34,7 +34,7 @@ interface Configuration {
 
 interface PropertyFormData {
     propertyType: string;
-    
+
     // Residential fields
     totalTowers: string;
     totalFloors: string;
@@ -45,7 +45,7 @@ interface PropertyFormData {
     amenities: string[];
     parkingRatio: string;
     constructionMaterial: string;
-    
+
     // Commercial fields
     totalPlotCount: string;
     plotSizeRange: string;
@@ -53,21 +53,21 @@ interface PropertyFormData {
     fsifarAllowed: string;
     expectedRentalYield: string;
     cornerSignalProximity: string;
-    
+
     // Farmlands fields
     boreDepthYield: string;
     irrigationSetup: string;
     fencingStatus: string;
     cropSuitability: string;
     agriApprovalsStatus: string;
-    
+
     // Industrial fields
     powerLoadAvailability: string;
     waterSupplyProvision: string;
     fireNocStatus: string;
     pollutionControlStage: string;
     internalRoadWidth: string;
-    
+
     configurations: Configuration[];
 }
 
@@ -117,7 +117,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
     const calculatePricePerUnit = (config: Configuration) => {
         const avgPrice = (config.priceFrom + config.priceTo) / 2;
-        
+
         if (formData.propertyType === 'Residential' && config.carpetArea) {
             return Math.round(avgPrice / config.carpetArea);
         } else if (formData.propertyType === 'Commercial' && config.totalArea) {
@@ -144,6 +144,20 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
             default:
                 return [];
         }
+    };
+
+    const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (files) {
+            const filesArray = Array.from(files);
+            setUploadedImages(prev => [...prev, ...filesArray]);
+        }
+    };
+
+    const removeImage = (index: number) => {
+        setUploadedImages(prev => prev.filter((_, i) => i !== index));
     };
 
     const renderConfigurationFields = (config: Configuration) => {
@@ -568,7 +582,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
             </div>
 
             {isExpanded && (
-                <div className="px-7 py-7 bg-white rounded-xl shadow-sm border border-gray-200 mt-5">
+                <div className="px-7 py-7 bg-white rounded-xl shadow-sm border border-[#E5E5E5] mt-5">
                     {/* Configurations Available */}
                     <div className="mb-8">
                         <div className="flex items-center justify-between mb-5">
@@ -586,7 +600,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                         </div>
 
                         {formData.configurations.length === 0 ? (
-                            <div className="text-center py-14 bg-[#F5F5F5] rounded-xl border-2  border-gray-200">
+                            <div className="text-center py-14 bg-[#F5F5F5] rounded-xl border border-[#E5E5E5]">
                                 <House className="w-10 h-10 mx-auto mb-4" color="#C69A3A" />
                                 <p className="text-sm font-semibold text-gray-900 mb-1">No configurations added yet</p>
                                 <p className="text-xs text-gray-500">Click "Add Configuration" to add property configurations</p>
@@ -594,7 +608,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                         ) : (
                             <div className="space-y-4">
                                 {formData.configurations.map((config, index) => (
-                                    <div key={config.id} className="p-5 bg-gray-50 rounded-lg border border-gray-200 relative">
+                                    <div key={config.id} className="p-5 bg-[#F5F5F5] rounded-lg border border-[#E5E5E5] relative">
                                         <div className="flex items-center justify-between mb-4">
                                             <h5 className="text-sm font-semibold text-gray-900">Configuration {index + 1}</h5>
                                             <button
@@ -611,6 +625,66 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                         )}
                     </div>
 
+                    {/* Add Pictures Section */}
+                    <div className="mb-8">
+                        <div className="flex items-center gap-3 mb-5">
+                            <h4 className="text-sm font-semibold text-[#000A35]">Add Pictures</h4>
+                        </div>
+
+                        {uploadedImages.length === 0 ? (
+                            <label className="cursor-pointer block">
+                                <input
+                                    type="file"
+                                    multiple
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={handleImageUpload}
+                                />
+                                <div className="text-center py-10 bg-[#F5F5F5] rounded-xl border border-[#E5E5E5]">
+                                    <div className="flex flex-col items-center justify-center">
+                                        <div className="w-14 h-14 bg-[#FFF9E6] rounded-full flex items-center justify-center mb-3">
+                                            <Camera className="w-7 h-7 text-[#C69A31]" />
+                                        </div>
+                                        <p className="text-sm font-medium text-[#000A35] mb-1">Add Pictures of the project</p>
+                                        <p className="text-xs text-[#6B7280]">Use 9:16 ratio for best results</p>
+                                    </div>
+                                </div>
+                            </label>
+                        ) : (
+                            <div>
+                                <div className="grid grid-cols-4 gap-4 mb-4">
+                                    {uploadedImages.map((image, index) => (
+                                        <div key={index} className="relative group">
+                                            <img
+                                                src={URL.createObjectURL(image)}
+                                                alt={`Upload ${index + 1}`}
+                                                className="w-full h-32 object-cover rounded-lg border border-gray-200"
+                                            />
+                                            <button
+                                                onClick={() => removeImage(index)}
+                                                className="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                                            >
+                                                ×
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                                <label className="cursor-pointer">
+                                    <input
+                                        type="file"
+                                        multiple
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={handleImageUpload}
+                                    />
+                                    <div className="text-center py-6 bg-[#F9FAFB] rounded-xl border border-dashed border-[#C69A31] hover:bg-yellow-50 transition-colors">
+                                        <p className="text-sm font-medium text-[#C69A31]">+ Add More Pictures</p>
+                                    </div>
+                                </label>
+                            </div>
+                        )}
+                    </div>
+
                     {/* Project Details - Conditional based on property type */}
                     {formData.propertyType === 'Residential' && (
                         <div>
@@ -622,15 +696,62 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                             <div className="grid grid-cols-3 gap-5 mb-6">
                                 <div className="flex flex-col">
                                     <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                        Total Area (in Sqft)
+                                        <span className="text-red-500">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className={STYLES.input}
+                                        placeholder="mm/dd/yyyy"
+                                        value={formData.totalTowers}
+                                        onChange={(e) => onInputChange('totalTowers', e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="flex flex-col">
+                                    <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                        Total Built Up Area
+                                        <span className="text-red-500">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className={STYLES.input}
+                                        placeholder="Enter"
+                                        value={formData.totalFloors}
+                                        onChange={(e) => onInputChange('totalFloors', e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="flex flex-col">
+                                    <label className={STYLES.label}>
+                                        Price Calculation
+                                        <span className="text-red-500 ml-1">*</span>
+                                    </label>
+                                    <select
+                                        className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                        value={formData.totalUnits}
+                                        onChange={(e) => onInputChange('totalUnits', e.target.value)}
+                                    >
+                                        <option value="">Select</option>
+                                        <option value="per-sqft">Per Sq.ft.</option>
+                                        <option value="per-unit">Per Unit</option>
+                                        <option value="total">Total Price</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-5 mb-6">
+                                <div className="flex flex-col">
+                                    <label className={`${STYLES.label} flex items-center gap-1.5`}>
                                         Total Towers/Blocks
                                         <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type="text"
                                         className={STYLES.input}
-                                        placeholder="e.g., 5"
-                                        value={formData.totalTowers}
-                                        onChange={(e) => onInputChange('totalTowers', e.target.value)}
+                                        placeholder="e.g., 500"
+                                        value={formData.possessionDate}
+                                        onChange={(e) => onInputChange('possessionDate', e.target.value)}
                                     />
                                 </div>
 
@@ -642,9 +763,9 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                     <input
                                         type="text"
                                         className={STYLES.input}
-                                        placeholder="e.g., 20"
-                                        value={formData.totalFloors}
-                                        onChange={(e) => onInputChange('totalFloors', e.target.value)}
+                                        placeholder="e.g., 500"
+                                        value={formData.constructionStatus}
+                                        onChange={(e) => onInputChange('constructionStatus', e.target.value)}
                                     />
                                 </div>
 
@@ -657,13 +778,13 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                         type="text"
                                         className={STYLES.input}
                                         placeholder="e.g., 500"
-                                        value={formData.totalUnits}
-                                        onChange={(e) => onInputChange('totalUnits', e.target.value)}
+                                        value={formData.launchDate}
+                                        onChange={(e) => onInputChange('launchDate', e.target.value)}
                                     />
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-3 gap-5 mb-6">
+                            <div className="grid grid-cols-3 gap-5">
                                 <div className="flex flex-col">
                                     <label className={`${STYLES.label} flex items-center gap-1.5`}>
                                         Possession Date
@@ -672,9 +793,9 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                     <input
                                         type="text"
                                         className={STYLES.input}
-                                        placeholder="dd-mm-yyyy"
-                                        value={formData.possessionDate}
-                                        onChange={(e) => onInputChange('possessionDate', e.target.value)}
+                                        placeholder="mm/dd/yyyy"
+                                        value={formData.parkingRatio}
+                                        onChange={(e) => onInputChange('parkingRatio', e.target.value)}
                                     />
                                 </div>
 
@@ -685,10 +806,10 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                     </label>
                                     <select
                                         className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                        value={formData.constructionStatus}
-                                        onChange={(e) => onInputChange('constructionStatus', e.target.value)}
+                                        value={formData.constructionMaterial}
+                                        onChange={(e) => onInputChange('constructionMaterial', e.target.value)}
                                     >
-                                        <option value="">Select status</option>
+                                        <option value="">Select Status</option>
                                         {FIELD_OPTIONS.constructionStatus.map((opt) => (
                                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                                         ))}
@@ -703,55 +824,10 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                     <input
                                         type="text"
                                         className={STYLES.input}
-                                        placeholder="dd-mm-yyyy"
+                                        placeholder="mm/dd/yyyy"
                                         value={formData.launchDate}
                                         onChange={(e) => onInputChange('launchDate', e.target.value)}
                                     />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-5 mb-6">
-                                <div className="flex flex-col">
-                                    <label className={`${STYLES.label} flex items-center gap-1.5`}>
-                                        Parking Ratio
-                                    </label>
-                                    <input
-                                        type="text"
-                                        className={STYLES.input}
-                                        placeholder="e.g., 1:1 or 2:1"
-                                        value={formData.parkingRatio}
-                                        onChange={(e) => onInputChange('parkingRatio', e.target.value)}
-                                    />
-                                </div>
-
-                                <div className="flex flex-col">
-                                    <label className={`${STYLES.label} flex items-center gap-1.5`}>
-                                        Construction Material
-                                    </label>
-                                    <input
-                                        type="text"
-                                        className={STYLES.input}
-                                        placeholder="e.g., RCC, AAC Blocks"
-                                        value={formData.constructionMaterial}
-                                        onChange={(e) => onInputChange('constructionMaterial', e.target.value)}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col">
-                                <label className={STYLES.label}>Amenities</label>
-                                <div className="grid grid-cols-3 gap-4 mt-2">
-                                    {FIELD_OPTIONS.amenities.map((option) => (
-                                        <label key={option.value} className="flex items-center gap-2 cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                className={STYLES.checkbox}
-                                                checked={formData.amenities.includes(option.value)}
-                                                onChange={() => handleMultiSelectChange('amenities', option.value)}
-                                            />
-                                            <span className="text-sm text-gray-700">{option.label}</span>
-                                        </label>
-                                    ))}
                                 </div>
                             </div>
                         </div>

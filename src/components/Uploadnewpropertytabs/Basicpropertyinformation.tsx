@@ -54,12 +54,157 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
 }) => {
     const STYLES = {
         input: "w-full px-4 py-2.5 text-sm border border-gray-300 bg-[#F5F5F5] rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all",
+        select: "w-full px-4 py-2.5 text-sm border border-gray-300 rounded-lg !outline-none focus:!outline-none focus:!ring-0 focus:!border-gray-300 focus:!shadow-none transition-all appearance-none bg-white cursor-pointer",
         label: "text-sm font-semibold text-[#000A35] mb-2.5",
         section: " mb-5 overflow-hidden ",
         sectionHeader: "bg-white flex items-center justify-between text-[#000A35] px-7 py-5 bg-gray-50 cursor-pointer  rounded-xl shadow-sm border border-gray-200 transition-colors",
         iconContainer: "w-11 h-11 flex items-center justify-center bg-[#FFF9E6] rounded-xl text-2xl text-[#C69A3A]",
         checkbox: "w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
     };
+
+    // Function to extract coordinates from Google Maps URL
+    const extractCoordinatesFromUrl = (url: string) => {
+        try {
+            // Pattern 1: https://www.google.com/maps?q=latitude,longitude
+            const qPattern = /[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/;
+            const qMatch = url.match(qPattern);
+            if (qMatch) {
+                return {
+                    latitude: qMatch[1],
+                    longitude: qMatch[2]
+                };
+            }
+
+            // Pattern 2: https://www.google.com/maps/@latitude,longitude,zoom
+            const atPattern = /@(-?\d+\.?\d*),(-?\d+\.?\d*),/;
+            const atMatch = url.match(atPattern);
+            if (atMatch) {
+                return {
+                    latitude: atMatch[1],
+                    longitude: atMatch[2]
+                };
+            }
+
+            // Pattern 3: https://maps.google.com/?ll=latitude,longitude
+            const llPattern = /[?&]ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/;
+            const llMatch = url.match(llPattern);
+            if (llMatch) {
+                return {
+                    latitude: llMatch[1],
+                    longitude: llMatch[2]
+                };
+            }
+
+            // Pattern 4: Place URLs with coordinates in the path
+            const placePattern = /place\/[^/]+\/@(-?\d+\.?\d*),(-?\d+\.?\d*)/;
+            const placeMatch = url.match(placePattern);
+            if (placeMatch) {
+                return {
+                    latitude: placeMatch[1],
+                    longitude: placeMatch[2]
+                };
+            }
+
+            // Pattern 5: Short URLs - need to be expanded first
+            // For now, we'll return null and handle in the component
+            if (url.includes('maps.app.goo.gl') || url.includes('goo.gl')) {
+                console.log('Short URL detected. Coordinates cannot be extracted directly.');
+                return null;
+            }
+
+            return null;
+        } catch (error) {
+            console.error('Error extracting coordinates:', error);
+            return null;
+        }
+    };
+
+    // Function to convert coordinates to embeddable Google Maps URL
+    const getEmbedUrl = (url: string) => {
+        try {
+            const coords = extractCoordinatesFromUrl(url);
+            
+            if (coords && coords.latitude && coords.longitude) {
+                // Use the Google Maps Embed API format that works without API key for basic display
+                // This creates a proper embed URL
+                return `https://maps.google.com/maps?q=${coords.latitude},${coords.longitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+            }
+
+            // If we can't extract coordinates, show a message
+            return '';
+        } catch (error) {
+            console.error('Error creating embed URL:', error);
+            return '';
+        }
+    };
+
+    // Handle Google Maps link change
+    const handleGoogleMapsLinkChange = (url: string) => {
+        onInputChange('googleMapsLink', url);
+
+        if (url) {
+            const coords = extractCoordinatesFromUrl(url);
+            if (coords) {
+                onInputChange('latitude', coords.latitude);
+                onInputChange('longitude', coords.longitude);
+            } else {
+                // Clear coordinates if URL is invalid
+                onInputChange('latitude', '');
+                onInputChange('longitude', '');
+            }
+        } else {
+            // Clear coordinates if URL is empty
+            onInputChange('latitude', '');
+            onInputChange('longitude', '');
+        }
+    };
+
+    // Conditional Property Type options based on Property Category
+    const getPropertyTypeOptions = () => {
+        const categoryLower = formData.propertyType.toLowerCase();
+        
+        switch (categoryLower) {
+            case 'residential':
+                return [
+                    { value: 'Apartment/Flat', label: 'Apartment/Flat' },
+                    { value: 'Villa', label: 'Villa' },
+                    { value: 'Independent House', label: 'Independent House' },
+                    { value: 'Row House/Town House', label: 'Row House/Town House' },
+                    { value: 'Studio Apartment', label: 'Studio Apartment' },
+                    { value: 'Penthouse', label: 'Penthouse' },
+                    { value: 'Serviced Apartment', label: 'Serviced Apartment' }
+                ];
+            case 'commercial':
+                return [
+                    { value: 'Office Space', label: 'Office Space' },
+                    { value: 'Retail Shop', label: 'Retail Shop' },
+                    { value: 'Showroom', label: 'Showroom' },
+                    { value: 'Mall Retail Unit', label: 'Mall Retail Unit' },
+                    { value: 'Co-working Space', label: 'Co-working Space' },
+                    { value: 'Business Center', label: 'Business Center' }
+                ];
+            case 'industrial':
+                return [
+                    { value: 'Warehouse', label: 'Warehouse' },
+                    { value: 'Factory/Manufacturing Unit', label: 'Factory/Manufacturing Unit' },
+                    { value: 'Industrial Shed', label: 'Industrial Shed' },
+                    { value: 'Logistics Park', label: 'Logistics Park' },
+                    { value: 'Cold Storage', label: 'Cold Storage' },
+                    { value: 'Data Center', label: 'Data Center' }
+                ];
+            case 'plot/farmlands':
+                return [
+                    { value: 'Residential Plot', label: 'Residential Plot' },
+                    { value: 'Commercial Plot', label: 'Commercial Plot' },
+                    { value: 'Agricultural Land', label: 'Agricultural Land' },
+                    { value: 'Industrial Plot', label: 'Industrial Plot' }
+                ];
+            default:
+                return [];
+        }
+    };
+
+    const propertyTypeOptions = getPropertyTypeOptions();
 
     const handleMultiSelectChange = (field: keyof PropertyFormData, value: string) => {
         const currentValues = formData[field] as string[];
@@ -71,6 +216,13 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
 
     // Check if RERA is mandatory for current property type
     const isReraMandatory = formData.propertyType === 'Residential' || formData.propertyType === 'Commercial';
+
+    // Handle Property Category change - reset Property Type when category changes
+    const handlePropertyCategoryChange = (value: string) => {
+        onInputChange('propertyType', value);
+        // Reset propertyCategory when the category changes
+        onInputChange('propertyCategory', '');
+    };
 
     return (
         <div className={STYLES.section}>
@@ -119,11 +271,22 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     <span className="text-red-500 ml-1">*</span>
                                 </label>
                                 <select
-                                    className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                    className={`${STYLES.select} ${formData.propertyType ? 'text-gray-900' : 'text-gray-400'}`}
+                                    style={{ 
+                                        boxShadow: 'none',
+                                        outline: 'none'
+                                    }}
                                     value={formData.propertyType}
-                                    onChange={(e) => onInputChange('propertyType', e.target.value)}
+                                    onChange={(e) => {
+                                        handlePropertyCategoryChange(e.target.value);
+                                        setTimeout(() => e.target.blur(), 0);
+                                    }}
+                                    onFocus={(e) => {
+                                        e.target.style.outline = 'none';
+                                        e.target.style.boxShadow = 'none';
+                                    }}
                                 >
-                                    <option value="">Select property category</option>
+                                    <option value="">Select Property Category</option>
                                     {FIELD_OPTIONS.propertyType.map((opt) => (
                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                                     ))}
@@ -137,31 +300,69 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     Property Type
                                     <span className="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
-                                    className={STYLES.input}
-                                    placeholder="Select property type"
-                                    value={formData.developerName}
-                                    onChange={(e) => onInputChange('developerName', e.target.value)}
-                                />
+                                <select
+                                    className={`${STYLES.select} ${formData.propertyCategory ? 'text-gray-900' : 'text-gray-400'} ${!formData.propertyType ? 'cursor-not-allowed opacity-60' : ''}`}
+                                    style={{ 
+                                        boxShadow: 'none',
+                                        outline: 'none'
+                                    }}
+                                    value={formData.propertyCategory}
+                                    onChange={(e) => {
+                                        onInputChange('propertyCategory', e.target.value);
+                                        setTimeout(() => e.target.blur(), 0);
+                                    }}
+                                    onFocus={(e) => {
+                                        e.target.style.outline = 'none';
+                                        e.target.style.boxShadow = 'none';
+                                    }}
+                                    disabled={!formData.propertyType}
+                                >
+                                    <option value="">
+                                        {formData.propertyType 
+                                            ? 'Select Property Type' 
+                                            : 'Select category first'}
+                                    </option>
+                                    {propertyTypeOptions.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
+                                </select>
                             </div>
+                            
                             <div className="flex flex-col">
-                                <label className={`${STYLES.label} flex items-center gap-1.5`}>
-                                    Developer/Builder Name
-                                    <span className="text-red-500">*</span>
+                                <label className={STYLES.label}>
+                                    Legal Status
+                                    <span className="text-red-500 ml-1">*</span>
                                 </label>
-                                <input
-                                    type="text"
-                                    className={STYLES.input}
-                                    placeholder="Search or add new developer"
-                                    value={formData.developerName}
-                                    onChange={(e) => onInputChange('developerName', e.target.value)}
-                                />
+                                <select
+                                    className={`${STYLES.select} ${formData.landOwnershipType ? 'text-gray-900' : 'text-gray-400'}`}
+                                    style={{ 
+                                        boxShadow: 'none',
+                                        outline: 'none'
+                                    }}
+                                    value={formData.landOwnershipType}
+                                    onChange={(e) => {
+                                        onInputChange('landOwnershipType', e.target.value);
+                                        setTimeout(() => e.target.blur(), 0);
+                                    }}
+                                    onFocus={(e) => {
+                                        e.target.style.outline = 'none';
+                                        e.target.style.boxShadow = 'none';
+                                    }}
+                                >
+                                    <option value="">Select</option>
+                                    <option value="Legally Clear">Legally Clear</option>
+                                    <option value="Pending Approval">Pending Approval</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Under Litigation">Under Litigation</option>
+                                    <option value="RERA Approved">RERA Approved</option>
+                                    <option value="Under Litigation">Under Litigation</option>
+                                    <option value="Freehold">Freehold</option>
+                                    <option value="Leasehold">Leasehold</option>
+                                </select>
                             </div>
-
                         </div>
 
-                        {/* Common fields for all property types */}
+                        {/* RERA Registration Number and Developer Name */}
                         <div className="grid grid-cols-2 gap-5 mb-5">
                             <div className="flex flex-col">
                                 <label className={`${STYLES.label} flex items-center gap-1.5`}>
@@ -178,217 +379,19 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                             </div>
 
                             <div className="flex flex-col">
-                                <label className={STYLES.label}>
-                                    Legal Status
-                                    <span className="text-red-500 ml-1">*</span>
+                                <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                    Developer/Builder Name
+                                    <span className="text-red-500">*</span>
                                 </label>
-                                <select
-                                    className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                    value={formData.landOwnershipType}
-                                    onChange={(e) => onInputChange('landOwnershipType', e.target.value)}
-                                >
-                                    <option value="">Select status</option>
-                                    {FIELD_OPTIONS.landOwnershipType.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                    ))}
-                                </select>
-                            </div>
+                                <input
+                                    type="text"
+                                    className={STYLES.input}
+                                    placeholder="Search or add new developer"
+                                    value={formData.developerName}
+                                    onChange={(e) => onInputChange('developerName', e.target.value)}
+                                />
+                            </div>  
                         </div>
-
-                        {/* Residential specific fields */}
-                        {/* {formData.propertyType === 'Residential' && (
-                            <>
-                                <div className="grid grid-cols-2 gap-5 mb-5">
-                                    <div className="flex flex-col">
-                                        <label className={STYLES.label}>
-                                            Project Stage
-                                            <span className="text-red-500 ml-1">*</span>
-                                        </label>
-                                        <select
-                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                            value={formData.projectStage}
-                                            onChange={(e) => onInputChange('projectStage', e.target.value)}
-                                        >
-                                            <option value="">Select stage</option>
-                                            {FIELD_OPTIONS.projectStage.map((opt) => (
-                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="flex flex-col">
-                                        <label className={STYLES.label}>
-                                            Approvals Status
-                                            <span className="text-red-500 ml-1">*</span>
-                                        </label>
-                                        <select
-                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                            value={formData.approvalsStatus}
-                                            onChange={(e) => onInputChange('approvalsStatus', e.target.value)}
-                                        >
-                                            <option value="">Select status</option>
-                                            {FIELD_OPTIONS.approvalsStatus.map((opt) => (
-                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-                            </>
-                        )} */}
-
-                        {/* Commercial specific fields */}
-                        {/* {formData.propertyType === 'Commercial' && (
-                            <>
-                                <div className="grid grid-cols-2 gap-5 mb-5">
-                                    <div className="flex flex-col">
-                                        <label className={STYLES.label}>
-                                            Zoning Type
-                                            <span className="text-red-500 ml-1">*</span>
-                                        </label>
-                                        <select
-                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                            value={formData.zoningType}
-                                            onChange={(e) => onInputChange('zoningType', e.target.value)}
-                                        >
-                                            <option value="">Select zoning type</option>
-                                            {FIELD_OPTIONS.zoningType.map((opt) => (
-                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="flex flex-col">
-                                        <label className={`${STYLES.label} flex items-center gap-1.5`}>
-                                            FSI/FAR Allowed
-                                            <span className="text-red-500">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className={STYLES.input}
-                                            placeholder="e.g., 2.5"
-                                            value={formData.fsifarAllowed}
-                                            onChange={(e) => onInputChange('fsifarAllowed', e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-col mb-5">
-                                    <label className={STYLES.label}>
-                                        Permitted Uses
-                                        <span className="text-red-500 ml-1">*</span>
-                                    </label>
-                                    <div className="grid grid-cols-2 gap-4 mt-2">
-                                        {FIELD_OPTIONS.permittedCommercialUses.map((option) => (
-                                            <label key={option.value} className="flex items-center gap-2 cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    className={STYLES.checkbox}
-                                                    checked={formData.permittedUses.includes(option.value)}
-                                                    onChange={() => handleMultiSelectChange('permittedUses', option.value)}
-                                                />
-                                                <span className="text-sm text-gray-700">{option.label}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-                            </>
-                        )} */}
-
-                        {/* Farmlands specific fields */}
-                        {/* {formData.propertyType === 'Farmlands' && (
-                            <>
-                                <div className="grid grid-cols-2 gap-5 mb-5">
-                                    <div className="flex flex-col">
-                                        <label className={STYLES.label}>
-                                            Soil Type
-                                            <span className="text-red-500 ml-1">*</span>
-                                        </label>
-                                        <select
-                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                            value={formData.soilType}
-                                            onChange={(e) => onInputChange('soilType', e.target.value)}
-                                        >
-                                            <option value="">Select soil type</option>
-                                            {FIELD_OPTIONS.soilType.map((opt) => (
-                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="flex flex-col">
-                                        <label className={STYLES.label}>
-                                            Water Source
-                                            <span className="text-red-500 ml-1">*</span>
-                                        </label>
-                                        <select
-                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                            value={formData.waterSource}
-                                            onChange={(e) => onInputChange('waterSource', e.target.value)}
-                                        >
-                                            <option value="">Select water source</option>
-                                            {FIELD_OPTIONS.waterSource.map((opt) => (
-                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-col mb-5">
-                                    <label className={STYLES.label}>
-                                        Current Usage
-                                        <span className="text-red-500 ml-1">*</span>
-                                    </label>
-                                    <select
-                                        className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                        value={formData.currentUsage}
-                                        onChange={(e) => onInputChange('currentUsage', e.target.value)}
-                                    >
-                                        <option value="">Select current usage</option>
-                                        {FIELD_OPTIONS.currentUsage.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </>
-                        )} */}
-
-                        {/* Industrial specific fields */}
-                        {/* {formData.propertyType === 'Industrial' && (
-                            <>
-                                <div className="grid grid-cols-2 gap-5 mb-5">
-                                    <div className="flex flex-col">
-                                        <label className={STYLES.label}>
-                                            Industrial Land Type
-                                            <span className="text-red-500 ml-1">*</span>
-                                        </label>
-                                        <select
-                                            className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
-                                            value={formData.industrialLandType}
-                                            onChange={(e) => onInputChange('industrialLandType', e.target.value)}
-                                        >
-                                            <option value="">Select industrial type</option>
-                                            {FIELD_OPTIONS.industrialLandType.map((opt) => (
-                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="flex flex-col">
-                                        <label className={`${STYLES.label} flex items-center gap-1.5`}>
-                                            Permitted Uses
-                                            <span className="text-red-500">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className={STYLES.input}
-                                            placeholder="e.g., Manufacturing, Processing"
-                                            value={formData.permittedIndustrialUses}
-                                            onChange={(e) => onInputChange('permittedIndustrialUses', e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-                            </>
-                        )} */}
                     </div>
 
                     {/* Location Details */}
@@ -433,9 +436,20 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                         <span className="text-red-500 ml-1">*</span>
                                     </label>
                                     <select
-                                        className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                        className={`${STYLES.select} ${formData.city ? 'text-gray-900' : 'text-gray-400'}`}
+                                        style={{ 
+                                            boxShadow: 'none',
+                                            outline: 'none'
+                                        }}
                                         value={formData.city}
-                                        onChange={(e) => onInputChange('city', e.target.value)}
+                                        onChange={(e) => {
+                                            onInputChange('city', e.target.value);
+                                            setTimeout(() => e.target.blur(), 0);
+                                        }}
+                                        onFocus={(e) => {
+                                            e.target.style.outline = 'none';
+                                            e.target.style.boxShadow = 'none';
+                                        }}
                                     >
                                         <option value="">Select City</option>
                                         {FIELD_OPTIONS.city.map((opt) => (
@@ -450,9 +464,20 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                         <span className="text-red-500 ml-1">*</span>
                                     </label>
                                     <select
-                                        className={`${STYLES.input} appearance-none bg-white cursor-pointer text-gray-400`}
+                                        className={`${STYLES.select} ${formData.state ? 'text-gray-900' : 'text-gray-400'}`}
+                                        style={{ 
+                                            boxShadow: 'none',
+                                            outline: 'none'
+                                        }}
                                         value={formData.state}
-                                        onChange={(e) => onInputChange('state', e.target.value)}
+                                        onChange={(e) => {
+                                            onInputChange('state', e.target.value);
+                                            setTimeout(() => e.target.blur(), 0);
+                                        }}
+                                        onFocus={(e) => {
+                                            e.target.style.outline = 'none';
+                                            e.target.style.boxShadow = 'none';
+                                        }}
                                     >
                                         <option value="">Select State</option>
                                         {FIELD_OPTIONS.state.map((opt) => (
@@ -506,10 +531,13 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                         <input
                                             type="text"
                                             className="w-full px-4 py-2.5 border border-gray-300 bg-[#F5F5F5] rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none text-sm"
-                                            placeholder="Paste your google map link"
+                                            placeholder="Paste full Google Maps URL (not short links)"
                                             value={formData.googleMapsLink}
-                                            onChange={(e) => onInputChange('googleMapsLink', e.target.value)}
+                                            onChange={(e) => handleGoogleMapsLinkChange(e.target.value)}
                                         />
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            Tip: Open the location in Google Maps, then copy the full URL from the address bar
+                                        </p>
                                     </div>
 
                                     {/* Latitude */}
@@ -544,15 +572,24 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                 {/* Right Side - Map Preview (Full Height) */}
                                 <div className="flex flex-col">
                                     <div className="h-full min-h-[260px] bg-[#F9FAFB] rounded-lg border border-gray-300 overflow-hidden">
-                                        {formData.googleMapsLink ? (
+                                        {formData.googleMapsLink && getEmbedUrl(formData.googleMapsLink) ? (
                                             <iframe
-                                                src={formData.googleMapsLink}
+                                                src={getEmbedUrl(formData.googleMapsLink)}
                                                 className="w-full h-full"
                                                 style={{ border: 0 }}
                                                 allowFullScreen
                                                 loading="lazy"
                                                 referrerPolicy="no-referrer-when-downgrade"
+                                                title="Google Maps Location"
                                             ></iframe>
+                                        ) : formData.googleMapsLink && !getEmbedUrl(formData.googleMapsLink) ? (
+                                            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+                                                <svg className="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                                </svg>
+                                                <p className="text-sm text-gray-600 mb-2">Cannot preview this map</p>
+                                                <p className="text-xs text-gray-500">The URL format is not supported or coordinates cannot be extracted.</p>
+                                            </div>
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center">
                                                 <img 
@@ -573,4 +610,4 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
     );
 };
 
-export default BasicPropertyInformation;    
+export default BasicPropertyInformation;

@@ -590,16 +590,16 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                 <House className="w-6 h-6" color="#C69A3A" />
                                 <h4 className="text-sm font-semibold text-gray-900">Configurations Available</h4>
                             </div>
-                            <button
+                            {/* <button
                                 onClick={onAddConfiguration}
                                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-yellow-600 rounded-lg hover:bg-yellow-700 shadow-sm transition-all"
                             >
                                 <span className="text-base font-bold">+</span>
                                 <span>Add Configuration</span>
-                            </button>
+                            </button> */}
                         </div>
 
-                        {formData.configurations.length === 0 ? (
+                        {/* {formData.configurations.length === 0 ? (
                             <div className="text-center py-14 bg-[#F5F5F5] rounded-xl border border-[#E5E5E5]">
                                 <House className="w-10 h-10 mx-auto mb-4" color="#C69A3A" />
                                 <p className="text-sm font-semibold text-gray-900 mb-1">No configurations added yet</p>
@@ -622,7 +622,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                     </div>
                                 ))}
                             </div>
-                        )}
+                        )} */}
                     </div>
 
                     {/* Add Pictures Section */}

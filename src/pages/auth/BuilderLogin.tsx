@@ -3,6 +3,7 @@ import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import ContactForm from '../ContactForm';
+import ForgotPassword from "./ForgotPassword";
 
 interface LoginResponse {
   message: string;
@@ -99,6 +100,7 @@ const BuilderLogin: React.FC = () => {
   };
 
   const [isContactFormOpen, setIsContactFormOpen] = useState(false);
+   const [isForgotOpen, setIsForgotOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
@@ -213,8 +215,8 @@ const BuilderLogin: React.FC = () => {
                 </label>
                 <button
                   type="button"
-                  disabled={loading}
-                  className="text-sm text-[#C69A31] font-medium hover:underline disabled:opacity-50"
+                  onClick={() => setIsForgotOpen(true)}
+                  className="text-sm text-[#C69A31] font-medium hover:underline"
                 >
                   Forgot Password?
                 </button>
@@ -293,6 +295,10 @@ const BuilderLogin: React.FC = () => {
       {isContactFormOpen && (
         <ContactForm isOpen={isContactFormOpen} onClose={() => setIsContactFormOpen(false)} />
       )}
+      <ForgotPassword
+        isOpen={isForgotOpen}
+        onClose={() => setIsForgotOpen(false)}
+      />
     </div>
   );
 };

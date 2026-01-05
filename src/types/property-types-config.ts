@@ -255,7 +255,7 @@ export const FIELD_OPTIONS = {
     propertyType: [
         { value: 'Residential', label: 'Residential' },
         { value: 'Commercial', label: 'Commercial' },
-        { value: 'Farmlands', label: 'Farmlands' },
+        { value: 'Plot/Farmlands', label: 'Plot/Farmlands' },
         { value: 'Industrial', label: 'Industrial' }
     ],
     propertyCategory: [

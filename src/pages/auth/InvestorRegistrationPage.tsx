@@ -13,6 +13,7 @@ export default function InvestorRegistrationPage() {
   const tabFromUrl = searchParams.get("tab") as TabType;
   
   const [activeTab, setActiveTab] = useState<TabType>(tabFromUrl || "registration");
+  const [registrationToken, setRegistrationToken] = useState<string | null>(null);
 
   // Update active tab when URL changes
   useEffect(() => {
@@ -21,6 +22,14 @@ export default function InvestorRegistrationPage() {
     }
   }, [tabFromUrl]);
 
+  // Check for stored token on mount
+  useEffect(() => {
+    const storedToken = localStorage.getItem('access_token');
+    if (storedToken) {
+      setRegistrationToken(storedToken);
+    }
+  }, []);
+
   const tabs = [
     { id: "registration" as TabType, label: "Registration", icon: User },
     { id: "validation" as TabType, label: "Validation", icon: FileText },
@@ -28,9 +37,11 @@ export default function InvestorRegistrationPage() {
     { id: "circle" as TabType, label: "Circle Allocation", icon: Circle },
   ];
 
-  const handleRegistrationSuccess = () => {
-    // This function is now redundant since registration redirects to login
-    // But kept for backward compatibility
+  const handleRegistrationSuccess = (token?: string) => {
+    if (token) {
+      console.log("Registration successful, received token");
+      setRegistrationToken(token);
+    }
     setActiveTab("validation");
   };
 
@@ -39,13 +50,13 @@ export default function InvestorRegistrationPage() {
       case "registration":
         return <RegistrationForm onRegistrationSuccess={handleRegistrationSuccess} />;
       case "validation":
-        return <ValidationForm />;
+        return <ValidationForm registrationToken={registrationToken || undefined} />;
       case "profile":
         return <ProfileForm />;
       case "circle":
         return <CircleAllocationForm />;
       default:
-        return <RegistrationForm />;
+        return <RegistrationForm onRegistrationSuccess={handleRegistrationSuccess} />;
     }
   };
 

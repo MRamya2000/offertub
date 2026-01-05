@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 // import { useNavigate } from "react-router-dom";
 import {
   User,
@@ -11,10 +11,11 @@ import {
   Camera,
   Upload,
   Building2,
+  CheckCircle,
 } from "lucide-react";
 
 interface RegistrationFormProps {
-  onRegistrationSuccess?: () => void;
+  onRegistrationSuccess?: (token?: string) => void;
 }
 
 export default function RegistrationForm({ onRegistrationSuccess }: RegistrationFormProps) {
@@ -35,7 +36,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     entity_type: "individual",
     // Corporate fields
     company_name: "",
-    company_entity_type: "", // Fixed field name to match API
+    company_entity_type: "",
     authorized_signatory_name: "",
     designation: "",
     company_pan: "",
@@ -44,9 +45,9 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     date_of_incorporation: "",
     authorized_signatory_aadhar: "",
     registered_office_address: "",
-    correspondence_address_is_different: false, // Fixed field name to match API
+    correspondence_address_is_different: false,
     company_website: "",
-    industry_business_type: "", // Fixed field name to match API
+    industry_business_type: "",
     annual_turnover_range: "",
   });
 
@@ -54,6 +55,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
   const [passportPhoto, setPassportPhoto] = useState<File | null>(null);
   const [photoIdUploaded, setPhotoIdUploaded] = useState(false);
   const [passportPhotoUploaded, setPassportPhotoUploaded] = useState(false);
+  
   // Corporate document files
   const [authSignatoryPhotoId, setAuthSignatoryPhotoId] = useState<File | null>(null);
   const [authSignatoryPhoto, setAuthSignatoryPhoto] = useState<File | null>(null);
@@ -67,6 +69,21 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  
+  // Email verification states
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
+  const [isVerifyingEmail, setIsVerifyingEmail] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
+  const [eventSource, setEventSource] = useState<EventSource | null>(null);
+
+  // Cleanup SSE connection on unmount
+  useEffect(() => {
+    return () => {
+      if (eventSource) {
+        eventSource.close();
+      }
+    };
+  }, [eventSource]);
 
   // Handle input changes
   const handleInputChange = (
@@ -86,6 +103,119 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
         [name]: value,
       }));
     }
+
+    // Reset email verification if email changes
+    if (name === 'email' && isEmailVerified) {
+      setIsEmailVerified(false);
+      setVerificationSent(false);
+      if (eventSource) {
+        eventSource.close();
+        setEventSource(null);
+      }
+    }
+  };
+
+  // Handle Email Verification
+  const handleVerifyEmail = async () => {
+    if (!formData.email.trim()) {
+      alert('Please enter an email address');
+      return;
+    }
+
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      alert('Please enter a valid email address');
+      return;
+    }
+
+    setIsVerifyingEmail(true);
+    setError(null);
+
+    try {
+  // Step 1: Send verification link
+  console.log('Sending verification email to:', formData.email);
+
+  const response = await fetch(
+    'http://offertub-backend.caterhealth.in/api/investor/send-email-verification/',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: formData.email })
+    }
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'Failed to send verification email');
+  }
+
+  const data = await response.json();
+  console.log('Verification email sent:', data);
+
+  setVerificationSent(true);
+  setIsVerifyingEmail(true); // ✅ IMPORTANT
+  alert(`Verification link sent to ${formData.email}. Please check your inbox.`);
+
+  // Step 2: Open SSE connection
+  const encodedEmail = encodeURIComponent(formData.email);
+  const sseUrl =
+    `http://offertub-backend.caterhealth.in/api/investor/email-verification-stream/?email=${encodedEmail}`;
+
+  console.log('Opening SSE connection:', sseUrl);
+
+  // ✅ Close existing connection if any
+  if (eventSource) {
+    eventSource.close();
+  }
+
+  const newEventSource = new EventSource(sseUrl /*, { withCredentials: true } */);
+
+  newEventSource.onmessage = (event) => {
+    console.log('SSE message received:', event.data);
+
+    let parsedData;
+    try {
+      parsedData = JSON.parse(event.data);
+    } catch {
+      // Ignore non-JSON messages like keep-alive pings
+      return;
+    }
+
+    if (parsedData.verified) {
+      console.log('✓ Email verified successfully!');
+      setIsEmailVerified(true);
+      setIsVerifyingEmail(false);
+      alert('Email verified successfully! You can now continue.');
+      newEventSource.close();
+      setEventSource(null);
+    }
+
+    if (parsedData.timeout) {
+      console.log('Verification timeout');
+      setIsVerifyingEmail(false);
+      alert('Verification timeout. Please try again.');
+      newEventSource.close();
+      setEventSource(null);
+    }
+  };
+
+  newEventSource.onerror = (error) => {
+    console.error('SSE connection error:', error);
+    setIsVerifyingEmail(false);
+    setError('Connection error. Please try again.');
+    newEventSource.close();
+    setEventSource(null);
+  };
+
+  setEventSource(newEventSource);
+
+} catch (err: any) {
+  console.error('Email verification error:', err);
+  setIsVerifyingEmail(false);
+  setError(err.message || 'Failed to send verification email');
+  alert(`Error: ${err.message || 'Failed to send verification email'}`);
+}
   };
 
   // Handle file upload with validation
@@ -97,7 +227,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     const file = e.target.files?.[0];
     if (file) {
       // Validate file size
-      const maxSize = fileType === 'photo_id' ? 5 * 1024 * 1024 : 2 * 1024 * 1024; // 5MB for photo_id, 2MB for passport
+      const maxSize = fileType === 'photo_id' ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
       if (file.size > maxSize) {
         alert(`File size must be less than ${maxSize / (1024 * 1024)}MB`);
         return;
@@ -127,7 +257,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     }
   };
 
-  // Handle corporate document upload (for PDFs and images)
+  // Handle corporate document upload
   const handleCorporateFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
     setFile: React.Dispatch<React.SetStateAction<File | null>>,
@@ -164,6 +294,11 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
 
   // Form validation
   const validateForm = () => {
+    // Check email verification first
+    if (!isEmailVerified) {
+      return "Please verify your email address before continuing";
+    }
+
     if (isCorporate) {
       // Corporate validation
       if (!formData.company_name.trim()) return "Company name is required";
@@ -207,6 +342,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     const validationError = validateForm();
     if (validationError) {
       setError(validationError);
+      alert(validationError);
       return;
     }
 
@@ -221,7 +357,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       let apiUrl: string;
 
       if (isCorporate) {
-        // Corporate investor - use corporate endpoint with proper field names
+        // Corporate investor
         apiUrl = "http://offertub-backend.caterhealth.in/api/investor/corporate/register/";
         
         requestBody = {
@@ -243,7 +379,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           email: formData.email,
           mobile_number: formData.mobile_number,
           password: formData.password,
-          // Corporate documents - use correct field names ending with _filename
+          // Corporate documents
           authorized_signatory_photo_id_filename: authSignatoryPhotoId?.name || "",
           authorized_signatory_photo_filename: authSignatoryPhoto?.name || "",
           certificate_of_incorporation_filename: certificateOfIncorporation?.name || "",
@@ -253,7 +389,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           gst_registration_certificate_filename: gstCertificate?.name || "",
         };
       } else {
-        // Individual investor - use individual endpoint
+        // Individual investor
         apiUrl = "http://offertub-backend.caterhealth.in/api/investor/register/";
         
         requestBody = {
@@ -288,13 +424,11 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
         const errorData = await response.json();
         console.error("Registration error response:", errorData);
 
-        // Handle different error response formats
         if (errorData.error) {
           throw new Error(errorData.error);
         }
 
         if (errorData.errors) {
-          // Handle both string and array error formats
           const errorMessages = Object.entries(errorData.errors)
             .map(([field, errors]: [string, any]) => {
               const errorText = Array.isArray(errors) ? errors.join(", ") : errors;
@@ -314,190 +448,161 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       const data = await response.json();
       console.log("Step 1 Complete: Registration successful:", data);
 
-      // Check if presigned URLs are available
       if (!data.presigned_uploads) {
         console.warn("No presigned URLs received, registration completed without file upload");
         setSuccess(true);
-        alert("Registration successful! Please check your email to verify your account.");
+        alert("Registration successful!");
         return;
       }
 
-      // Step 2: Upload files to S3 using presigned URLs
+      // Step 2: Upload files to S3
       console.log("Step 2: Uploading files to S3...");
-      console.log("Presigned URLs:", data.presigned_uploads);
-
       const uploadPromises: Promise<void>[] = [];
 
       if (isCorporate) {
-        // Upload corporate documents with correct field names
+        // Upload corporate documents
         if (authSignatoryPhotoId && data.presigned_uploads.authorized_signatory_photo_id) {
-          const presignedInfo = data.presigned_uploads.authorized_signatory_photo_id;
-          console.log(`  Uploading ${authSignatoryPhotoId.name} to S3...`);
-
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.authorized_signatory_photo_id.url, {
               method: "PUT",
               headers: { "Content-Type": authSignatoryPhotoId.type },
               body: authSignatoryPhotoId,
             }).then(async (s3Response) => {
-              if (!s3Response.ok) {
-                throw new Error(`Failed to upload ${authSignatoryPhotoId.name} to S3`);
-              }
-              console.log(`  ✓ ${authSignatoryPhotoId.name} uploaded successfully`);
+              if (!s3Response.ok) throw new Error(`Failed to upload ${authSignatoryPhotoId.name}`);
+              console.log(`✓ ${authSignatoryPhotoId.name} uploaded successfully`);
             })
           );
         }
 
         if (authSignatoryPhoto && data.presigned_uploads.authorized_signatory_photo) {
-          const presignedInfo = data.presigned_uploads.authorized_signatory_photo;
-          console.log(`  Uploading ${authSignatoryPhoto.name} to S3...`);
-
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.authorized_signatory_photo.url, {
               method: "PUT",
               headers: { "Content-Type": authSignatoryPhoto.type },
               body: authSignatoryPhoto,
             }).then(async (s3Response) => {
-              if (!s3Response.ok) {
-                throw new Error(`Failed to upload ${authSignatoryPhoto.name} to S3`);
-              }
-              console.log(`  ✓ ${authSignatoryPhoto.name} uploaded successfully`);
+              if (!s3Response.ok) throw new Error(`Failed to upload ${authSignatoryPhoto.name}`);
+              console.log(`✓ ${authSignatoryPhoto.name} uploaded successfully`);
             })
           );
         }
 
         if (certificateOfIncorporation && data.presigned_uploads.certificate_of_incorporation) {
-          const presignedInfo = data.presigned_uploads.certificate_of_incorporation;
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.certificate_of_incorporation.url, {
               method: "PUT",
               headers: { "Content-Type": certificateOfIncorporation.type },
               body: certificateOfIncorporation,
             }).then(async (s3Response) => {
               if (!s3Response.ok) throw new Error(`Failed to upload certificate`);
-              console.log(`  ✓ Certificate uploaded successfully`);
+              console.log(`✓ Certificate uploaded successfully`);
             })
           );
         }
 
         if (moaAoa && data.presigned_uploads.moa_aoa) {
-          const presignedInfo = data.presigned_uploads.moa_aoa;
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.moa_aoa.url, {
               method: "PUT",
               headers: { "Content-Type": moaAoa.type },
               body: moaAoa,
             }).then(async (s3Response) => {
               if (!s3Response.ok) throw new Error(`Failed to upload MOA/AOA`);
-              console.log(`  ✓ MOA/AOA uploaded successfully`);
+              console.log(`✓ MOA/AOA uploaded successfully`);
             })
           );
         }
 
         if (boardResolution && data.presigned_uploads.board_resolution) {
-          const presignedInfo = data.presigned_uploads.board_resolution;
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.board_resolution.url, {
               method: "PUT",
               headers: { "Content-Type": boardResolution.type },
               body: boardResolution,
             }).then(async (s3Response) => {
               if (!s3Response.ok) throw new Error(`Failed to upload board resolution`);
-              console.log(`  ✓ Board resolution uploaded successfully`);
+              console.log(`✓ Board resolution uploaded successfully`);
             })
           );
         }
 
         if (companyPanCard && data.presigned_uploads.company_pan) {
-          const presignedInfo = data.presigned_uploads.company_pan;
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.company_pan.url, {
               method: "PUT",
               headers: { "Content-Type": companyPanCard.type },
               body: companyPanCard,
             }).then(async (s3Response) => {
               if (!s3Response.ok) throw new Error(`Failed to upload company PAN`);
-              console.log(`  ✓ Company PAN uploaded successfully`);
+              console.log(`✓ Company PAN uploaded successfully`);
             })
           );
         }
 
         if (gstCertificate && data.presigned_uploads.gst_registration_certificate) {
-          const presignedInfo = data.presigned_uploads.gst_registration_certificate;
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.gst_registration_certificate.url, {
               method: "PUT",
               headers: { "Content-Type": gstCertificate.type },
               body: gstCertificate,
             }).then(async (s3Response) => {
               if (!s3Response.ok) throw new Error(`Failed to upload GST certificate`);
-              console.log(`  ✓ GST certificate uploaded successfully`);
+              console.log(`✓ GST certificate uploaded successfully`);
             })
           );
         }
       } else {
         // Upload individual documents
         if (photoId && data.presigned_uploads.photo_id) {
-          const presignedInfo = data.presigned_uploads.photo_id;
-          console.log(`  Uploading ${photoId.name} to S3...`);
-
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.photo_id.url, {
               method: "PUT",
               headers: { "Content-Type": photoId.type },
               body: photoId,
             }).then(async (s3Response) => {
               if (!s3Response.ok) {
-                console.error(`S3 upload failed for ${photoId.name}:`, {
-                  status: s3Response.status,
-                  statusText: s3Response.statusText
-                });
-                throw new Error(`Failed to upload ${photoId.name} to S3 (Status: ${s3Response.status})`);
+                throw new Error(`Failed to upload ${photoId.name} to S3`);
               }
-
               setPhotoIdUploaded(true);
-              console.log(`  ✓ ${photoId.name} uploaded successfully to S3`);
-              console.log(`  S3 Key: ${presignedInfo.key}`);
+              console.log(`✓ ${photoId.name} uploaded successfully`);
             })
           );
         }
 
         if (passportPhoto && data.presigned_uploads.passport_photo) {
-          const presignedInfo = data.presigned_uploads.passport_photo;
-          console.log(`  Uploading ${passportPhoto.name} to S3...`);
-
           uploadPromises.push(
-            fetch(presignedInfo.url, {
+            fetch(data.presigned_uploads.passport_photo.url, {
               method: "PUT",
               headers: { "Content-Type": passportPhoto.type },
               body: passportPhoto,
             }).then(async (s3Response) => {
               if (!s3Response.ok) {
-                console.error(`S3 upload failed for ${passportPhoto.name}:`, {
-                  status: s3Response.status,
-                  statusText: s3Response.statusText
-                });
-                throw new Error(`Failed to upload ${passportPhoto.name} to S3 (Status: ${s3Response.status})`);
+                throw new Error(`Failed to upload ${passportPhoto.name} to S3`);
               }
-
               setPassportPhotoUploaded(true);
-              console.log(`  ✓ ${passportPhoto.name} uploaded successfully to S3`);
-              console.log(`  S3 Key: ${presignedInfo.key}`);
+              console.log(`✓ ${passportPhoto.name} uploaded successfully`);
             })
           );
         }
       }
 
       await Promise.all(uploadPromises);
-      console.log("Step 2 Complete: All files uploaded to S3 successfully!");
+      console.log("Step 2 Complete: All files uploaded successfully!");
 
-      // Step 3: Show success message
       setSuccess(true);
-      alert("Registration successful! Files uploaded to S3. A verification link has been sent to your email. Please check your inbox.");
-      
-      if (onRegistrationSuccess) {
-        onRegistrationSuccess();
-      }
+alert("Registration successful! All documents uploaded.");
+
+// Store token in localStorage for persistence
+localStorage.setItem('access_token', data.token.access);
+localStorage.setItem('refresh_token', data.token.refresh);
+localStorage.setItem('investor_id', data.investor_id?.toString() || '');
+
+console.log("Registration complete, token:", data.token.access);
+
+// Pass token to parent component
+if (onRegistrationSuccess) {
+  onRegistrationSuccess(data.token.access);
+}
 
     } catch (err: any) {
       console.error("Registration error:", err);
@@ -522,7 +627,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
       {/* Success Message */}
       {success && (
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
-          <p className="text-green-800 font-medium">✓ Registration successful! Please check your email to verify your account.</p>
+          <p className="text-green-800 font-medium">✓ Registration successful!</p>
         </div>
       )}
 
@@ -593,21 +698,46 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
               />
             </div>
 
-            {/* Email */}
+            {/* Email with Verification */}
             <div>
               <label className="text-lg lg-xl:text-md text-[#000A35] font-semibold mb-2 block flex items-center gap-2">
                 <Mail width={20} height={20} color="#B8922E" />
                 Email ID *
+                {isEmailVerified && (
+                  <CheckCircle width={20} height={20} color="#10B981" className="ml-2" />
+                )}
               </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                placeholder="your.email@example.com"
-                className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
-                required
-              />
+              <div className="flex flex-col md:flex-row gap-3">
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  placeholder="your.email@example.com"
+                  className="flex-1 border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
+                  required
+                  disabled={isEmailVerified}
+                />
+                <button
+                  type="button"
+                  onClick={handleVerifyEmail}
+                  disabled={isEmailVerified || isVerifyingEmail || !formData.email}
+                  className={`px-6 py-3 md:py-4 rounded-lg text-md font-medium transition-colors whitespace-nowrap ${
+                    isEmailVerified
+                      ? 'bg-green-500 text-white cursor-not-allowed'
+                      : isVerifyingEmail
+                      ? 'bg-gray-400 text-white cursor-not-allowed'
+                      : 'bg-[#B8922E] text-white hover:bg-[#A07F26]'
+                  }`}
+                >
+                  {isEmailVerified ? '✓ Verified' : isVerifyingEmail ? 'Verifying...' : 'Verify Email'}
+                </button>
+              </div>
+              {verificationSent && !isEmailVerified && (
+                <p className="text-sm text-blue-600 mt-2">
+                  Verification email sent. Please check your inbox and click the link.
+                </p>
+              )}
             </div>
 
             {/* Password */}
@@ -627,30 +757,22 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
               />
             </div>
 
-            {/* Mobile + OTP */}
+            {/* Mobile */}
             <div>
               <label className="lg-xl:text-md xl:text-lg text-[#000A35] font-semibold mb-2 block flex items-center gap-2">
                 <Phone width={20} height={20} color="#B8922E" />
                 Mobile Number *
               </label>
-              <div className="flex flex-col md:flex-row gap-3">
-                <input
-                  type="tel"
-                  name="mobile_number"
-                  value={formData.mobile_number}
-                  onChange={handleInputChange}
-                  placeholder="10-digit mobile number"
-                  maxLength={10}
-                  className="flex-1 border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
-                  required
-                />
-                <button
-                  type="button"
-                  className="px-6 py-3 md:py-4 bg-gray-200 text-gray-600 rounded-lg text-md font-medium hover:bg-gray-300 transition-colors"
-                >
-                  Send OTP
-                </button>
-              </div>
+              <input
+                type="tel"
+                name="mobile_number"
+                value={formData.mobile_number}
+                onChange={handleInputChange}
+                placeholder="10-digit mobile number"
+                maxLength={10}
+                className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
+                required
+              />
             </div>
 
             {/* Address */}
@@ -1035,21 +1157,46 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
               </label>
             </div>
 
-            {/* Email */}
+            {/* Email with Verification */}
             <div>
               <label className="text-lg font-semibold mb-2 block text-[#000A35] flex items-center gap-2">
                 <Mail width={20} height={20} color="#B8922E" />
                 Email ID *
+                {isEmailVerified && (
+                  <CheckCircle width={20} height={20} color="#10B981" className="ml-2" />
+                )}
               </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                placeholder="corporate@company.com"
-                className="w-full border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
-                required
-              />
+              <div className="flex flex-col md:flex-row gap-3">
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  placeholder="corporate@company.com"
+                  className="flex-1 border border-gray-300 bg-[#F9FAFB] rounded-lg px-4 py-3 md:py-4"
+                  required
+                  disabled={isEmailVerified}
+                />
+                <button
+                  type="button"
+                  onClick={handleVerifyEmail}
+                  disabled={isEmailVerified || isVerifyingEmail || !formData.email}
+                  className={`px-6 py-3 md:py-4 rounded-lg text-md font-medium transition-colors whitespace-nowrap ${
+                    isEmailVerified
+                      ? 'bg-green-500 text-white cursor-not-allowed'
+                      : isVerifyingEmail
+                      ? 'bg-gray-400 text-white cursor-not-allowed'
+                      : 'bg-[#B8922E] text-white hover:bg-[#A07F26]'
+                  }`}
+                >
+                  {isEmailVerified ? '✓ Verified' : isVerifyingEmail ? 'Verifying...' : 'Verify Email'}
+                </button>
+              </div>
+              {verificationSent && !isEmailVerified && (
+                <p className="text-sm text-blue-600 mt-2">
+                  Verification email sent. Please check your inbox and click the link.
+                </p>
+              )}
             </div>
 
             {/* Mobile Number */}
@@ -1387,13 +1534,23 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           </div>
         )}
 
-        {/* Submit */}
+        {/* Submit Button */}
         <button
           type="submit"
-          disabled={isLoading}
-          className="mt-10 w-full bg-[#C8A042] hover:bg-[#B8922E] text-white py-3 md:py-4 rounded-xl text-md font-medium transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+          disabled={isLoading || !isEmailVerified}
+          className={`mt-10 w-full py-3 md:py-4 rounded-xl text-md font-medium transition ${
+            !isEmailVerified
+              ? 'bg-gray-400 text-gray-700 cursor-not-allowed'
+              : isLoading
+              ? 'bg-gray-400 text-white cursor-not-allowed'
+              : 'bg-[#C8A042] hover:bg-[#B8922E] text-white'
+          }`}
         >
-          {isLoading ? "Processing..." : "Verify & Continue"}
+          {!isEmailVerified
+            ? 'Verify Email First'
+            : isLoading
+            ? 'Processing...'
+            : 'Verify & Continue'}
         </button>
 
         <p className="text-center text-xs text-gray-400 mt-4">

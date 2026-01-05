@@ -41,7 +41,11 @@ interface RazorpayOrder {
     amount: string;
     currency: string;
     order_id: string;
+    payment_id: number;
     circle: string;
+    circle_code: string;
+    membership_fee: string;
+    gst_amount: string;
     user_name: string;
     user_email: string;
     user_mobile: string;
@@ -120,6 +124,7 @@ export default function CircleAllocationForm() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [paymentProcessing, setPaymentProcessing] = useState(false);
+    const [notApproved, setNotApproved] = useState(false);
 
     useEffect(() => {
         fetchCircleAllocation();
@@ -138,6 +143,7 @@ export default function CircleAllocationForm() {
         try {
             setLoading(true);
             setError(null);
+            setNotApproved(false);
 
             const token = localStorage.getItem('access_token');
 
@@ -159,9 +165,19 @@ export default function CircleAllocationForm() {
                 }
             );
 
+            // Handle 403 Forbidden - Profile not approved
+            if (response.status === 403) {
+                const errorData = await response.json();
+                setNotApproved(true);
+                setError(errorData.message || "Your profile is pending admin approval. Please wait.");
+                setLoading(false);
+                return;
+            }
+
+            // Handle other error responses
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.detail || "Failed to fetch circle allocation data.");
+                throw new Error(errorData.detail || errorData.message || "Failed to fetch circle allocation data.");
             }
 
             const data: CircleAllocationData = await response.json();
@@ -228,7 +244,8 @@ export default function CircleAllocationForm() {
         );
 
         if (!response.ok) {
-            throw new Error("Payment verification failed");
+            const errorData = await response.json();
+            throw new Error(errorData.error || "Payment verification failed");
         }
 
         return await response.json();
@@ -251,10 +268,10 @@ export default function CircleAllocationForm() {
             // Step 2: Configure Razorpay options
             const options = {
                 key: order.key_id,
-                amount: parseFloat(order.amount) * 100, // Convert to paise
+                amount: order.amount, // Amount is already in paise from backend
                 currency: order.currency,
                 name: "OfferTub",
-                description: `${order.circle} Circle Membership`,
+                description: `${order.circle} Membership`,
                 order_id: order.order_id,
                 image: "https://your-logo-url.com/logo.png", // Update with your logo URL
                 
@@ -285,14 +302,15 @@ export default function CircleAllocationForm() {
                         // Show success message
                         alert(verificationResult.message || "Payment successful! Welcome to OfferTub.");
                         
-                        // Redirect to dashboard after 2 seconds
+                        // Redirect based on backend response
                         setTimeout(() => {
-                            window.location.href = allocationData.navigation.route || "/dashboard";
+                            const redirectUrl = verificationResult.navigation?.route || "/dashboard";
+                            window.location.href = redirectUrl;
                         }, 2000);
                     } catch (err: any) {
                         console.error("Verification error:", err);
                         setError(
-                            `Payment verification failed. Please contact support with Order ID: ${response.razorpay_order_id}`
+                            err.message || `Payment verification failed. Please contact support with Order ID: ${response.razorpay_order_id}`
                         );
                         setPaymentProcessing(false);
                     }
@@ -340,6 +358,33 @@ export default function CircleAllocationForm() {
                 <div className="flex flex-col items-center gap-4">
                     <Loader2 className="w-12 h-12 text-[#C8A042] animate-spin" />
                     <p className="text-gray-600">Loading your circle allocation...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Show pending approval state
+    if (notApproved) {
+        return (
+            <div className="w-full flex justify-center items-center min-h-screen p-4">
+                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 max-w-md">
+                    <div className="flex items-start gap-3">
+                        <AlertCircle className="w-6 h-6 text-yellow-600 flex-shrink-0" />
+                        <div>
+                            <h3 className="font-semibold text-yellow-900 mb-2">Pending Admin Approval</h3>
+                            <p className="text-yellow-700 text-sm mb-4">{error}</p>
+                            <button
+                                onClick={() => {
+                                    setError(null);
+                                    setNotApproved(false);
+                                    fetchCircleAllocation();
+                                }}
+                                className="px-4 py-2 bg-yellow-600 text-white rounded-lg text-sm font-medium hover:bg-yellow-700 transition-colors"
+                            >
+                                Check Again
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         );
@@ -508,16 +553,16 @@ export default function CircleAllocationForm() {
 
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
                                 {[
-                                    <CreditCard key="card" />,
-                                    <Wallet key="wallet" />,
-                                    <Building key="bank" />,
-                                    <FileText key="upi" />,
-                                ].map((icon, index) => (
+                                    { icon: <CreditCard />, label: "Credit/Debit Card" },
+                                    { icon: <Wallet />, label: "UPI" },
+                                    { icon: <Building />, label: "Net Banking" },
+                                    { icon: <FileText />, label: "Wallets" },
+                                ].map((method, index) => (
                                     <div
                                         key={index}
-                                        className="bg-gray-100 border border-gray-200 rounded-lg p-3 flex flex-col items-center justify-center hover:border-[#5B67CA] hover:bg-blue-50 transition-colors cursor-pointer"
+                                        className="bg-gray-100 border border-gray-200 rounded-lg p-3 flex flex-col items-center justify-center hover:border-[#5B67CA] hover:bg-blue-50 transition-colors"
                                     >
-                                        <div className="w-8 h-8 text-gray-500">{icon}</div>
+                                        <div className="w-8 h-8 text-gray-500">{method.icon}</div>
                                     </div>
                                 ))}
                             </div>

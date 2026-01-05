@@ -40,7 +40,7 @@ const Residential = () => {
   const fetchProperties = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://127.0.0.1:8000/api/Residential-project-list/", {
+      const response = await fetch("http://offertub-backend.caterhealth.in/api/Residential-project-list/", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

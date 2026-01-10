@@ -126,9 +126,9 @@ export const COMMON_FIELDS = {
     gridColumn: 'third',
     options: [
       { value: 'total-price-total-area', label: 'Total Price / Total Area' },
-      { value: 'price-super-built-up', label: 'Price / Super Built Up Area' },
-      { value: 'price-built-up', label: 'Price / Built Up Area' },
-      { value: 'price-carpet-area', label: 'Price / Carpet Area' }
+      { value: 'price-super-built-up', label: 'Total Price / Super Built Up Area' },
+      { value: 'price-built-up', label: 'Total Price / Built Up Area' },
+      { value: 'price-carpet-area', label: 'Total Price / Carpet Area' }
     ]
   } as FieldConfig,
 

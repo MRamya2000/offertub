@@ -1,38 +1,38 @@
 import React, { useState } from 'react';
 import { Upload, Eye, Save, Building2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import BasicPropertyInformation from '../components/Uploadnewpropertytabs/Basicpropertyinformation';
 import PropertySpecifications from '../components/Uploadnewpropertytabs/propertyspecifications';
 import PropertyPlacementOptions from '../components/Uploadnewpropertytabs/propertyplacementoptions';
 import EarlyBirdOffer from '../components/Uploadnewpropertytabs/Earlybirdofferstab';
 import GuaranteedReturnPlan from '../components/Uploadnewpropertytabs/Guaranteedreturnplan';
 
+// API Services
+import { 
+    createResidentialProperty, 
+    createCommercialProperty,
+    createFarmlandProperty,
+    mapFormDataToApiRequest
+} from '../services/propertyApi.service';
+
 interface Configuration {
     id: string;
-    // Common fields
     name: string;
     priceFrom: number;
     priceTo: number;
     availableUnits: number;
     pricePerUnit: number;
-    
-    // Residential specific
     bedrooms?: number;
     bathrooms?: number;
     superBuiltUpArea?: number;
     builtUpArea?: number;
     carpetArea?: number;
-    
-    // Commercial specific
     totalArea?: number;
     frontage?: number;
-    
-    // Farmlands specific
     plotSizeAcres?: number;
     soilType?: string;
     waterAvailability?: string;
     pricePerAcre?: number;
-    
-    // Industrial specific
     plotSizeSqft?: number;
     powerLoadKW?: number;
     permittedUses?: string;
@@ -40,7 +40,6 @@ interface Configuration {
 }
 
 interface PropertyFormData {
-    // Basic Property Information - Common fields
     propertyName: string;
     propertyType: string;
     developerName: string;
@@ -55,34 +54,22 @@ interface PropertyFormData {
     latitude: string;
     longitude: string;
     googleMapsLink: string;
-
-    // Basic Property Information - New common fields
     landOwnershipType: string;
     totalLandArea: string;
     projectStage: string;
     approvalsStatus: string;
-
-    // Residential specific - Basic Info
     utilitiesElectricity: boolean;
     utilitiesWater: boolean;
     utilitiesDrainage: boolean;
     utilitiesRoadAccess: boolean;
-
-    // Commercial specific - Basic Info
     zoningType: string;
     permittedUses: string[];
     fsifarAllowed: string;
-
-    // Farmlands specific - Basic Info
     soilType: string;
     waterSource: string;
     currentUsage: string;
-
-    // Industrial specific - Basic Info
     industrialLandType: string;
     permittedIndustrialUses: string;
-
-    // Property Specifications - Residential (existing)
     totalTowers: string;
     totalFloors: string;
     totalUnits: string;
@@ -92,36 +79,24 @@ interface PropertyFormData {
     amenities: string[];
     parkingRatio: string;
     constructionMaterial: string;
-
-    // Property Specifications - Commercial
     totalPlotCount: string;
     plotSizeRange: string;
     roadWidth: string;
     expectedRentalYield: string;
     cornerSignalProximity: string;
-
-    // Property Specifications - Farmlands
     boreDepthYield: string;
     irrigationSetup: string;
     fencingStatus: string;
     cropSuitability: string;
     agriApprovalsStatus: string;
-
-    // Property Specifications - Industrial
     powerLoadAvailability: string;
     waterSupplyProvision: string;
     fireNocStatus: string;
     pollutionControlStage: string;
     internalRoadWidth: string;
-
-    // ============================================
-    // NEW: Dynamic Specifications Storage
-    // ============================================
     specifications: {
         [key: string]: any;
     };
-
-    // Placement Options
     generalSearch: boolean;
     preLaunch: boolean;
     otExclusive: boolean;
@@ -129,16 +104,12 @@ interface PropertyFormData {
     grSchemes: boolean;
     syndicateCoInvest: boolean;
     timeBoundOffers: boolean;
-
-    // Early Bird Offer
     earlyBirdEnabled: boolean;
     offerStartDate: string;
     offerEndDate: string;
     earlyBirdDescription: string;
     earlyBirdPrice: string;
     postEarlyBirdPrice: string;
-
-    // Guaranteed Return
     guaranteedReturnEnabled: boolean;
     lockInPeriod: string;
     lockInPeriodUnit: string;
@@ -147,13 +118,18 @@ interface PropertyFormData {
     termsConditions: string;
     guaranteeProvider: string;
     guaranteeCertificate: File | null;
-
     configurations: Configuration[];
 }
 
 const UploadNewProperty: React.FC = () => {
+    const navigate = useNavigate();
+    
+    // Loading and Error States
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
     const [formData, setFormData] = useState<PropertyFormData>({
-        // Basic Property Information - Common
         propertyName: '',
         propertyType: '',
         developerName: '',
@@ -168,34 +144,22 @@ const UploadNewProperty: React.FC = () => {
         latitude: '',
         longitude: '',
         googleMapsLink: '',
-
-        // Basic Property Information - New common fields
         landOwnershipType: '',
         totalLandArea: '',
         projectStage: '',
         approvalsStatus: '',
-
-        // Residential specific - Basic Info
         utilitiesElectricity: false,
         utilitiesWater: false,
         utilitiesDrainage: false,
         utilitiesRoadAccess: false,
-
-        // Commercial specific - Basic Info
         zoningType: '',
         permittedUses: [],
         fsifarAllowed: '',
-
-        // Farmlands specific - Basic Info
         soilType: '',
         waterSource: '',
         currentUsage: '',
-
-        // Industrial specific - Basic Info
         industrialLandType: '',
         permittedIndustrialUses: '',
-
-        // Property Specifications - Residential
         totalTowers: '',
         totalFloors: '',
         totalUnits: '',
@@ -205,32 +169,22 @@ const UploadNewProperty: React.FC = () => {
         amenities: [],
         parkingRatio: '',
         constructionMaterial: '',
-
-        // Property Specifications - Commercial
         totalPlotCount: '',
         plotSizeRange: '',
         roadWidth: '',
         expectedRentalYield: '',
         cornerSignalProximity: '',
-
-        // Property Specifications - Farmlands
         boreDepthYield: '',
         irrigationSetup: '',
         fencingStatus: '',
         cropSuitability: '',
         agriApprovalsStatus: '',
-
-        // Property Specifications - Industrial
         powerLoadAvailability: '',
         waterSupplyProvision: '',
         fireNocStatus: '',
         pollutionControlStage: '',
         internalRoadWidth: '',
-
-        // NEW: Dynamic specifications storage
         specifications: {},
-
-        // Placement Options
         generalSearch: true,
         preLaunch: false,
         otExclusive: false,
@@ -238,16 +192,12 @@ const UploadNewProperty: React.FC = () => {
         grSchemes: false,
         syndicateCoInvest: false,
         timeBoundOffers: false,
-
-        // Early Bird Offer
         earlyBirdEnabled: false,
         offerStartDate: '',
         offerEndDate: '',
         earlyBirdDescription: '',
         earlyBirdPrice: '',
         postEarlyBirdPrice: '',
-
-        // Guaranteed Return
         guaranteedReturnEnabled: false,
         lockInPeriod: '',
         lockInPeriodUnit: 'Years',
@@ -256,7 +206,6 @@ const UploadNewProperty: React.FC = () => {
         termsConditions: '',
         guaranteeProvider: '',
         guaranteeCertificate: null,
-
         configurations: []
     });
 
@@ -268,9 +217,9 @@ const UploadNewProperty: React.FC = () => {
 
     const STYLES = {
         button: {
-            primary: "flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#C69A31] rounded-lg shadow-sm",
-            secondary: "flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#C69A31] border border-[#C69A31] rounded-lg hover:bg-yellow-100 transition-colors",
-            outline: "flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#000A35] bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            primary: "flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#C69A31] rounded-lg shadow-sm hover:bg-yellow-600 disabled:opacity-50 disabled:cursor-not-allowed",
+            secondary: "flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#C69A31] border border-[#C69A31] rounded-lg hover:bg-yellow-100 transition-colors disabled:opacity-50",
+            outline: "flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#000A35] bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
         }
     };
 
@@ -278,7 +227,6 @@ const UploadNewProperty: React.FC = () => {
         setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
     };
 
-    // UPDATED: Now accepts string field names for flexibility
     const handleInputChange = (field: string, value: any) => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
@@ -301,8 +249,119 @@ const UploadNewProperty: React.FC = () => {
         }
     };
 
+    // ============================================
+    // API INTEGRATION - Save/Publish Property
+    // ============================================
+
+    const validateForm = (): boolean => {
+        // Basic validation
+        if (!formData.propertyName) {
+            setError('Property name is required');
+            return false;
+        }
+        if (!formData.propertyType) {
+            setError('Property type is required');
+            return false;
+        }
+        if (!formData.developerName) {
+            setError('Developer name is required');
+            return false;
+        }
+        return true;
+    };
+
+    const handleSaveProperty = async (isDraft: boolean = false) => {
+        try {
+            setIsLoading(true);
+            setError(null);
+            setSuccessMessage(null);
+
+            // Validate form
+            if (!validateForm()) {
+                setIsLoading(false);
+                return;
+            }
+
+            // Determine property type
+            const propertyType = formData.propertyType.toLowerCase() as 'residential' | 'commercial' | 'farmland';
+
+            // Map form data to API format
+            const apiData = mapFormDataToApiRequest(formData, propertyType);
+
+            // Call appropriate API based on property type
+            let response;
+            if (propertyType === 'residential') {
+                response = await createResidentialProperty(apiData as any);
+            } else if (propertyType === 'commercial') {
+                response = await createCommercialProperty(apiData as any);
+            } else if (propertyType === 'farmland') {
+                response = await createFarmlandProperty(apiData as any);
+            }
+
+            // Success
+            setSuccessMessage(isDraft ? 'Property saved as draft!' : 'Property published successfully!');
+            
+            // Show success message for 2 seconds then redirect
+            setTimeout(() => {
+                navigate('/properties'); // Adjust route as needed
+            }, 2000);
+
+        } catch (err: any) {
+            console.error('Error saving property:', err);
+            setError(err.message || 'Failed to save property. Please try again.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleSaveAsDraft = () => {
+        handleSaveProperty(true);
+    };
+
+    const handlePublish = () => {
+        handleSaveProperty(false);
+    };
+
     return (
         <div className="flex min-h-screen bg-gray-100">
+            {/* Loading Overlay */}
+            {isLoading && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg p-8 flex flex-col items-center gap-4">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#C69A31]"></div>
+                        <p className="text-gray-700 font-medium">Saving property...</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Success Message */}
+            {successMessage && (
+                <div className="fixed top-4 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    {successMessage}
+                </div>
+            )}
+
+            {/* Error Message */}
+            {error && (
+                <div className="fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    <div>
+                        <p className="font-semibold">Error</p>
+                        <p className="text-sm">{error}</p>
+                    </div>
+                    <button onClick={() => setError(null)} className="ml-4">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            )}
+
             {/* Main Content Area */}
             <div className="flex-1 ml-60">
                 {/* Header */}
@@ -310,7 +369,10 @@ const UploadNewProperty: React.FC = () => {
                     <div className="px-8 py-6">
                         <div className="flex items-center justify-between">
                             <div className="flex gap-1">
-                                <button className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+                                <button 
+                                    className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+                                    onClick={() => navigate('/dashboard')}
+                                >
                                     <span className="text-base">←</span>
                                     <span className="border-r border-gray-400 pr-4">Back to Dashboard</span>
                                 </button>
@@ -324,17 +386,25 @@ const UploadNewProperty: React.FC = () => {
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <button className={STYLES.button.outline}>
+                                <button 
+                                    className={STYLES.button.outline}
+                                    onClick={handleSaveAsDraft}
+                                    disabled={isLoading}
+                                >
                                     <Save className="w-4 h-4" color="#000A35" />
                                     <span>Save as Draft</span>
                                 </button>
 
-                                <button className={STYLES.button.secondary}>
+                                <button className={STYLES.button.secondary} disabled={isLoading}>
                                     <Eye className="w-4 h-4" color='#C69A31' />
                                     <span>Preview</span>
                                 </button>
 
-                                <button className={STYLES.button.primary}>
+                                <button 
+                                    className={STYLES.button.primary}
+                                    onClick={handlePublish}
+                                    disabled={isLoading}
+                                >
                                     <Upload className="w-4 h-4" />
                                     <span>Publish</span>
                                 </button>
@@ -357,7 +427,6 @@ const UploadNewProperty: React.FC = () => {
                         <h1 className="text-3xl font-bold text-[#000A35] mb-2">Upload New Property</h1>
                         <p className="text-sm text-gray-500 mb-8">Fill in the comprehensive details to create a property listing</p>
 
-                        {/* Basic Property Information */}
                         <BasicPropertyInformation
                             formData={formData}
                             isExpanded={expandedSections.basicInfo}
@@ -365,7 +434,6 @@ const UploadNewProperty: React.FC = () => {
                             onInputChange={handleInputChange}
                         />
 
-                        {/* Property Specifications - UPDATED PROPS */}
                         <PropertySpecifications
                             formData={{
                                 propertyType: formData.propertyType,
@@ -379,7 +447,6 @@ const UploadNewProperty: React.FC = () => {
                             onAddConfiguration={addConfiguration}
                         />
 
-                        {/* Property Placement Options */}
                         <PropertyPlacementOptions
                             formData={formData}
                             isExpanded={expandedSections.placement}
@@ -387,20 +454,17 @@ const UploadNewProperty: React.FC = () => {
                             onInputChange={handleInputChange}
                         />
 
-                        {/* Early Bird Offer */}
                         <EarlyBirdOffer
                             formData={formData}
                             onInputChange={handleInputChange}
                         />
 
-                        {/* Guaranteed Return Plan */}
                         <GuaranteedReturnPlan
                             formData={formData}
                             onInputChange={handleInputChange}
                             onFileUpload={handleFileUpload}
                         />
 
-                        {/* Last saved */}
                         <div className="text-right text-xs text-gray-400 mt-6 mb-8">
                             Last saved: 2 minutes ago
                         </div>
@@ -410,17 +474,28 @@ const UploadNewProperty: React.FC = () => {
                 {/* Bottom Actions Bar */}
                 <div className="fixed bottom-0 right-0 left-64 bg-white border-t border-gray-200 shadow-lg z-30">
                     <div className="flex items-center justify-between px-8 py-4">
-                        <button className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        <button 
+                            className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                            onClick={handleSaveAsDraft}
+                            disabled={isLoading}
+                        >
                             <Building2 className="w-4 h-4" />
                             <span>Save as Draft</span>
                         </button>
 
                         <div className="flex items-center gap-3">
-                            <button className="px-6 py-2.5 text-sm font-semibold text-[#C69A31]  border border-[#C69A31] rounded-lg hover:bg-yellow-100 transition-colors">
+                            <button 
+                                className="px-6 py-2.5 text-sm font-semibold text-[#C69A31] border border-[#C69A31] rounded-lg hover:bg-yellow-100 transition-colors disabled:opacity-50"
+                                disabled={isLoading}
+                            >
                                 Submit for Review
                             </button>
 
-                            <button className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#C69A31] rounded-lg hover:bg-yellow-700 shadow-sm transition-all">
+                            <button 
+                                className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#C69A31] rounded-lg hover:bg-yellow-700 shadow-sm transition-all disabled:opacity-50"
+                                onClick={handlePublish}
+                                disabled={isLoading}
+                            >
                                 <Upload className="w-4 h-4" />
                                 <span>Publish Immediately</span>
                             </button>

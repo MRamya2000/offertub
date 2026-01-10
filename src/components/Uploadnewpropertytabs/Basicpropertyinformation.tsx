@@ -206,14 +206,6 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
 
     const propertyTypeOptions = getPropertyTypeOptions();
 
-    const handleMultiSelectChange = (field: keyof PropertyFormData, value: string) => {
-        const currentValues = formData[field] as string[];
-        const newValues = currentValues.includes(value)
-            ? currentValues.filter(v => v !== value)
-            : [...currentValues, value];
-        onInputChange(field, newValues);
-    };
-
     // Check if RERA is mandatory for current property type
     const isReraMandatory = formData.propertyType === 'Residential' || formData.propertyType === 'Commercial';
 
@@ -287,7 +279,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     }}
                                 >
                                     <option value="">Select Property Category</option>
-                                    {FIELD_OPTIONS.propertyType.map((opt) => (
+                                    {FIELD_OPTIONS.propertyType.map((opt: { value: string; label: string }) => (
                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                                     ))}
                                 </select>
@@ -452,7 +444,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                         }}
                                     >
                                         <option value="">Select City</option>
-                                        {FIELD_OPTIONS.city.map((opt) => (
+                                        {FIELD_OPTIONS.city.map((opt: { value: string; label: string }) => (
                                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                                         ))}
                                     </select>
@@ -480,7 +472,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                         }}
                                     >
                                         <option value="">Select State</option>
-                                        {FIELD_OPTIONS.state.map((opt) => (
+                                        {FIELD_OPTIONS.state.map((opt: { value: string; label: string }) => (
                                             <option key={opt.value} value={opt.value}>{opt.label}</option>
                                         ))}
                                     </select>

@@ -54,6 +54,7 @@ interface PropertyFormData {
     landmark: string;
     latitude: string;
     longitude: string;
+    googleMapsLink: string;
 
     // Basic Property Information - New common fields
     landOwnershipType: string;
@@ -113,6 +114,13 @@ interface PropertyFormData {
     pollutionControlStage: string;
     internalRoadWidth: string;
 
+    // ============================================
+    // NEW: Dynamic Specifications Storage
+    // ============================================
+    specifications: {
+        [key: string]: any;
+    };
+
     // Placement Options
     generalSearch: boolean;
     preLaunch: boolean;
@@ -159,6 +167,7 @@ const UploadNewProperty: React.FC = () => {
         landmark: '',
         latitude: '',
         longitude: '',
+        googleMapsLink: '',
 
         // Basic Property Information - New common fields
         landOwnershipType: '',
@@ -218,6 +227,9 @@ const UploadNewProperty: React.FC = () => {
         pollutionControlStage: '',
         internalRoadWidth: '',
 
+        // NEW: Dynamic specifications storage
+        specifications: {},
+
         // Placement Options
         generalSearch: true,
         preLaunch: false,
@@ -266,7 +278,8 @@ const UploadNewProperty: React.FC = () => {
         setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
     };
 
-    const handleInputChange = (field: keyof PropertyFormData, value: any) => {
+    // UPDATED: Now accepts string field names for flexibility
+    const handleInputChange = (field: string, value: any) => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
 
@@ -352,9 +365,14 @@ const UploadNewProperty: React.FC = () => {
                             onInputChange={handleInputChange}
                         />
 
-                        {/* Property Specifications */}
+                        {/* Property Specifications - UPDATED PROPS */}
                         <PropertySpecifications
-                            formData={formData}
+                            formData={{
+                                propertyType: formData.propertyType,
+                                propertyCategory: formData.propertyCategory,
+                                specifications: formData.specifications,
+                                configurations: formData.configurations
+                            }}
                             isExpanded={expandedSections.specifications}
                             onToggle={() => toggleSection('specifications')}
                             onInputChange={handleInputChange}

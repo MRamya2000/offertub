@@ -1,8 +1,37 @@
-// ========================================
-// COMPLETE PROPERTY FIELDS CONFIGURATION
-// ========================================
-// ALL 21 property types across 4 categories
-// Residential: 7 types | Commercial: 6 types | Plot/Farmlands: 4 types | Industrial: 5 types
+// Field configurations for each property type
+
+export interface Configuration {
+  id: string;
+  // Common fields
+  name: string;
+  priceFrom: number;
+  priceTo: number;
+  availableUnits: number;
+  pricePerUnit: number;
+
+  // Residential specific
+  bedrooms?: number;
+  bathrooms?: number;
+  superBuiltUpArea?: number;
+  builtUpArea?: number;
+  carpetArea?: number;
+
+  // Commercial specific
+  totalArea?: number;
+  frontage?: number;
+
+  // Farmlands specific
+  plotSizeAcres?: number;
+  soilType?: string;
+  waterAvailability?: string;
+  pricePerAcre?: number;
+
+  // Industrial specific
+  plotSizeSqft?: number;
+  powerLoadKW?: number;
+  permittedUses?: string;
+  pricePerSqft?: number;
+}
 
 export interface FieldConfig {
   name: string;
@@ -41,142 +70,17 @@ export const COMMON_FIELDS = {
     gridColumn: 'third'
   } as FieldConfig,
 
-  // Area Fields
-  totalLandArea: {
-    name: 'totalLandArea',
-    label: 'Total Land Area',
-    type: 'number',
-    placeholder: 'e.g., 20',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' },
-      { value: 'Acres', label: 'Acres' }
-    ],
-    gridColumn: 'third'
-  } as FieldConfig,
-
-  totalSuperBuiltUpArea: {
-    name: 'totalSuperBuiltUpArea',
-    label: 'Total Super Built Up Area',
-    type: 'number',
-    placeholder: 'e.g., 20',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
-    ],
-    gridColumn: 'third'
-  } as FieldConfig,
-
-  totalBuiltUpArea: {
-    name: 'totalBuiltUpArea',
-    label: 'Total Built Up Area',
-    type: 'number',
-    placeholder: 'e.g., 20',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
-    ],
-    gridColumn: 'third'
-  } as FieldConfig,
-
-  totalCarpetArea: {
-    name: 'totalCarpetArea',
-    label: 'Total Carpet Area',
-    type: 'number',
-    placeholder: 'e.g., 20',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
-    ],
-    gridColumn: 'third'
-  } as FieldConfig,
-
   // Price Fields
   totalPrice: {
     name: 'totalPrice',
     label: 'Total Price',
-    type: 'number',
-    placeholder: 'Enter',
-    required: true,
-    gridColumn: 'third'
-  } as FieldConfig,
-
-  pricePerSqFt: {
-    name: 'pricePerSqFt',
-    label: 'Price per Sq Ft',
-    type: 'number',
-    placeholder: 'Auto-calculated or enter manually',
-    required: false,
-    gridColumn: 'third'
-  } as FieldConfig,
-
-  priceCalculation: {
-    name: 'priceCalculation',
-    label: 'Price Calculation',
     type: 'select',
     required: true,
     gridColumn: 'third',
     options: [
-      { value: 'total-price-total-area', label: 'Total Price / Total Area' },
-      { value: 'price-super-built-up', label: 'Total Price / Super Built Up Area' },
-      { value: 'price-built-up', label: 'Total Price / Built Up Area' },
-      { value: 'price-carpet-area', label: 'Total Price / Carpet Area' }
-    ]
-  } as FieldConfig,
-
-  // Unit Configuration Fields
-  numberOfBedrooms: {
-    name: 'numberOfBedrooms',
-    label: 'Number of Bedrooms',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '0', label: '0 (Studio)' },
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4', label: '4' },
-      { value: '5', label: '5' },
-      { value: '6+', label: '6+' }
-    ]
-  } as FieldConfig,
-
-  numberOfBathrooms: {
-    name: 'numberOfBathrooms',
-    label: 'Number of Bathrooms',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4', label: '4' },
-      { value: '5+', label: '5+' }
-    ]
-  } as FieldConfig,
-
-  numberOfBalconies: {
-    name: 'numberOfBalconies',
-    label: 'Number of Balconies',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '0', label: '0' },
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4+', label: '4+' }
+      { value: 'select-price-onwards', label: 'Select Price Onwards' },
+      { value: 'price-range', label: 'Price Range' },
+      { value: 'fixed-price', label: 'Fixed Price' }
     ]
   } as FieldConfig,
 
@@ -188,21 +92,10 @@ export const COMMON_FIELDS = {
     required: true,
     gridColumn: 'third',
     options: [
-      { value: 'pre-launch', label: 'Pre-Launch' },
       { value: 'under-construction', label: 'Under Construction' },
-      { value: 'nearing-possession', label: 'Nearing Possession' },
       { value: 'ready-to-move', label: 'Ready to Move' },
-      { value: 'completed', label: 'Completed (For resale / operational assets)' }
+      { value: 'under-renovation', label: 'Under Renovation' }
     ]
-  } as FieldConfig,
-
-  possessionDate: {
-    name: 'possessionDate',
-    label: 'Possession Date',
-    type: 'date',
-    placeholder: 'mm/dd/yyyy',
-    required: true,
-    gridColumn: 'third'
   } as FieldConfig,
 
   launchDate: {
@@ -212,35 +105,6 @@ export const COMMON_FIELDS = {
     placeholder: 'mm/dd/yyyy',
     required: true,
     gridColumn: 'third'
-  } as FieldConfig,
-
-  // Type-specific common fields
-  totalFloors: {
-    name: 'totalFloors',
-    label: 'Total Floors',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4', label: '4' },
-      { value: '5+', label: '5+' }
-    ]
-  } as FieldConfig,
-
-  furnishing: {
-    name: 'furnishing',
-    label: 'Furnishing',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'furnished', label: 'Furnished' },
-      { value: 'semi-furnished', label: 'Semi-furnished' },
-      { value: 'un-furnished', label: 'Un-furnished' }
-    ]
   } as FieldConfig,
 
   washrooms: {
@@ -260,289 +124,51 @@ export const COMMON_FIELDS = {
 };
 
 // ========================================
-// RESIDENTIAL CONFIGURATION (7 Types)
-// ========================================
-
-export const RESIDENTIAL_CONFIG: CategoryConfig = {
-  'Apartment/Flat': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
-      COMMON_FIELDS.totalBuiltUpArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      {
-        name: 'typeOfApartment',
-        label: 'Type of Apartment',
-        type: 'select',
-        required: true,
-        gridColumn: 'third',
-        options: [
-          { value: 'studio', label: 'Studio' },
-          { value: '1bhk', label: '1 BHK' },
-          { value: '2bhk', label: '2 BHK' },
-          { value: '3bhk', label: '3 BHK' },
-          { value: '4bhk', label: '4 BHK' },
-          { value: '5bhk', label: '5 BHK' },
-          { value: '5bhk+', label: '5 BHK+' }
-        ]
-      },
-      COMMON_FIELDS.numberOfBedrooms,
-      COMMON_FIELDS.numberOfBathrooms,
-      COMMON_FIELDS.numberOfBalconies,
-      {
-        name: 'totalTowersBlocks',
-        label: 'Total Towers / Blocks',
-        type: 'number',
-        placeholder: 'e.g., 5',
-        required: true,
-        gridColumn: 'third'
-      },
-      {
-        name: 'totalFloorsPerTower',
-        label: 'Total Floors per Tower',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      },
-      {
-        name: 'totalUnitsInProject',
-        label: 'Total Units in Project',
-        type: 'number',
-        placeholder: 'e.g., 500',
-        required: true,
-        gridColumn: 'third'
-      },
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate
-    ]
-  },
-
-  'Villa': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
-      COMMON_FIELDS.totalBuiltUpArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      {
-        name: 'totalUnitsVillasHouses',
-        label: 'Total Units (Villas / Houses)',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      },
-      COMMON_FIELDS.numberOfBedrooms,
-      COMMON_FIELDS.numberOfBathrooms,
-      COMMON_FIELDS.numberOfBalconies,
-      COMMON_FIELDS.totalFloors,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate
-    ]
-  },
-
-  'Independent House': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
-      COMMON_FIELDS.totalBuiltUpArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      COMMON_FIELDS.numberOfBedrooms,
-      COMMON_FIELDS.numberOfBathrooms,
-      COMMON_FIELDS.numberOfBalconies,
-      COMMON_FIELDS.totalFloors,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate
-    ]
-  },
-
-  'Row House/Town House': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalBuiltUpArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      {
-        name: 'totalUnitsTownhouse',
-        label: 'Total Units (Townhouse)',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      },
-      {
-        name: 'totalUnitsInProject',
-        label: 'Total Units in Project',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      },
-      {
-        name: 'terraceArea',
-        label: 'Terrace Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        gridColumn: 'third'
-      },
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate
-    ]
-  },
-
-  'Studio Apartment': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalBuiltUpArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      {
-        name: 'totalUnits',
-        label: 'Total Units',
-        type: 'number',
-        placeholder: 'e.g., 50',
-        required: true,
-        gridColumn: 'third'
-      },
-      COMMON_FIELDS.numberOfBedrooms,
-      COMMON_FIELDS.numberOfBathrooms,
-      COMMON_FIELDS.numberOfBalconies,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate,
-      COMMON_FIELDS.furnishing
-    ]
-  },
-
-  'Penthouse': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
-      COMMON_FIELDS.totalBuiltUpArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      COMMON_FIELDS.furnishing,
-      COMMON_FIELDS.numberOfBedrooms,
-      COMMON_FIELDS.numberOfBathrooms,
-      COMMON_FIELDS.numberOfBalconies,
-      {
-        name: 'totalUnitsInProject',
-        label: 'Total Units in Project',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      },
-      {
-        name: 'terraceArea',
-        label: 'Terrace Area',
-        type: 'number',
-        placeholder: 'e.g., 500',
-        required: true,
-        unit: 'Sq Ft',
-        gridColumn: 'third'
-      },
-      {
-        name: 'duplexTriplex',
-        label: 'Duplex/Triplex',
-        type: 'select',
-        required: true,
-        gridColumn: 'third',
-        options: [
-          { value: 'duplex', label: 'Duplex' },
-          { value: 'triplex', label: 'Triplex' },
-          { value: 'single-level', label: 'Single Level' }
-        ]
-      },
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.launchDate,
-      COMMON_FIELDS.possessionDate
-    ]
-  },
-
-  'Serviced Apartment': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
-      COMMON_FIELDS.totalBuiltUpArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      COMMON_FIELDS.furnishing,
-      COMMON_FIELDS.numberOfBedrooms,
-      COMMON_FIELDS.numberOfBathrooms,
-      COMMON_FIELDS.numberOfBalconies,
-      {
-        name: 'totalUnitsServicedApartments',
-        label: 'Total Units (Serviced Apartments)',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      },
-      {
-        name: 'leaseDuration',
-        label: 'Lease Duration',
-        type: 'text',
-        placeholder: 'e.g., 11 months',
-        required: false,
-        gridColumn: 'third'
-      },
-      {
-        name: 'operatorName',
-        label: 'Operator Name',
-        type: 'text',
-        placeholder: 'Enter operator name',
-        required: false,
-        gridColumn: 'third'
-      },
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.launchDate,
-      COMMON_FIELDS.possessionDate
-    ]
-  }
-};
-
-// ========================================
-// COMMERCIAL CONFIGURATION (6 Types)
+// COMMERCIAL CONFIGURATION (3 Types Only)
 // ========================================
 
 const COMMERCIAL_RETAIL_BASE = [
   COMMON_FIELDS.surveyNo,
-  COMMON_FIELDS.totalLandArea,
-  COMMON_FIELDS.totalCarpetArea,
-  COMMON_FIELDS.totalBuiltUpArea,
+  {
+    name: 'totalLandArea',
+    label: 'Total Land Area',
+    type: 'number',
+    placeholder: 'e.g., 20',
+    required: true,
+    unit: 'Sq Ft',
+    unitOptions: [
+      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Sq M', label: 'Sq M' },
+      { value: 'Acres', label: 'Acres' }
+    ],
+    gridColumn: 'third'
+  } as FieldConfig,
+  {
+    name: 'totalCarpetArea',
+    label: 'Total Carpet Area',
+    type: 'number',
+    placeholder: 'e.g., 20',
+    required: true,
+    unit: 'Sq Ft',
+    unitOptions: [
+      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Sq M', label: 'Sq M' }
+    ],
+    gridColumn: 'third'
+  } as FieldConfig,
+  {
+    name: 'totalBuiltUpArea',
+    label: 'Total Built Up Area',
+    type: 'number',
+    placeholder: 'e.g., 20',
+    required: true,
+    unit: 'Sq Ft',
+    unitOptions: [
+      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Sq M', label: 'Sq M' }
+    ],
+    gridColumn: 'third'
+  } as FieldConfig,
   {
     name: 'shopLocatedInside',
     label: 'Shop Located Inside',
@@ -572,7 +198,7 @@ const COMMERCIAL_RETAIL_BASE = [
     name: 'ceilingHeight',
     label: 'Ceiling Height',
     type: 'number',
-    placeholder: 'e.g., 12',
+    placeholder: 'e.g., 20',
     required: true,
     unit: 'Ft',
     gridColumn: 'third'
@@ -607,9 +233,10 @@ const COMMERCIAL_RETAIL_BASE = [
     required: true,
     gridColumn: 'third',
     options: [
-      { value: 'corner', label: 'Corner' },
       { value: 'main-road', label: 'Main Road' },
-      { value: 'side-lane', label: 'Side Lane' }
+      { value: 'corner', label: 'Corner Property' },
+      { value: 'inside-complex', label: 'Inside Complex' },
+      { value: 'market-area', label: 'Market Area' }
     ]
   } as FieldConfig,
   {
@@ -619,9 +246,12 @@ const COMMERCIAL_RETAIL_BASE = [
     required: true,
     gridColumn: 'third',
     options: [
-      { value: 'dedicated', label: 'Dedicated' },
-      { value: 'shared', label: 'Shared' },
-      { value: 'none', label: 'None' }
+      { value: 'open-parking', label: 'Open Parking' },
+      { value: 'covered-parking', label: 'Covered Parking' },
+      { value: 'podium-parking', label: 'Podium Parking' },
+      { value: 'mechanical-parking', label: 'Mechanical Parking' },
+      { value: 'visitor-parking', label: 'Visitor Parking' },
+      { value: 'none', label: 'No Parking' }
     ]
   } as FieldConfig,
   {
@@ -654,10 +284,10 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
     fields: [
       COMMON_FIELDS.surveyNo,
       {
-        name: 'totalCarpetAreaOffice',
+        name: 'totalCarpetArea',
         label: 'Total Carpet Area',
         type: 'number',
-        placeholder: 'e.g., 2000',
+        placeholder: 'e.g., 20',
         required: true,
         unit: 'Sq Ft',
         unitOptions: [
@@ -667,10 +297,10 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       },
       {
-        name: 'totalSuperBuiltUpAreaOffice',
+        name: 'totalSuperBuiltUpArea',
         label: 'Total Super Built Up Area',
         type: 'number',
-        placeholder: 'e.g., 2500',
+        placeholder: 'e.g., 20',
         required: true,
         unit: 'Sq Ft',
         unitOptions: [
@@ -687,11 +317,17 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third',
         options: [
           { value: 'ready-to-move', label: 'Ready to move in Office Space' },
-          { value: 'bare-shell', label: 'Bare Shell Office space' }
+          { value: 'bare-shell', label: 'Bare Shell Office space' },
+          { value: 'coworking', label: 'Co Working Spaces' }
         ]
-      },
+      }
+    ]
+  },
+
+  // Office Space - Ready to Move In (conditional fields based on typeOfOffice)
+  'Office Space-ready-to-move': {
+    fields: [
       COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.washrooms,
       {
         name: 'totalOfficeUnits',
         label: 'Total Office Units',
@@ -701,7 +337,7 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       },
       {
-        name: 'totalFloorsOffice',
+        name: 'totalFloors',
         label: 'Total Floors',
         type: 'number',
         placeholder: 'Enter',
@@ -746,6 +382,7 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
           { value: '4+', label: '4+' }
         ]
       },
+      COMMON_FIELDS.washrooms,
       {
         name: 'conferenceRoom',
         label: 'Conference Room',
@@ -775,21 +412,24 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'dry', label: 'Dry' },
-          { value: 'wet', label: 'Wet' },
-          { value: 'none', label: 'None' }
+          { value: 'dry', label: 'Dry pantry' },
+          { value: 'wet', label: 'Wet Pantry' },
+          { value: 'cafeteria', label: 'Cafeteria' },
+          { value: 'shared', label: 'Shared Pantry' },
+          { value: 'none', label: 'No Pantry' }
         ]
       },
       {
-        name: 'furnishingOffice',
+        name: 'furnishing',
         label: 'Furnishing',
         type: 'select',
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'furnished', label: 'Furnished' },
+          { value: 'fully-furnished', label: 'Fully Furnished' },
           { value: 'semi-furnished', label: 'Semi-furnished' },
-          { value: 'un-furnished', label: 'Un-furnished' }
+          { value: 'bare-shell', label: 'Bare Shell' },
+          { value: 'warm-shell', label: 'Warm Shell' }
         ]
       },
       {
@@ -815,7 +455,7 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ]
       },
       {
-        name: 'upsOffice',
+        name: 'ups',
         label: 'UPS',
         type: 'select',
         required: false,
@@ -834,7 +474,7 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       },
       {
-        name: 'liftsOffice',
+        name: 'lifts',
         label: 'Lifts',
         type: 'select',
         required: false,
@@ -845,15 +485,18 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ]
       },
       {
-        name: 'parkingOffice',
+        name: 'parking',
         label: 'Parking',
         type: 'select',
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'dedicated', label: 'Dedicated' },
-          { value: 'shared', label: 'Shared' },
-          { value: 'none', label: 'None' }
+          { value: 'open-parking', label: 'Open Parking' },
+          { value: 'covered-parking', label: 'Covered Parking' },
+          { value: 'podium-parking', label: 'Podium Parking' },
+          { value: 'mechanical-parking', label: 'Mechanical Parking' },
+          { value: 'visitor-parking', label: 'Visitor Parking' },
+          { value: 'none', label: 'No Parking' }
         ]
       },
       {
@@ -869,41 +512,81 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
     ]
   },
 
-  'Co-working Space': {
+  // Office Space - Bare Shell (conditional fields)
+  'Office Space-bare-shell': {
     fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
       COMMON_FIELDS.totalPrice,
+      {
+        name: 'totalOfficeUnits',
+        label: 'Total Office Units',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        gridColumn: 'third'
+      },
+      {
+        name: 'totalFloors',
+        label: 'Total Floors',
+        type: 'number',
+        placeholder: 'Enter',
+        required: true,
+        gridColumn: 'third'
+      },
+      {
+        name: 'constructionStatusOfWalls',
+        label: 'Construction Status of Walls',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'completed', label: 'Completed' },
+          { value: 'in-progress', label: 'In Progress' },
+          { value: 'not-started', label: 'Not Started' }
+        ]
+      },
+      {
+        name: 'doorsConstructed',
+        label: 'Doors Constructed?',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' }
+        ]
+      },
       COMMON_FIELDS.washrooms,
       {
-        name: 'pantryTypeCoworking',
+        name: 'pantryType',
         label: 'Pantry Type',
         type: 'select',
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'dry', label: 'Dry' },
-          { value: 'wet', label: 'Wet' },
-          { value: 'none', label: 'None' }
+          { value: 'dry', label: 'Dry pantry' },
+          { value: 'wet', label: 'Wet Pantry' },
+          { value: 'cafeteria', label: 'Cafeteria' },
+          { value: 'shared', label: 'Shared Pantry' },
+          { value: 'none', label: 'No Pantry' }
         ]
       },
       {
-        name: 'typeOfFlooringCoworking',
+        name: 'typeOfFlooring',
         label: 'Type of flooring',
         type: 'select',
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'marble', label: 'Marble' },
           { value: 'tiles', label: 'Tiles' },
+          { value: 'vitrified', label: 'Vitrified Tiles' },
+          { value: 'marble', label: 'Marble' },
+          { value: 'granite', label: 'Granite' },
           { value: 'wooden', label: 'Wooden' },
-          { value: 'carpet', label: 'Carpet' }
+          { value: 'concrete', label: 'Bare Concrete' }
         ]
       },
       {
-        name: 'centralAirConditioningCoworking',
+        name: 'centralAirConditioning',
         label: 'Central Air Conditioning',
         type: 'select',
         required: false,
@@ -914,7 +597,34 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ]
       },
       {
-        name: 'liftsCoworking',
+        name: 'oxygenDuct',
+        label: 'Oxygen Duct',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' }
+        ]
+      },
+      {
+        name: 'yourFloor',
+        label: 'Your Floor',
+        type: 'number',
+        placeholder: 'Enter floor number',
+        required: false,
+        gridColumn: 'third'
+      },
+      {
+        name: 'numberOfStaircases',
+        label: 'Number of Staircases',
+        type: 'number',
+        placeholder: 'Enter',
+        required: false,
+        gridColumn: 'third'
+      },
+      {
+        name: 'lifts',
         label: 'Lifts',
         type: 'select',
         required: false,
@@ -925,19 +635,22 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ]
       },
       {
-        name: 'parkingCoworking',
+        name: 'parking',
         label: 'Parking',
         type: 'select',
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'dedicated', label: 'Dedicated' },
-          { value: 'shared', label: 'Shared' },
-          { value: 'none', label: 'None' }
+          { value: 'open-parking', label: 'Open Parking' },
+          { value: 'covered-parking', label: 'Covered Parking' },
+          { value: 'podium-parking', label: 'Podium Parking' },
+          { value: 'mechanical-parking', label: 'Mechanical Parking' },
+          { value: 'visitor-parking', label: 'Visitor Parking' },
+          { value: 'none', label: 'No Parking' }
         ]
       },
       {
-        name: 'operationalStartDateCoworking',
+        name: 'operationalStartDate',
         label: 'Operational Start Date',
         type: 'date',
         placeholder: 'mm/dd/yyyy',
@@ -949,28 +662,56 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
     ]
   },
 
-  'Business Center': {
+  // Office Space - Co Working Spaces (conditional fields)
+  'Office Space-coworking': {
     fields: [
-      COMMON_FIELDS.surveyNo,
-      COMMON_FIELDS.totalLandArea,
-      COMMON_FIELDS.totalCarpetArea,
-      COMMON_FIELDS.totalSuperBuiltUpArea,
+      {
+        name: 'totalLandArea',
+        label: 'Total Land Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' },
+          { value: 'Acres', label: 'Acres' }
+        ],
+        gridColumn: 'third'
+      },
       COMMON_FIELDS.totalPrice,
       COMMON_FIELDS.washrooms,
       {
-        name: 'pantryTypeBusiness',
+        name: 'pantryType',
         label: 'Pantry Type',
         type: 'select',
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'dry', label: 'Dry' },
-          { value: 'wet', label: 'Wet' },
-          { value: 'none', label: 'None' }
+          { value: 'dry', label: 'Dry pantry' },
+          { value: 'wet', label: 'Wet Pantry' },
+          { value: 'cafeteria', label: 'Cafeteria' },
+          { value: 'shared', label: 'Shared Pantry' },
+          { value: 'none', label: 'No Pantry' }
         ]
       },
       {
-        name: 'centralAirConditioningBusiness',
+        name: 'typeOfFlooring',
+        label: 'Type of flooring',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'tiles', label: 'Tiles' },
+          { value: 'vitrified', label: 'Vitrified Tiles' },
+          { value: 'marble', label: 'Marble' },
+          { value: 'granite', label: 'Granite' },
+          { value: 'wooden', label: 'Wooden' },
+          { value: 'concrete', label: 'Bare Concrete' }
+        ]
+      },
+      {
+        name: 'centralAirConditioning',
         label: 'Central Air Conditioning',
         type: 'select',
         required: false,
@@ -981,7 +722,7 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ]
       },
       {
-        name: 'liftsBusiness',
+        name: 'lifts',
         label: 'Lifts',
         type: 'select',
         required: false,
@@ -992,19 +733,22 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ]
       },
       {
-        name: 'parkingBusiness',
+        name: 'parking',
         label: 'Parking',
         type: 'select',
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'dedicated', label: 'Dedicated' },
-          { value: 'shared', label: 'Shared' },
-          { value: 'none', label: 'None' }
+          { value: 'open-parking', label: 'Open Parking' },
+          { value: 'covered-parking', label: 'Covered Parking' },
+          { value: 'podium-parking', label: 'Podium Parking' },
+          { value: 'mechanical-parking', label: 'Mechanical Parking' },
+          { value: 'visitor-parking', label: 'Visitor Parking' },
+          { value: 'none', label: 'No Parking' }
         ]
       },
       {
-        name: 'operationalStartDateBusiness',
+        name: 'operationalStartDate',
         label: 'Operational Start Date',
         type: 'date',
         placeholder: 'mm/dd/yyyy',
@@ -1014,261 +758,6 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
       COMMON_FIELDS.constructionStatus,
       COMMON_FIELDS.launchDate
     ]
-  }
-};
-
-// ========================================
-// PLOT/FARMLANDS CONFIGURATION (4 Types)
-// All types have IDENTICAL fields
-// ========================================
-
-const PLOT_FARMLANDS_COMMON_FIELDS: FieldConfig[] = [
-  COMMON_FIELDS.surveyNo,
-  {
-    name: 'totalLandAreaPlot',
-    label: 'Total Land Area',
-    type: 'number',
-    placeholder: 'e.g., 5000',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' },
-      { value: 'Acres', label: 'Acres' }
-    ],
-    gridColumn: 'third'
-  },
-  {
-    name: 'lengthOfPlot',
-    label: 'Length of Plot',
-    type: 'number',
-    placeholder: 'e.g., 100',
-    required: false,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Meters', label: 'Meters' }
-    ],
-    gridColumn: 'third'
-  },
-  {
-    name: 'breadthOfPlot',
-    label: 'Breadth of Plot',
-    type: 'number',
-    placeholder: 'e.g., 50',
-    required: false,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Meters', label: 'Meters' }
-    ],
-    gridColumn: 'third'
-  },
-  {
-    name: 'widthOfFacingRoad',
-    label: 'Width of Facing Road',
-    type: 'number',
-    placeholder: 'e.g., 30',
-    required: false,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Meters', label: 'Meters' }
-    ],
-    gridColumn: 'third'
-  },
-  {
-    name: 'plotSizeRange',
-    label: 'Plot Size Range',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '0-500', label: '0-500 Sq Ft' },
-      { value: '500-1000', label: '500-1000 Sq Ft' },
-      { value: '1000-2000', label: '1000-2000 Sq Ft' },
-      { value: '2000+', label: '2000+ Sq Ft' }
-    ]
-  },
-  {
-    name: 'numberOfOpenSides',
-    label: 'Number of Open sides',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4', label: '4' }
-    ]
-  },
-  {
-    name: 'totalPricePlot',
-    label: 'Total Price',
-    type: 'number',
-    placeholder: 'Enter',
-    required: true,
-    gridColumn: 'third'
-  },
-  {
-    name: 'anyConstructionDone',
-    label: 'Any Construction done?',
-    type: 'select',
-    required: false,
-    gridColumn: 'third',
-    options: [
-      { value: 'yes', label: 'Yes' },
-      { value: 'no', label: 'No' }
-    ]
-  },
-  {
-    name: 'propertyFacing',
-    label: 'Property Facing',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'north', label: 'North' },
-      { value: 'south', label: 'South' },
-      { value: 'east', label: 'East' },
-      { value: 'west', label: 'West' },
-      { value: 'north-east', label: 'North-East' },
-      { value: 'north-west', label: 'North-West' },
-      { value: 'south-east', label: 'South-East' },
-      { value: 'south-west', label: 'South-West' }
-    ]
-  },
-  {
-    name: 'possessionDatePlot',
-    label: 'Possession Date',
-    type: 'date',
-    placeholder: 'mm/dd/yyyy',
-    required: true,
-    gridColumn: 'third'
-  }
-];
-
-export const PLOT_FARMLANDS_CONFIG: CategoryConfig = {
-  'Residential Plot': {
-    fields: PLOT_FARMLANDS_COMMON_FIELDS
-  },
-  'Commercial Plot': {
-    fields: PLOT_FARMLANDS_COMMON_FIELDS
-  },
-  'Agricultural Land': {
-    fields: PLOT_FARMLANDS_COMMON_FIELDS
-  },
-  'Industrial Plot': {
-    fields: PLOT_FARMLANDS_COMMON_FIELDS
-  }
-};
-
-// ========================================
-// INDUSTRIAL CONFIGURATION (5 Types)
-// All types have IDENTICAL fields
-// ========================================
-
-const INDUSTRIAL_COMMON_FIELDS: FieldConfig[] = [
-  COMMON_FIELDS.surveyNo,
-  {
-    name: 'totalLandAreaIndustrial',
-    label: 'Total Land Area',
-    type: 'number',
-    placeholder: 'e.g., 10000',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' },
-      { value: 'Acres', label: 'Acres' }
-    ],
-    gridColumn: 'third'
-  },
-  {
-    name: 'totalCarpetAreaIndustrial',
-    label: 'Total Carpet Area',
-    type: 'number',
-    placeholder: 'e.g., 8000',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
-    ],
-    gridColumn: 'third'
-  },
-  {
-    name: 'totalBuiltUpAreaIndustrial',
-    label: 'Total Built Up Area',
-    type: 'number',
-    placeholder: 'e.g., 9000',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
-    ],
-    gridColumn: 'third'
-  },
-  {
-    name: 'washroomsIndustrial',
-    label: 'Washrooms',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4+', label: '4+' }
-    ]
-  },
-  {
-    name: 'totalPriceIndustrial',
-    label: 'Total Price',
-    type: 'number',
-    placeholder: 'e.g., 50000000',
-    required: true,
-    gridColumn: 'third'
-  },
-  {
-    name: 'constructionStatusIndustrial',
-    label: 'Construction Status',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'under-construction', label: 'Under Construction' },
-      { value: 'ready-to-move', label: 'Ready to Move' },
-      { value: 'under-renovation', label: 'Under Renovation' }
-    ]
-  },
-  {
-    name: 'launchDateIndustrial',
-    label: 'Launch Date',
-    type: 'date',
-    placeholder: 'mm/dd/yyyy',
-    required: true,
-    gridColumn: 'third'
-  }
-];
-
-export const INDUSTRIAL_CONFIG: CategoryConfig = {
-  'Warehouse': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  },
-  'Factory/Manufacturing Unit': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  },
-  'Industrial Shed': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  },
-  'Logistics Park': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  },
-  'Cold Storage': {
-    fields: INDUSTRIAL_COMMON_FIELDS
   }
 };
 
@@ -1277,10 +766,7 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
 // ========================================
 
 export const PROPERTY_SPECIFICATIONS_CONFIG = {
-  Residential: RESIDENTIAL_CONFIG,
-  Commercial: COMMERCIAL_CONFIG,
-  'Plot/Farmlands': PLOT_FARMLANDS_CONFIG,
-  Industrial: INDUSTRIAL_CONFIG
+  Commercial: COMMERCIAL_CONFIG
 };
 
 // ========================================
@@ -1288,13 +774,22 @@ export const PROPERTY_SPECIFICATIONS_CONFIG = {
 // ========================================
 
 // Get fields for a specific category and type
-export const getFieldsForType = (category: string, type: string): FieldConfig[] => {
+export const getFieldsForType = (category: string, type: string, officeType?: string): FieldConfig[] => {
   const categoryConfig = PROPERTY_SPECIFICATIONS_CONFIG[category as keyof typeof PROPERTY_SPECIFICATIONS_CONFIG];
   if (!categoryConfig) return [];
-  
+
+  // For Office Space, check if we need conditional fields
+  if (type === 'Office Space' && officeType) {
+    const conditionalKey = `${type}-${officeType}`;
+    const conditionalConfig = categoryConfig[conditionalKey];
+    if (conditionalConfig) {
+      return conditionalConfig.fields;
+    }
+  }
+
   const typeConfig = categoryConfig[type];
   if (!typeConfig) return [];
-  
+
   return typeConfig.fields;
 };
 
@@ -1302,8 +797,9 @@ export const getFieldsForType = (category: string, type: string): FieldConfig[] 
 export const getTypesForCategory = (category: string): string[] => {
   const categoryConfig = PROPERTY_SPECIFICATIONS_CONFIG[category as keyof typeof PROPERTY_SPECIFICATIONS_CONFIG];
   if (!categoryConfig) return [];
-  
-  return Object.keys(categoryConfig);
+
+  // Filter out conditional types (those with dashes)
+  return Object.keys(categoryConfig).filter(key => !key.includes('-'));
 };
 
 // Check if a category exists
@@ -1315,6 +811,6 @@ export const isCategoryValid = (category: string): boolean => {
 export const isTypeValid = (category: string, type: string): boolean => {
   const categoryConfig = PROPERTY_SPECIFICATIONS_CONFIG[category as keyof typeof PROPERTY_SPECIFICATIONS_CONFIG];
   if (!categoryConfig) return false;
-  
+
   return type in categoryConfig;
 };

@@ -37,6 +37,81 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
     const [uploadedImages, setUploadedImages] = useState<File[]>([]);
 
+    // Automatic Price Calculation Logic
+    useEffect(() => {
+        const specs = formData.specifications;
+        
+        // Only calculate if we have totalPrice and priceCalculation selected
+        if (!specs.totalPrice || !specs.priceCalculation) {
+            return;
+        }
+
+        let areaValue = 0;
+        let areaUnit = 'Sq Ft';
+
+        // Determine which area to use based on price calculation selection
+        switch (specs.priceCalculation) {
+            case 'total-price-total-area':
+                areaValue = parseFloat(specs.totalLandArea) || 0;
+                areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
+                break;
+            case 'price-super-built-up':
+                areaValue = parseFloat(specs.totalSuperBuiltUpArea) || 0;
+                areaUnit = specs.totalSuperBuiltUpAreaUnit || 'Sq Ft';
+                break;
+            case 'price-built-up':
+                areaValue = parseFloat(specs.totalBuiltUpArea) || 0;
+                areaUnit = specs.totalBuiltUpAreaUnit || 'Sq Ft';
+                break;
+            case 'price-carpet-area':
+                areaValue = parseFloat(specs.totalCarpetArea) || 0;
+                areaUnit = specs.totalCarpetAreaUnit || 'Sq Ft';
+                break;
+            default:
+                return;
+        }
+
+        // Convert area to Sq Ft if it's in Sq M for consistent calculation
+        let areaInSqFt = areaValue;
+        if (areaUnit === 'Sq M') {
+            areaInSqFt = areaValue * 10.764; // 1 Sq M = 10.764 Sq Ft
+        } else if (areaUnit === 'Acres') {
+            areaInSqFt = areaValue * 43560; // 1 Acre = 43560 Sq Ft
+        }
+
+        // Calculate price per sq ft
+        if (areaInSqFt > 0) {
+            const totalPriceValue = parseFloat(specs.totalPrice) || 0;
+            const pricePerSqFt = totalPriceValue / areaInSqFt;
+            
+            // Get the desired output unit for price per sq ft
+            const outputUnit = specs.pricePerSqFtUnit || 'Sq Ft';
+            let finalPrice = pricePerSqFt;
+            
+            // Convert to output unit if needed
+            if (outputUnit === 'Sq M') {
+                finalPrice = pricePerSqFt * 10.764; // Price per Sq M
+            }
+
+            // Update price per sq ft field
+            if (specs.pricePerSqFt !== finalPrice.toFixed(2)) {
+                handleSpecificationChange('pricePerSqFt', finalPrice.toFixed(2));
+            }
+        }
+    }, [
+        formData.specifications.totalPrice,
+        formData.specifications.priceCalculation,
+        formData.specifications.totalLandArea,
+        formData.specifications.totalLandAreaUnit,
+        formData.specifications.totalSuperBuiltUpArea,
+        formData.specifications.totalSuperBuiltUpAreaUnit,
+        formData.specifications.totalBuiltUpArea,
+        formData.specifications.totalBuiltUpAreaUnit,
+        formData.specifications.totalCarpetArea,
+        formData.specifications.totalCarpetAreaUnit,
+        formData.specifications.pricePerSqFtUnit
+    ]);
+
     // Get the base fields (for Office Space, this includes typeOfOffice dropdown)
     const baseFields = useMemo(() => {
         if (!formData.propertyType || !formData.propertyCategory) {
@@ -104,21 +179,29 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         switch (field.type) {
             case 'text':
             case 'number':
+                // Check if this is the pricePerSqFt field (auto-calculated)
+                const isAutoCalculated = field.name === 'pricePerSqFt';
+                const isPriceField = field.name === 'totalPrice';
+                
                 return (
                     <div key={field.name} className="flex flex-col">
                         <label className={`${STYLES.label} flex items-center gap-1.5`}>
                             {field.label}
                             {field.required && <span className="text-red-500">*</span>}
+                            {isAutoCalculated && (
+                                <span className="text-xs text-gray-500 font-normal ml-1">(Auto-calculated)</span>
+                            )}
                         </label>
                         <div className={hasUnit ? "flex gap-2" : ""}>
                             <input
-                                type={field.type}
-                                className={STYLES.input}
+                                type={isPriceField ? 'number' : field.type}
+                                className={`${STYLES.input} ${isAutoCalculated ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                                 placeholder={field.placeholder || ''}
                                 value={fieldValue}
                                 onChange={(e) => handleSpecificationChange(field.name, e.target.value)}
-                                disabled={field.disabled || field.autoCalculated}
-                                style={field.autoCalculated ? { backgroundColor: '#f0f0f0', cursor: 'not-allowed' } : {}}
+                                disabled={field.disabled || isAutoCalculated}
+                                readOnly={isAutoCalculated}
+                                style={isAutoCalculated ? { backgroundColor: '#f0f0f0', cursor: 'not-allowed' } : {}}
                             />
                             {hasUnit && (
                                 <select

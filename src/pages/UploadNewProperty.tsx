@@ -9,10 +9,7 @@ import GuaranteedReturnPlan from '../components/Uploadnewpropertytabs/Guaranteed
 
 // API Services
 import { 
-    createResidentialProperty, 
-    createCommercialProperty,
-    createFarmlandProperty,
-    mapFormDataToApiRequest
+    createPropertyWithFiles,
 } from '../services/propertyApi.service';
 
 interface Configuration {
@@ -45,6 +42,8 @@ interface PropertyFormData {
     developerName: string;
     reraNumber: string;
     propertyCategory: string;
+    legalStatus: string;
+    surveyNumber: string;
     addressLine1: string;
     addressLine2: string;
     city: string;
@@ -56,6 +55,10 @@ interface PropertyFormData {
     googleMapsLink: string;
     landOwnershipType: string;
     totalLandArea: string;
+    totalTowers: string;
+    totalFloors: string;
+    totalUnits: string;
+    totalPrice?: string;
     projectStage: string;
     approvalsStatus: string;
     utilitiesElectricity: boolean;
@@ -70,9 +73,6 @@ interface PropertyFormData {
     currentUsage: string;
     industrialLandType: string;
     permittedIndustrialUses: string;
-    totalTowers: string;
-    totalFloors: string;
-    totalUnits: string;
     possessionDate: string;
     constructionStatus: string;
     launchDate: string;
@@ -94,8 +94,26 @@ interface PropertyFormData {
     fireNocStatus: string;
     pollutionControlStage: string;
     internalRoadWidth: string;
+    sqftCalcType: string;
+    udsYoyPercentage: string;
+    udsPercentage: string;
     specifications: {
         [key: string]: any;
+        apartmentType?: string;
+        bedrooms?: string;
+        bathrooms?: string;
+        balconies?: string;
+        superBuiltUpArea?: string;
+        builtUpArea?: string;
+        carpetArea?: string;
+        totalPrice?: string;
+        constructionStatus?: string;
+        furnishingStatus?: string;
+        leaseDuration?: string;
+        operatorName?: string;
+        totalUnitsInProject?: string;
+        terraceArea?: string;
+        duplexTriplex?: string;
     };
     generalSearch: boolean;
     preLaunch: boolean;
@@ -118,6 +136,7 @@ interface PropertyFormData {
     termsConditions: string;
     guaranteeProvider: string;
     guaranteeCertificate: File | null;
+    mainImageFile: File | null;
     configurations: Configuration[];
 }
 
@@ -134,7 +153,9 @@ const UploadNewProperty: React.FC = () => {
         propertyType: '',
         developerName: '',
         reraNumber: '',
-        propertyCategory: '',
+        propertyCategory: 'residential',
+        legalStatus: '',
+        surveyNumber: '',
         addressLine1: '',
         addressLine2: '',
         city: '',
@@ -146,6 +167,9 @@ const UploadNewProperty: React.FC = () => {
         googleMapsLink: '',
         landOwnershipType: '',
         totalLandArea: '',
+        totalTowers: '',
+        totalFloors: '',
+        totalUnits: '',
         projectStage: '',
         approvalsStatus: '',
         utilitiesElectricity: false,
@@ -160,9 +184,6 @@ const UploadNewProperty: React.FC = () => {
         currentUsage: '',
         industrialLandType: '',
         permittedIndustrialUses: '',
-        totalTowers: '',
-        totalFloors: '',
-        totalUnits: '',
         possessionDate: '',
         constructionStatus: '',
         launchDate: '',
@@ -184,6 +205,9 @@ const UploadNewProperty: React.FC = () => {
         fireNocStatus: '',
         pollutionControlStage: '',
         internalRoadWidth: '',
+        sqftCalcType: 'total_super_built_up_area',
+        udsYoyPercentage: '',
+        udsPercentage: '',
         specifications: {},
         generalSearch: true,
         preLaunch: false,
@@ -206,6 +230,7 @@ const UploadNewProperty: React.FC = () => {
         termsConditions: '',
         guaranteeProvider: '',
         guaranteeCertificate: null,
+        mainImageFile: null,
         configurations: []
     });
 
@@ -249,17 +274,14 @@ const UploadNewProperty: React.FC = () => {
         }
     };
 
-    // ============================================
-    // API INTEGRATION - Save/Publish Property
-    // ============================================
-
     const validateForm = (): boolean => {
-        // Basic validation
+        console.log('🔍 Validating form...', formData);
+        
         if (!formData.propertyName) {
             setError('Property name is required');
             return false;
         }
-        if (!formData.propertyType) {
+        if (!formData.propertyType && !formData.propertyCategory) {
             setError('Property type is required');
             return false;
         }
@@ -267,64 +289,121 @@ const UploadNewProperty: React.FC = () => {
             setError('Developer name is required');
             return false;
         }
+        if (!formData.city) {
+            setError('City is required');
+            return false;
+        }
+        if (!formData.state) {
+            setError('State is required');
+            return false;
+        }
+        if (!formData.pincode) {
+            setError('Pincode is required');
+            return false;
+        }
+        
+        const constructionStatus = formData.constructionStatus || formData.specifications?.constructionStatus;
+        if (!constructionStatus) {
+            setError('Construction status is required');
+            console.log('❌ Construction status missing');
+            return false;
+        }
+        
+        const totalPrice = formData.specifications?.totalPrice || formData.totalPrice;
+        if (!totalPrice) {
+            setError('Total price is required in specifications');
+            console.log('❌ Total price missing');
+            return false;
+        }
+        
+        console.log('✅ Validation passed');
         return true;
     };
 
     const handleSaveProperty = async (isDraft: boolean = false) => {
+        console.log('🚀 ==== PUBLISH BUTTON CLICKED ====');
+        console.log('isDraft:', isDraft);
+        console.log('Current formData:', formData);
+        
         try {
             setIsLoading(true);
             setError(null);
             setSuccessMessage(null);
 
-            // Validate form
+            console.log('1️⃣ Starting validation...');
             if (!validateForm()) {
+                console.log('❌ Validation failed');
                 setIsLoading(false);
                 return;
             }
+            console.log('✅ Validation passed');
 
-            // Determine property type
-            const propertyType = formData.propertyType.toLowerCase() as 'residential' | 'commercial' | 'farmland';
+            // Check if it's residential
+            const category = formData.propertyCategory?.toLowerCase() || '';
+            const type = formData.propertyType?.toLowerCase() || '';
+            
+            const residentialTypes = ['apartment/flat', 'villa', 'studio apartment', 'serviced apartment', 'penthouse', 'row house/town house'];
+            const isResidential = category === 'residential' || residentialTypes.includes(category) || residentialTypes.includes(type);
+            
+            console.log('2️⃣ Checking if residential...');
+            console.log('  category:', category);
+            console.log('  type:', type);
+            console.log('  isResidential:', isResidential);
+            
+            if (!isResidential) {
+                setError('Only residential properties are supported at this time');
+                console.log('❌ Not a residential property');
+                setIsLoading(false);
+                return;
+            }
+            console.log('✅ Is residential property');
 
-            // Map form data to API format
-            const apiData = mapFormDataToApiRequest(formData, propertyType);
+            console.log('3️⃣ Calling API...');
+            const result = await createPropertyWithFiles(formData);
+            console.log('✅ API Success:', result);
 
-            // Call appropriate API based on property type
-            let response;
-            if (propertyType === 'residential') {
-                response = await createResidentialProperty(apiData as any);
-            } else if (propertyType === 'commercial') {
-                response = await createCommercialProperty(apiData as any);
-            } else if (propertyType === 'farmland') {
-                response = await createFarmlandProperty(apiData as any);
+            if (!result.uploadSuccess) {
+                setSuccessMessage(
+                    `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload.`
+                );
+            } else {
+                setSuccessMessage(
+                    isDraft 
+                        ? `Property saved as draft! (ID: ${result.propertyData.property_id})` 
+                        : `Property published successfully! (ID: ${result.propertyData.property_id})`
+                );
             }
 
-            // Success
-            setSuccessMessage(isDraft ? 'Property saved as draft!' : 'Property published successfully!');
-            
-            // Show success message for 2 seconds then redirect
             setTimeout(() => {
-                navigate('/properties'); // Adjust route as needed
-            }, 2000);
+                navigate('/properties');
+            }, 3000);
 
         } catch (err: any) {
-            console.error('Error saving property:', err);
+            console.error('❌ Error:', err);
             setError(err.message || 'Failed to save property. Please try again.');
         } finally {
             setIsLoading(false);
+            console.log('==== PROCESS COMPLETE ====');
         }
     };
 
-    const handleSaveAsDraft = () => {
+    // CRITICAL: These must be arrow functions to prevent default behavior
+    const handleSaveAsDraft = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('💾 Save Draft clicked');
         handleSaveProperty(true);
     };
 
-    const handlePublish = () => {
+    const handlePublish = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('📢 Publish clicked');
         handleSaveProperty(false);
     };
 
     return (
         <div className="flex min-h-screen bg-gray-100">
-            {/* Loading Overlay */}
             {isLoading && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white rounded-lg p-8 flex flex-col items-center gap-4">
@@ -334,7 +413,6 @@ const UploadNewProperty: React.FC = () => {
                 </div>
             )}
 
-            {/* Success Message */}
             {successMessage && (
                 <div className="fixed top-4 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3">
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -344,7 +422,6 @@ const UploadNewProperty: React.FC = () => {
                 </div>
             )}
 
-            {/* Error Message */}
             {error && (
                 <div className="fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3">
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -354,7 +431,14 @@ const UploadNewProperty: React.FC = () => {
                         <p className="font-semibold">Error</p>
                         <p className="text-sm">{error}</p>
                     </div>
-                    <button onClick={() => setError(null)} className="ml-4">
+                    <button 
+                        type="button"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setError(null);
+                        }} 
+                        className="ml-4"
+                    >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -362,16 +446,18 @@ const UploadNewProperty: React.FC = () => {
                 </div>
             )}
 
-            {/* Main Content Area */}
             <div className="flex-1 ml-60">
-                {/* Header */}
                 <header className="bg-white border-b border-gray-200 sticky top-0 z-40 py-4">
                     <div className="px-8 py-6">
                         <div className="flex items-center justify-between">
                             <div className="flex gap-1">
                                 <button 
+                                    type="button"
                                     className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
-                                    onClick={() => navigate('/dashboard')}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        navigate('/dashboard');
+                                    }}
                                 >
                                     <span className="text-base">←</span>
                                     <span className="border-r border-gray-400 pr-4">Back to Dashboard</span>
@@ -387,6 +473,7 @@ const UploadNewProperty: React.FC = () => {
 
                             <div className="flex items-center gap-3">
                                 <button 
+                                    type="button"
                                     className={STYLES.button.outline}
                                     onClick={handleSaveAsDraft}
                                     disabled={isLoading}
@@ -395,12 +482,18 @@ const UploadNewProperty: React.FC = () => {
                                     <span>Save as Draft</span>
                                 </button>
 
-                                <button className={STYLES.button.secondary} disabled={isLoading}>
+                                <button 
+                                    type="button"
+                                    className={STYLES.button.secondary} 
+                                    disabled={isLoading}
+                                    onClick={(e) => e.preventDefault()}
+                                >
                                     <Eye className="w-4 h-4" color='#C69A31' />
                                     <span>Preview</span>
                                 </button>
 
                                 <button 
+                                    type="button"
                                     className={STYLES.button.primary}
                                     onClick={handlePublish}
                                     disabled={isLoading}
@@ -412,7 +505,6 @@ const UploadNewProperty: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Progress Bar */}
                     <div className="px-8 pb-2">
                         <div className="relative h-2 w-[95%] bg-gray-200 border rounded-full">
                             <div className="absolute h-full bg-yellow-500 rounded-full transition-all duration-300" style={{ width: '15%' }}></div>
@@ -421,7 +513,6 @@ const UploadNewProperty: React.FC = () => {
                     </div>
                 </header>
 
-                {/* Page Content */}
                 <main className="py-8 px-24 pb-32">
                     <div className="max-w-8xl">
                         <h1 className="text-3xl font-bold text-[#000A35] mb-2">Upload New Property</h1>
@@ -471,10 +562,10 @@ const UploadNewProperty: React.FC = () => {
                     </div>
                 </main>
 
-                {/* Bottom Actions Bar */}
                 <div className="fixed bottom-0 right-0 left-64 bg-white border-t border-gray-200 shadow-lg z-30">
                     <div className="flex items-center justify-between px-8 py-4">
                         <button 
+                            type="button"
                             className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
                             onClick={handleSaveAsDraft}
                             disabled={isLoading}
@@ -485,13 +576,16 @@ const UploadNewProperty: React.FC = () => {
 
                         <div className="flex items-center gap-3">
                             <button 
+                                type="button"
                                 className="px-6 py-2.5 text-sm font-semibold text-[#C69A31] border border-[#C69A31] rounded-lg hover:bg-yellow-100 transition-colors disabled:opacity-50"
+                                onClick={handlePublish}
                                 disabled={isLoading}
                             >
                                 Submit for Review
                             </button>
 
                             <button 
+                                type="button"
                                 className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#C69A31] rounded-lg hover:bg-yellow-700 shadow-sm transition-all disabled:opacity-50"
                                 onClick={handlePublish}
                                 disabled={isLoading}

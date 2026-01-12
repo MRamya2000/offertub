@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, MapPin, CircleAlert, ChevronDown } from 'lucide-react';
+import { Building2, MapPin,  ChevronDown } from 'lucide-react';
 import { FIELD_OPTIONS } from '../../types/property-types-config';
 
 interface PropertyFormData {

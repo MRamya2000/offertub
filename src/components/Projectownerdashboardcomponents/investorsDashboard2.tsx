@@ -1,6 +1,6 @@
 // src/components/Projectownerdashboardcomponents/investorsDashboard2.tsx
 import React, { useState } from 'react';
-import { Search, ChevronDown, Users, Bell, Shield, MessageCircle, Calendar, Eye, Send, Share2, FileText, MapPin, TrendingUp, CheckCircle, DollarSign ,ChartColumn} from 'lucide-react';
+import { Search, ChevronDown, Users, Bell, Shield, MessageCircle, Calendar, Eye, Send, Share2, FileText, MapPin,  CheckCircle, DollarSign ,ChartColumn} from 'lucide-react';
 
 interface InvestorInterest {
   id: string;

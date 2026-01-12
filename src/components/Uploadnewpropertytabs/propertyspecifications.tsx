@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { House, Building2, ChevronDown, Camera, X } from 'lucide-react';
+import { House, Building2, ChevronDown, Camera } from 'lucide-react';
 import { getFieldsForType } from '../../types/propertyFieldConfig';
 import type { FieldConfig } from '../../types/propertyFieldConfig';
 

@@ -179,9 +179,9 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                     { value: 'Office Space', label: 'Office Space' },
                     { value: 'Retail Shop', label: 'Retail Shop' },
                     { value: 'Showroom', label: 'Showroom' },
-                    { value: 'Mall Retail Unit', label: 'Mall Retail Unit' },
-                    { value: 'Co-working Space', label: 'Co-working Space' },
-                    { value: 'Business Center', label: 'Business Center' }
+                    // { value: 'Mall Retail Unit', label: 'Mall Retail Unit' },
+                    // { value: 'Co-working Space', label: 'Co-working Space' },
+                    // { value: 'Business Center', label: 'Business Center' }
                 ];
             case 'industrial':
                 return [

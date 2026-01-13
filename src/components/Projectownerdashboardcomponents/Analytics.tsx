@@ -1,6 +1,6 @@
 // src/components/Projectownerdashboardcomponents/Analytics.tsx
 import React, { useState } from 'react';
-import { Eye, Users, Calendar, TrendingUp, ChevronDown, Download, FileText, BarChart3, TrendingDown, ArrowDown, ArrowUp, Clock, ArrowUpRight, AlertCircle, Target, File, User2 } from 'lucide-react';
+import { Eye, Users, Calendar, TrendingUp, ChevronDown, Download, FileText, BarChart3,  ArrowDown, ArrowUp, Clock,  } from 'lucide-react';
 
 const AnalyticsTab: React.FC = () => {
   const [projectFilter, setProjectFilter] = useState('All Projects');

@@ -10,7 +10,11 @@ import GuaranteedReturnPlan from '../components/Uploadnewpropertytabs/Guaranteed
 // API Services
 import { 
     createPropertyWithFiles,
+    
 } from '../services/propertyApi.service';
+import { 
+    createCommercialPropertyWithFiles,  // ✅ Commercial only
+} from '../services/commercialPropertyApi.service';
 
 interface Configuration {
     id: string;
@@ -114,6 +118,44 @@ interface PropertyFormData {
         totalUnitsInProject?: string;
         terraceArea?: string;
         duplexTriplex?: string;
+        // Commercial specific
+        typeOfOffice?: string;
+        totalFloors?: string;
+        floorPlateSize?: string;
+        ceilingHeight?: string;
+        totalWorkstations?: string;
+        cabinRooms?: string;
+        meetingRooms?: string;
+        conferenceRooms?: string;
+        washrooms?: string;
+        pantryType?: string;
+        serverRoomAvailable?: string;
+        receptionArea?: string;
+        acType?: string;
+        powerBackup?: string;
+        waterSupply?: string;
+        fireSafetyCompliance?: string;
+        liftCount?: string;
+        parkingAvailable?: string;
+        parkingRatio?: string;
+        flooringType?: string;
+        wallConstructionStatus?: string;
+        itInfrastructure?: string;
+        securitySystems?: string;
+        shopLocatedInside?: string;
+        visibilityType?: string;
+        shopFloorNumber?: string;
+        frontageWidth?: string;
+        entranceType?: string;
+        displayWindow?: string;
+        suitableForBusiness?: string[];
+        footTraffic?: string;
+        anchorTenant?: string;
+        loadingUnloadingFacility?: string;
+        storageSpace?: string;
+        washroomAvailability?: string;
+        located?: string;
+        cornerProperty?: boolean;
     };
     generalSearch: boolean;
     preLaunch: boolean;
@@ -321,71 +363,107 @@ const UploadNewProperty: React.FC = () => {
     };
 
     const handleSaveProperty = async (isDraft: boolean = false) => {
-        console.log('🚀 ==== PUBLISH BUTTON CLICKED ====');
-        console.log('isDraft:', isDraft);
-        console.log('Current formData:', formData);
-        
-        try {
-            setIsLoading(true);
-            setError(null);
-            setSuccessMessage(null);
+    console.log('🚀 ==== PUBLISH BUTTON CLICKED ====');
+    console.log('isDraft:', isDraft);
+    console.log('Current formData:', formData);
+    
+    try {
+        setIsLoading(true);
+        setError(null);
+        setSuccessMessage(null);
 
-            console.log('1️⃣ Starting validation...');
-            if (!validateForm()) {
-                console.log('❌ Validation failed');
-                setIsLoading(false);
-                return;
-            }
-            console.log('✅ Validation passed');
-
-            // Check if it's residential
-            const category = formData.propertyCategory?.toLowerCase() || '';
-            const type = formData.propertyType?.toLowerCase() || '';
-            
-            const residentialTypes = ['apartment/flat', 'villa', 'studio apartment', 'serviced apartment', 'penthouse', 'row house/town house'];
-            const isResidential = category === 'residential' || residentialTypes.includes(category) || residentialTypes.includes(type);
-            
-            console.log('2️⃣ Checking if residential...');
-            console.log('  category:', category);
-            console.log('  type:', type);
-            console.log('  isResidential:', isResidential);
-            
-            if (!isResidential) {
-                setError('Only residential properties are supported at this time');
-                console.log('❌ Not a residential property');
-                setIsLoading(false);
-                return;
-            }
-            console.log('✅ Is residential property');
-
-            console.log('3️⃣ Calling API...');
-            const result = await createPropertyWithFiles(formData);
-            console.log('✅ API Success:', result);
-
-            if (!result.uploadSuccess) {
-                setSuccessMessage(
-                    `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload.`
-                );
-            } else {
-                setSuccessMessage(
-                    isDraft 
-                        ? `Property saved as draft! (ID: ${result.propertyData.property_id})` 
-                        : `Property published successfully! (ID: ${result.propertyData.property_id})`
-                );
-            }
-
-            setTimeout(() => {
-                navigate('/properties');
-            }, 3000);
-
-        } catch (err: any) {
-            console.error('❌ Error:', err);
-            setError(err.message || 'Failed to save property. Please try again.');
-        } finally {
+        console.log('1️⃣ Starting validation...');
+        if (!validateForm()) {
+            console.log('❌ Validation failed');
             setIsLoading(false);
-            console.log('==== PROCESS COMPLETE ====');
+            return;
         }
-    };
+        console.log('✅ Validation passed');
+
+        // Determine property category
+        const category = formData.propertyCategory?.toLowerCase() || '';
+        const type = formData.propertyType?.toLowerCase() || '';
+        
+        const residentialTypes = [
+            'apartment/flat', 
+            'villa', 
+            'studio apartment', 
+            'serviced apartment', 
+            'penthouse', 
+            'row house/town house'
+        ];
+        
+        // ✅ UPDATED: Added both space and underscore formats
+        const commercialTypes = [
+            'office space',
+            'office_space',
+            'retail space',
+            'retail_space', 
+            'shop', 
+            'showroom', 
+            'warehouse', 
+            'industrial shed',
+            'industrial_shed'
+        ];
+        
+        const isResidential = category === 'residential' || 
+                             residentialTypes.includes(category) || 
+                             residentialTypes.includes(type);
+        
+        const isCommercial = category === 'commercial' || 
+                            commercialTypes.includes(category) || 
+                            commercialTypes.includes(type);
+        
+        console.log('2️⃣ Determining property type...');
+        console.log('  category:', category);
+        console.log('  type:', type);
+        console.log('  isResidential:', isResidential);
+        console.log('  isCommercial:', isCommercial);
+        
+        if (!isResidential && !isCommercial) {
+            setError('Property must be either Residential or Commercial');
+            console.log('❌ Invalid property category');
+            setIsLoading(false);
+            return;
+        }
+
+        console.log('3️⃣ Calling API...');
+        let result;
+        
+        if (isResidential) {
+            console.log('📍 Creating RESIDENTIAL property...');
+            result = await createPropertyWithFiles(formData);
+        } else {
+            console.log('📍 Creating COMMERCIAL property...');
+            result = await createCommercialPropertyWithFiles(formData);
+        }
+        
+        console.log('✅ API Success:', result);
+
+        if (!result.uploadSuccess) {
+            setSuccessMessage(
+                `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload.`
+            );
+        } else {
+            setSuccessMessage(
+                isDraft 
+                    ? `Property saved as draft! (ID: ${result.propertyData.property_id})` 
+                    : `Property published successfully! (ID: ${result.propertyData.property_id})`
+            );
+        }
+
+        setTimeout(() => {
+            navigate('/properties');
+        }, 3000);
+
+    } catch (err: any) {
+        console.error('❌ Error:', err);
+        setError(err.message || 'Failed to save property. Please try again.');
+    } finally {
+        setIsLoading(false);
+        console.log('==== PROCESS COMPLETE ====');
+    }
+};
 
     // CRITICAL: These must be arrow functions to prevent default behavior
     const handleSaveAsDraft = (e: React.MouseEvent<HTMLButtonElement>) => {

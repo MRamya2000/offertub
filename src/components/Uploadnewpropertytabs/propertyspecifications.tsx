@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo , useEffect} from 'react';
 import { House, Building2, ChevronDown, Camera } from 'lucide-react';
 import { getFieldsForType } from '../../types/propertyFieldConfig';
 import type { FieldConfig } from '../../types/propertyFieldConfig';

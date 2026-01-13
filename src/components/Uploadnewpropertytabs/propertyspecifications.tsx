@@ -37,13 +37,36 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
     const [uploadedImages, setUploadedImages] = useState<File[]>([]);
 
-    // Get dynamic fields based on category and type
-    const dynamicFields = useMemo(() => {
+    // Get the base fields (for Office Space, this includes typeOfOffice dropdown)
+    const baseFields = useMemo(() => {
         if (!formData.propertyType || !formData.propertyCategory) {
             return [];
         }
         return getFieldsForType(formData.propertyType, formData.propertyCategory);
     }, [formData.propertyType, formData.propertyCategory]);
+
+    // Get conditional fields based on Office Type selection
+    const conditionalFields = useMemo(() => {
+        // Only for Office Space with typeOfOffice selected
+        if (formData.propertyCategory === 'Office Space' && formData.specifications.typeOfOffice) {
+            return getFieldsForType(formData.propertyType, formData.propertyCategory, formData.specifications.typeOfOffice);
+        }
+        return [];
+    }, [formData.propertyType, formData.propertyCategory, formData.specifications.typeOfOffice]);
+
+    // Combine base and conditional fields
+    const dynamicFields = useMemo(() => {
+        if (formData.propertyCategory === 'Office Space') {
+            // For Office Space, show base fields first (which includes typeOfOffice dropdown)
+            // Then show conditional fields based on selection
+            if (conditionalFields.length > 0) {
+                return [...baseFields, ...conditionalFields];
+            }
+            return baseFields;
+        }
+        // For other types, just return base fields
+        return baseFields;
+    }, [baseFields, conditionalFields, formData.propertyCategory]);
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
@@ -59,10 +82,18 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
     // Handle specification field change
     const handleSpecificationChange = (fieldName: string, value: any) => {
-        onInputChange('specifications', {
-            ...formData.specifications,
-            [fieldName]: value
-        });
+        // If typeOfOffice changes, we need to re-render conditional fields
+        if (fieldName === 'typeOfOffice') {
+            onInputChange('specifications', {
+                ...formData.specifications,
+                [fieldName]: value
+            });
+        } else {
+            onInputChange('specifications', {
+                ...formData.specifications,
+                [fieldName]: value
+            });
+        }
     };
 
     // Render individual field based on its configuration

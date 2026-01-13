@@ -2,7 +2,7 @@
 // INDUSTRIAL CONFIGURATION (5 Types - all same fields)
 // ========================================
 
-import { type FieldConfig, COMMON_FIELDS } from './common.fields';
+import {type FieldConfig, COMMON_FIELDS } from './common.fields';
 
 export interface TypeConfig {
   fields: FieldConfig[];
@@ -15,6 +15,9 @@ export interface CategoryConfig {
 // Shared fields for all Industrial types
 const INDUSTRIAL_COMMON_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.surveyNo,
+  COMMON_FIELDS.totalPrice,
+  COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'totalLandAreaIndustrial',
     label: 'Total Land Area',
@@ -68,24 +71,8 @@ const INDUSTRIAL_COMMON_FIELDS: FieldConfig[] = [
       { value: '4+', label: '4+' }
     ]
   } as FieldConfig,
-  {
-    name: 'totalPriceIndustrial',
-    label: 'Total Price',
-    type: 'number',
-    placeholder: 'e.g., 50000000',
-    required: true,
-    gridColumn: 'third'
-  } as FieldConfig,
   COMMON_FIELDS.constructionStatus,
-  
-  {
-    name: 'launchDateIndustrial',
-    label: 'Launch Date',
-    type: 'date',
-    placeholder: 'mm/dd/yyyy',
-    required: true,
-    gridColumn: 'third'
-  } as FieldConfig
+  COMMON_FIELDS.launchDate
 ];
 
 export const INDUSTRIAL_CONFIG: CategoryConfig = {

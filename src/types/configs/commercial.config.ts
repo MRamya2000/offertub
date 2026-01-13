@@ -2,7 +2,7 @@
 // COMMERCIAL CONFIGURATION (Office Space with 3 variants, Retail Shop, Showroom)
 // ========================================
 
-import { type FieldConfig, COMMON_FIELDS } from './common.fields';
+import {type FieldConfig, COMMON_FIELDS } from './common.fields';
 
 export interface TypeConfig {
   fields: FieldConfig[];
@@ -15,6 +15,9 @@ export interface CategoryConfig {
 // Shared fields for Retail Shop and Showroom (identical)
 const COMMERCIAL_RETAIL_BASE: FieldConfig[] = [
   COMMON_FIELDS.surveyNo,
+  COMMON_FIELDS.totalPrice,
+  COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'totalLandArea',
     label: 'Total Land Area',
@@ -70,7 +73,7 @@ const COMMERCIAL_RETAIL_BASE: FieldConfig[] = [
       { value: 'others', label: 'Others' }
     ]
   } as FieldConfig,
-  COMMON_FIELDS.totalPrice,
+  // COMMON_FIELDS.totalPrice,
   {
     name: 'entranceWidth',
     label: 'Entrance Width',
@@ -125,8 +128,21 @@ const COMMERCIAL_RETAIL_BASE: FieldConfig[] = [
       { value: 'market-area', label: 'Market Area' }
     ]
   } as FieldConfig,
-  COMMON_FIELDS.parkingType,
-  
+  {
+    name: 'parkingType',
+    label: 'Parking Type',
+    type: 'select',
+    required: true,
+    gridColumn: 'third',
+    options: [
+      { value: 'open-parking', label: 'Open Parking' },
+      { value: 'covered-parking', label: 'Covered Parking' },
+      { value: 'podium-parking', label: 'Podium Parking' },
+      { value: 'mechanical-parking', label: 'Mechanical Parking' },
+      { value: 'visitor-parking', label: 'Visitor Parking' },
+      { value: 'none', label: 'No Parking' }
+    ]
+  } as FieldConfig,
   {
     name: 'suitableForBusinessTypes',
     label: 'Suitable for Business Types',
@@ -134,16 +150,10 @@ const COMMERCIAL_RETAIL_BASE: FieldConfig[] = [
     required: true,
     gridColumn: 'third',
     options: [
-      { value: 'restaurant', label: 'Restaurant/Cafe' },
-      { value: 'retail_store', label: 'Retail Store' },
-      { value: 'supermarket', label: 'Supermarket' },
-      { value: 'showroom', label: 'Showroom' },
-      { value: 'bank', label: 'Bank' },
-      { value: 'clinic', label: 'Clinic/Hospital' },
-      { value: 'pharmacy', label: 'Pharmacy' },
-      { value: 'salon', label: 'Salon/Spa' },
-      { value: 'office', label: 'Office' },
-      { value: 'electronics', label: 'Electronics Store' },
+      { value: 'retail', label: 'Retail' },
+      { value: 'food-beverage', label: 'Food & Beverage' },
+      { value: 'services', label: 'Services' },
+      { value: 'showroom', label: 'Showroom' }
     ]
   } as FieldConfig,
   COMMON_FIELDS.constructionStatus,
@@ -162,6 +172,9 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
   'Office Space': {
     fields: [
       COMMON_FIELDS.surveyNo,
+      COMMON_FIELDS.totalPrice,
+      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.priceCalculation,
       {
         name: 'totalCarpetArea',
         label: 'Total Carpet Area',
@@ -206,7 +219,6 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
   // Office Space - Ready to Move In (conditional fields based on typeOfOffice)
   'Office Space-ready-to-move': {
     fields: [
-      COMMON_FIELDS.totalPrice,
       {
         name: 'totalOfficeUnits',
         label: 'Total Office Units',
@@ -298,8 +310,19 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
           { value: 'none', label: 'No Pantry' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.furnishing,
-      
+      {
+        name: 'furnishing',
+        label: 'Furnishing',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'fully-furnished', label: 'Fully Furnished' },
+          { value: 'semi-furnished', label: 'Semi-furnished' },
+          { value: 'bare-shell', label: 'Bare Shell' },
+          { value: 'warm-shell', label: 'Warm Shell' }
+        ]
+      } as FieldConfig,
       {
         name: 'centralAirConditioning',
         label: 'Central Air Conditioning',
@@ -311,9 +334,28 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
           { value: 'no', label: 'No' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.oxygenDuct,
-      COMMON_FIELDS.ups,
-      
+      {
+        name: 'oxygenDuct',
+        label: 'Oxygen Duct',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'ups',
+        label: 'UPS',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' }
+        ]
+      } as FieldConfig,
       {
         name: 'numberOfStaircases',
         label: 'Number of Staircases',
@@ -333,8 +375,18 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
           { value: 'no', label: 'No' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.parkingType,
-      
+      {
+        name: 'parking',
+        label: 'Parking',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'dedicated', label: 'Dedicated' },
+          { value: 'shared', label: 'Shared' },
+          { value: 'none', label: 'None' }
+        ]
+      } as FieldConfig,
       {
         name: 'operationalStartDate',
         label: 'Operational Start Date',
@@ -351,7 +403,6 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
   // Office Space - Bare Shell (conditional fields)
   'Office Space-bare-shell': {
     fields: [
-      COMMON_FIELDS.totalPrice,
       {
         name: 'totalOfficeUnits',
         label: 'Total Office Units',
@@ -375,9 +426,9 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         required: false,
         gridColumn: 'third',
         options: [
-          { value: 'not-started', label: 'Not Started' },
-          { value: 'partial', label: 'Partially Constructed' },
-          { value: 'completed', label: 'Completed' }
+          { value: 'completed', label: 'Completed' },
+          { value: 'in-progress', label: 'In Progress' },
+          { value: 'not-started', label: 'Not Started' }
         ]
       } as FieldConfig,
       {
@@ -392,8 +443,20 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ]
       } as FieldConfig,
       COMMON_FIELDS.washrooms,
-      COMMON_FIELDS.pantryType,
-     
+      {
+        name: 'pantryType',
+        label: 'Pantry Type',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'dry', label: 'Dry pantry' },
+          { value: 'wet', label: 'Wet Pantry' },
+          { value: 'cafeteria', label: 'Cafeteria' },
+          { value: 'shared', label: 'Shared Pantry' },
+          { value: 'none', label: 'No Pantry' }
+        ]
+      } as FieldConfig,
       {
         name: 'typeOfFlooring',
         label: 'Type of flooring',
@@ -428,8 +491,7 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third',
         options: [
           { value: 'yes', label: 'Yes' },
-          { value: 'no', label: 'No' },
-          { value: 'partial', label: 'Partial' }
+          { value: 'no', label: 'No' }
         ]
       } as FieldConfig,
       {
@@ -459,8 +521,18 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
           { value: 'no', label: 'No' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.parkingType,
-      
+      {
+        name: 'parking',
+        label: 'Parking',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'dedicated', label: 'Dedicated' },
+          { value: 'shared', label: 'Shared' },
+          { value: 'none', label: 'None' }
+        ]
+      } as FieldConfig,
       {
         name: 'operationalStartDate',
         label: 'Operational Start Date',
@@ -477,6 +549,9 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
   // Office Space - Co Working Spaces (conditional fields)
   'Office Space-coworking': {
     fields: [
+      COMMON_FIELDS.totalPrice,
+      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.priceCalculation,
       {
         name: 'totalLandArea',
         label: 'Total Land Area',
@@ -491,7 +566,6 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ],
         gridColumn: 'third'
       } as FieldConfig,
-      COMMON_FIELDS.totalPrice,
       COMMON_FIELDS.washrooms,
       {
         name: 'pantryType',
@@ -544,8 +618,18 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
           { value: 'no', label: 'No' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.parkingType,
-      
+      {
+        name: 'parking',
+        label: 'Parking',
+        type: 'select',
+        required: false,
+        gridColumn: 'third',
+        options: [
+          { value: 'dedicated', label: 'Dedicated' },
+          { value: 'shared', label: 'Shared' },
+          { value: 'none', label: 'None' }
+        ]
+      } as FieldConfig,
       {
         name: 'operationalStartDate',
         label: 'Operational Start Date',

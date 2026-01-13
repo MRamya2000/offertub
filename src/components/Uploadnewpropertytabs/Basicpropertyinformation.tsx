@@ -168,7 +168,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                 return [
                     { value: 'Apartment/Flat', label: 'Apartment/Flat' },
                     { value: 'Villa', label: 'Villa' },
-                    { value: 'Independent House', label: 'Independent House' },
+                    // { value: 'Independent House', label: 'Independent House' },
                     { value: 'Row House/Town House', label: 'Row House/Town House' },
                     { value: 'Studio Apartment', label: 'Studio Apartment' },
                     { value: 'Penthouse', label: 'Penthouse' },
@@ -190,7 +190,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                     { value: 'Industrial Shed', label: 'Industrial Shed' },
                     { value: 'Logistics Park', label: 'Logistics Park' },
                     { value: 'Cold Storage', label: 'Cold Storage' },
-                    { value: 'Data Center', label: 'Data Center' }
+                    // { value: 'Data Center', label: 'Data Center' }
                 ];
             case 'plot/farmlands':
                 return [

@@ -15,6 +15,9 @@ export interface CategoryConfig {
 // Shared fields for Retail Shop and Showroom (identical)
 const COMMERCIAL_RETAIL_BASE: FieldConfig[] = [
   COMMON_FIELDS.surveyNo,
+  COMMON_FIELDS.totalPrice,
+  COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'totalLandArea',
     label: 'Total Land Area',
@@ -70,7 +73,7 @@ const COMMERCIAL_RETAIL_BASE: FieldConfig[] = [
       { value: 'others', label: 'Others' }
     ]
   } as FieldConfig,
-  COMMON_FIELDS.totalPrice,
+  // COMMON_FIELDS.totalPrice,
   {
     name: 'entranceWidth',
     label: 'Entrance Width',
@@ -153,9 +156,6 @@ const COMMERCIAL_RETAIL_BASE: FieldConfig[] = [
       { value: 'showroom', label: 'Showroom' }
     ]
   } as FieldConfig,
-  COMMON_FIELDS.totalPrice,
-  COMMON_FIELDS.pricePerSqFt,
-  COMMON_FIELDS.priceCalculation,
   COMMON_FIELDS.constructionStatus,
   COMMON_FIELDS.launchDate
 ];
@@ -172,6 +172,9 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
   'Office Space': {
     fields: [
       COMMON_FIELDS.surveyNo,
+      COMMON_FIELDS.totalPrice,
+      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.priceCalculation,
       {
         name: 'totalCarpetArea',
         label: 'Total Carpet Area',
@@ -198,9 +201,6 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ],
         gridColumn: 'third'
       } as FieldConfig,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
       {
         name: 'typeOfOffice',
         label: 'Type of Office',
@@ -549,6 +549,9 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
   // Office Space - Co Working Spaces (conditional fields)
   'Office Space-coworking': {
     fields: [
+      COMMON_FIELDS.totalPrice,
+      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.priceCalculation,
       {
         name: 'totalLandArea',
         label: 'Total Land Area',
@@ -563,9 +566,6 @@ export const COMMERCIAL_CONFIG: CategoryConfig = {
         ],
         gridColumn: 'third'
       } as FieldConfig,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
       COMMON_FIELDS.washrooms,
       {
         name: 'pantryType',

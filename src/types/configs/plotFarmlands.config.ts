@@ -15,6 +15,9 @@ export interface CategoryConfig {
 // Shared fields for all Plot/Farmlands types
 const PLOT_FARMLANDS_COMMON_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.surveyNo,
+  COMMON_FIELDS.totalPrice,
+  COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'totalLandAreaPlot',
     label: 'Total Land Area',
@@ -94,9 +97,6 @@ const PLOT_FARMLANDS_COMMON_FIELDS: FieldConfig[] = [
       { value: '4', label: '4' }
     ]
   } as FieldConfig,
-  COMMON_FIELDS.totalPrice,
-  COMMON_FIELDS.pricePerSqFt,
-  COMMON_FIELDS.priceCalculation,
   {
     name: 'anyConstructionDone',
     label: 'Any Construction done?',

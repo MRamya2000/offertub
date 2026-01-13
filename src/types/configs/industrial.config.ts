@@ -15,6 +15,9 @@ export interface CategoryConfig {
 // Shared fields for all Industrial types
 const INDUSTRIAL_COMMON_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.surveyNo,
+  COMMON_FIELDS.totalPrice,
+  COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'totalLandAreaIndustrial',
     label: 'Total Land Area',
@@ -68,9 +71,6 @@ const INDUSTRIAL_COMMON_FIELDS: FieldConfig[] = [
       { value: '4+', label: '4+' }
     ]
   } as FieldConfig,
-  COMMON_FIELDS.totalPrice,
-  COMMON_FIELDS.pricePerSqFt,
-  COMMON_FIELDS.priceCalculation,
   COMMON_FIELDS.constructionStatus,
   COMMON_FIELDS.launchDate
 ];

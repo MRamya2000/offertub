@@ -2,7 +2,7 @@
 // PLOT/FARMLANDS CONFIGURATION (4 Types - all same fields)
 // ========================================
 
-import { type FieldConfig, COMMON_FIELDS } from './common.fields';
+import {type FieldConfig, COMMON_FIELDS } from './common.fields';
 
 export interface TypeConfig {
   fields: FieldConfig[];
@@ -94,14 +94,9 @@ const PLOT_FARMLANDS_COMMON_FIELDS: FieldConfig[] = [
       { value: '4', label: '4' }
     ]
   } as FieldConfig,
-  {
-    name: 'totalPricePlot',
-    label: 'Total Price',
-    type: 'number',
-    placeholder: 'Enter',
-    required: true,
-    gridColumn: 'third'
-  } as FieldConfig,
+  COMMON_FIELDS.totalPrice,
+  COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'anyConstructionDone',
     label: 'Any Construction done?',

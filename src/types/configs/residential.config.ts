@@ -15,7 +15,7 @@ export interface CategoryConfig {
 export const RESIDENTIAL_CONFIG: CategoryConfig = {
   'Apartment/Flat': {
     fields: [
-      COMMON_FIELDS.surveyNo,
+      // COMMON_FIELDS.surveyNo,
       {
         name: 'totalLandArea',
         label: 'Total Land Area',
@@ -69,25 +69,19 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         ],
         gridColumn: 'third'
       } as FieldConfig,
+      COMMON_FIELDS.constructionStatus,
+      COMMON_FIELDS.launchDate,
+      COMMON_FIELDS.possessionDate,
       COMMON_FIELDS.totalPrice,
       COMMON_FIELDS.pricePerSqFt,
       COMMON_FIELDS.priceCalculation,
       {
-        name: 'totalTowersBlocks',
-        label: 'Total Towers / Blocks',
-        type: 'number',
-        placeholder: 'e.g., 500',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
         name: 'typeOfApartment',
-        label: 'Type of Apartment',
+        label: 'Configuration Type',
         type: 'select',
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'studio', label: 'Studio' },
           { value: '1bhk', label: '1 BHK' },
           { value: '2bhk', label: '2 BHK' },
           { value: '3bhk', label: '3 BHK' },
@@ -140,11 +134,20 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '4+', label: '4+' }
         ]
       } as FieldConfig,
+      COMMON_FIELDS.furnishing,
       {
         name: 'totalFloorsPerTower',
-        label: 'Total Floors per tower',
+        label: 'Total Floors in building',
         type: 'number',
         placeholder: 'Enter',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'unitOnFloor',
+        label: 'Units on Floor',
+        type: 'number',
+        placeholder: 'e.g., 4',
         required: true,
         gridColumn: 'third'
       } as FieldConfig,
@@ -156,15 +159,23 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third'
       } as FieldConfig,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.launchDate,
-      COMMON_FIELDS.possessionDate
+      {
+        name: 'totalTowersBlocks',
+        label: 'Total Towers / Blocks',
+        type: 'number',
+        placeholder: 'e.g., 500',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+
+      COMMON_FIELDS.exclusiveamenities
+
     ]
   },
 
   'Villa': {
     fields: [
-      COMMON_FIELDS.surveyNo,
+      // COMMON_FIELDS.surveyNo,
       {
         name: 'totalLandArea',
         label: 'Total Land Area',
@@ -176,6 +187,19 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: 'Sq Ft', label: 'Sq Ft' },
           { value: 'Sq M', label: 'Sq M' },
           { value: 'Acres', label: 'Acres' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalSuperBuiltUpArea',
+        label: 'Total Super Built Up Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
         ],
         gridColumn: 'third'
       } as FieldConfig,
@@ -193,8 +217,8 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       } as FieldConfig,
       {
-        name: 'totalSuperBuiltUpArea',
-        label: 'Total Super Built Up Area',
+        name: 'totalCarpetArea',
+        label: 'Total Carpet Area',
         type: 'number',
         placeholder: 'e.g., 20',
         required: true,
@@ -205,9 +229,72 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         ],
         gridColumn: 'third'
       } as FieldConfig,
+      COMMON_FIELDS.constructionStatus,
+      COMMON_FIELDS.launchDate,
+      COMMON_FIELDS.possessionDate,
       COMMON_FIELDS.totalPrice,
       COMMON_FIELDS.pricePerSqFt,
       COMMON_FIELDS.priceCalculation,
+      {
+        name: 'typeOfApartment',
+        label: 'Configuration Type',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '1bhk', label: '1 BHK' },
+          { value: '2bhk', label: '2 BHK' },
+          { value: '3bhk', label: '3 BHK' },
+          { value: '4bhk', label: '4 BHK' },
+          { value: '5bhk', label: '5 BHK' },
+          { value: '5bhk+', label: '5 BHK+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBedrooms',
+        label: 'Number of Bedrooms',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '0', label: '0 (Studio)' },
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+          { value: '5', label: '5' },
+          { value: '6+', label: '6+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBathrooms',
+        label: 'Number of Bathrooms',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+          { value: '5+', label: '5+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBalconies',
+        label: 'Number of Balconies',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '0', label: '0' },
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4+', label: '4+' }
+        ]
+      } as FieldConfig,
+      COMMON_FIELDS.furnishing,
       {
         name: 'totalUnitsVillasHouses',
         label: 'Total Units (Villas / Houses)',
@@ -217,65 +304,8 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       } as FieldConfig,
       {
-        name: 'totalCarpetArea',
-        label: 'Total Carpet Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'numberOfBedrooms',
-        label: 'Number of Bedrooms',
-        type: 'select',
-        required: true,
-        gridColumn: 'third',
-        options: [
-          { value: '0', label: '0 (Studio)' },
-          { value: '1', label: '1' },
-          { value: '2', label: '2' },
-          { value: '3', label: '3' },
-          { value: '4', label: '4' },
-          { value: '5', label: '5' },
-          { value: '6+', label: '6+' }
-        ]
-      } as FieldConfig,
-      {
-        name: 'numberOfBathrooms',
-        label: 'Number of Bathrooms',
-        type: 'select',
-        required: true,
-        gridColumn: 'third',
-        options: [
-          { value: '1', label: '1' },
-          { value: '2', label: '2' },
-          { value: '3', label: '3' },
-          { value: '4', label: '4' },
-          { value: '5+', label: '5+' }
-        ]
-      } as FieldConfig,
-      {
-        name: 'numberOfBalconies',
-        label: 'Number of Balconies',
-        type: 'select',
-        required: true,
-        gridColumn: 'third',
-        options: [
-          { value: '0', label: '0' },
-          { value: '1', label: '1' },
-          { value: '2', label: '2' },
-          { value: '3', label: '3' },
-          { value: '4+', label: '4+' }
-        ]
-      } as FieldConfig,
-      {
         name: 'totalFloors',
-        label: 'Total Floors',
+        label: 'Total Floors in Unit',
         type: 'select',
         required: true,
         gridColumn: 'third',
@@ -287,15 +317,13 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '5+', label: '5+' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate
+      COMMON_FIELDS.exclusiveamenities
     ]
   },
 
   'Row House/Town House': {
     fields: [
-      COMMON_FIELDS.surveyNo,
+      // COMMON_FIELDS.surveyNo,
       {
         name: 'totalLandArea',
         label: 'Total Land Area',
@@ -307,19 +335,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: 'Sq Ft', label: 'Sq Ft' },
           { value: 'Sq M', label: 'Sq M' },
           { value: 'Acres', label: 'Acres' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalBuiltUpArea',
-        label: 'Total Built Up Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
         ],
         gridColumn: 'third'
       } as FieldConfig,
@@ -336,15 +351,17 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         ],
         gridColumn: 'third'
       } as FieldConfig,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
       {
-        name: 'totalUnitsTownhouse',
-        label: 'Total Units (Townhouse)',
+        name: 'totalBuiltUpArea',
+        label: 'Total Built Up Area',
         type: 'number',
         placeholder: 'e.g., 20',
         required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
         gridColumn: 'third'
       } as FieldConfig,
       {
@@ -361,77 +378,25 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       } as FieldConfig,
       COMMON_FIELDS.constructionStatus,
+      COMMON_FIELDS.launchDate,
       COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate
-    ]
-  },
-
-  'Studio Apartment': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
-      {
-        name: 'totalLandArea',
-        label: 'Total Land Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' },
-          { value: 'Acres', label: 'Acres' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalBuiltUpArea',
-        label: 'Total Built Up Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalSuperBuiltUpArea',
-        label: 'Total Super Built Up Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
       COMMON_FIELDS.totalPrice,
       COMMON_FIELDS.pricePerSqFt,
       COMMON_FIELDS.priceCalculation,
       {
-        name: 'totalUnits',
-        label: 'Total Units',
-        type: 'number',
-        placeholder: 'e.g., 20',
+        name: 'typeOfApartment',
+        label: 'Configuration Type',
+        type: 'select',
         required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalCarpetArea',
-        label: 'Total Carpet Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
-        ],
-        gridColumn: 'third'
+        gridColumn: 'third',
+        options: [
+          { value: '1bhk', label: '1 BHK' },
+          { value: '2bhk', label: '2 BHK' },
+          { value: '3bhk', label: '3 BHK' },
+          { value: '4bhk', label: '4 BHK' },
+          { value: '5bhk', label: '5 BHK' },
+          { value: '5bhk+', label: '5 BHK+' }
+        ]
       } as FieldConfig,
       {
         name: 'numberOfBedrooms',
@@ -477,83 +442,10 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '4+', label: '4+' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate,
       COMMON_FIELDS.furnishing,
-    ]
-  },
-
-  'Penthouse': {
-    fields: [
-      COMMON_FIELDS.surveyNo,
       {
-        name: 'totalLandArea',
-        label: 'Total Land Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' },
-          { value: 'Acres', label: 'Acres' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalBuiltUpArea',
-        label: 'Total Built Up Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalSuperBuiltUpArea',
-        label: 'Total Super Built Up Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
-      COMMON_FIELDS.priceCalculation,
-      {
-        name: 'totalUnitsTownhouse',
-        label: 'Total Units (Townhouse)',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalCarpetArea',
-        label: 'Total Carpet Area',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        unit: 'Sq Ft',
-        unitOptions: [
-          { value: 'Sq Ft', label: 'Sq Ft' },
-          { value: 'Sq M', label: 'Sq M' }
-        ],
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalUnitsInProject',
-        label: 'Total Units in Project',
+        name: 'totalUnitsVillasHouses',
+        label: 'Total Units (Townhouses)',
         type: 'number',
         placeholder: 'e.g., 20',
         required: true,
@@ -566,6 +458,10 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         placeholder: 'e.g., 20',
         required: true,
         unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
         gridColumn: 'third'
       } as FieldConfig,
       {
@@ -577,18 +473,15 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         options: [
           { value: 'duplex', label: 'Duplex' },
           { value: 'triplex', label: 'Triplex' },
-          { value: 'single-level', label: 'Single Level' }
         ]
       } as FieldConfig,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.possessionDate,
-      COMMON_FIELDS.launchDate
+      COMMON_FIELDS.exclusiveamenities
     ]
   },
 
-  'Serviced Apartment': {
+  'PentHouse/Studio Apartment': {
     fields: [
-      COMMON_FIELDS.surveyNo,
+      // COMMON_FIELDS.surveyNo,
       {
         name: 'totalLandArea',
         label: 'Total Land Area',
@@ -642,19 +535,25 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         ],
         gridColumn: 'third'
       } as FieldConfig,
+      COMMON_FIELDS.constructionStatus,
+      COMMON_FIELDS.launchDate,
+      COMMON_FIELDS.possessionDate,
       COMMON_FIELDS.totalPrice,
       COMMON_FIELDS.pricePerSqFt,
       COMMON_FIELDS.priceCalculation,
       {
-        name: 'furnishing',
-        label: 'Furnishing',
+        name: 'typeOfApartment',
+        label: 'Configuration Type',
         type: 'select',
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'furnished', label: 'Furnished' },
-          { value: 'semi-furnished', label: 'Semi-furnished' },
-          { value: 'unfurnished', label: 'Un-furnished' }
+          { value: '1bhk', label: '1 BHK' },
+          { value: '2bhk', label: '2 BHK' },
+          { value: '3bhk', label: '3 BHK' },
+          { value: '4bhk', label: '4 BHK' },
+          { value: '5bhk', label: '5 BHK' },
+          { value: '5bhk+', label: '5 BHK+' }
         ]
       } as FieldConfig,
       {
@@ -701,9 +600,315 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '4+', label: '4+' }
         ]
       } as FieldConfig,
+      COMMON_FIELDS.furnishing,
       {
-        name: 'totalUnitsServicedApartments',
-        label: 'Total Units (Serviced Apartments)',
+        name: 'terraceArea',
+        label: 'Terrace Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      COMMON_FIELDS.exclusiveamenities
+    ]
+  },
+
+  'Independent House': {
+    fields: [
+      // COMMON_FIELDS.surveyNo,
+      {
+        name: 'totalLandArea',
+        label: 'Total Land Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' },
+          { value: 'Acres', label: 'Acres' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalSuperBuiltUpArea',
+        label: 'Total Super Built Up Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalBuiltUpArea',
+        label: 'Total Built Up Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalCarpetArea',
+        label: 'Total Carpet Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      COMMON_FIELDS.constructionStatus,
+      COMMON_FIELDS.launchDate,
+      COMMON_FIELDS.possessionDate,
+      COMMON_FIELDS.totalPrice,
+      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.priceCalculation,
+      {
+        name: 'typeOfApartment',
+        label: 'Configuration Type',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '1bhk', label: '1 BHK' },
+          { value: '2bhk', label: '2 BHK' },
+          { value: '3bhk', label: '3 BHK' },
+          { value: '4bhk', label: '4 BHK' },
+          { value: '5bhk', label: '5 BHK' },
+          { value: '5bhk+', label: '5 BHK+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBedrooms',
+        label: 'Number of Bedrooms',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '0', label: '0 (Studio)' },
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+          { value: '5', label: '5' },
+          { value: '6+', label: '6+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBathrooms',
+        label: 'Number of Bathrooms',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+          { value: '5+', label: '5+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBalconies',
+        label: 'Number of Balconies',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '0', label: '0' },
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4+', label: '4+' }
+        ]
+      } as FieldConfig,
+      COMMON_FIELDS.furnishing,
+      {
+        name: 'totalFloorsPerTower',
+        label: 'Total Floors in building',
+        type: 'number',
+        placeholder: 'Enter',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'unitOnFloor',
+        label: 'Units on Floor',
+        type: 'number',
+        placeholder: 'e.g., 4',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalUnitsInProject',
+        label: 'Total Units in Project',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      COMMON_FIELDS.exclusiveamenities
+    ]
+  },
+
+  'Serviced Apartment': {
+    fields: [
+      // COMMON_FIELDS.surveyNo,
+      {
+        name: 'totalLandArea',
+        label: 'Total Land Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' },
+          { value: 'Acres', label: 'Acres' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalSuperBuiltUpArea',
+        label: 'Total Super Built Up Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalBuiltUpArea',
+        label: 'Total Built Up Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalCarpetArea',
+        label: 'Total Carpet Area',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Sq Ft',
+        unitOptions: [
+          { value: 'Sq Ft', label: 'Sq Ft' },
+          { value: 'Sq M', label: 'Sq M' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      COMMON_FIELDS.constructionStatus,
+      COMMON_FIELDS.launchDate,
+      COMMON_FIELDS.possessionDate,
+      COMMON_FIELDS.totalPrice,
+      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.priceCalculation,
+      {
+        name: 'typeOfApartment',
+        label: 'Configuration Type',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '1bhk', label: '1 BHK' },
+          { value: '2bhk', label: '2 BHK' },
+          { value: '3bhk', label: '3 BHK' },
+          { value: '4bhk', label: '4 BHK' },
+          { value: '5bhk', label: '5 BHK' },
+          { value: '5bhk+', label: '5 BHK+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBedrooms',
+        label: 'Number of Bedrooms',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '0', label: '0 (Studio)' },
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+          { value: '5', label: '5' },
+          { value: '6+', label: '6+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBathrooms',
+        label: 'Number of Bathrooms',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+          { value: '5+', label: '5+' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'numberOfBalconies',
+        label: 'Number of Balconies',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '0', label: '0' },
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4+', label: '4+' }
+        ]
+      } as FieldConfig,
+      COMMON_FIELDS.furnishing,
+      {
+        name: 'totalFloorsPerTower',
+        label: 'Total Floors in building',
+        type: 'number',
+        placeholder: 'Enter',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'unitOnFloor',
+        label: 'Units on Floor',
+        type: 'number',
+        placeholder: 'e.g., 4',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalUnitsInProject',
+        label: 'Total Units in Project',
         type: 'number',
         placeholder: 'e.g., 20',
         required: true,
@@ -712,22 +917,17 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
       {
         name: 'leaseDuration',
         label: 'Lease Duration',
-        type: 'text',
-        placeholder: 'e.g., 11 months',
-        required: false,
+        type: 'number',
+        placeholder: 'e.g., 12',
+        required: true,
+        unit: 'Months',
+        unitOptions: [
+          { value: 'months', label: 'Months' },
+          { value: 'years', label: 'Years' }
+        ],
         gridColumn: 'third'
       } as FieldConfig,
-      {
-        name: 'operatorName',
-        label: 'Operator Name',
-        type: 'text',
-        placeholder: 'Enter',
-        required: false,
-        gridColumn: 'third'
-      } as FieldConfig,
-      COMMON_FIELDS.constructionStatus,
-      COMMON_FIELDS.launchDate,
-      COMMON_FIELDS.possessionDate
+      COMMON_FIELDS.exclusiveamenities
     ]
   }
 };

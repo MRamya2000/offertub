@@ -333,17 +333,17 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
             {isExpanded && (
                 <div className="px-7 py-7 bg-white rounded-xl shadow-sm border border-[#E5E5E5] mt-5">
                     {/* Configurations Available Section */}
-                    <div className="mb-8">
+                    {/* <div className="mb-8">
                         <div className="flex items-center justify-between mb-5">
                             <div className="flex items-center gap-3">
                                 <House className="w-6 h-6" color="#C69A3A" />
                                 <h4 className="text-sm font-semibold text-gray-900">Configurations Available</h4>
                             </div>
                         </div>
-                    </div>
+                    </div> */}
 
                     {/* Add Pictures Section */}
-                    <div className="mb-8">
+                    {/* <div className="mb-8">
                         <div className="flex items-center gap-3 mb-5">
                             <h4 className="text-sm font-semibold text-[#000A35]">Add Pictures</h4>
                         </div>
@@ -400,7 +400,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                 </label>
                             </div>
                         )}
-                    </div>
+                    </div> */}
 
                     {/* Dynamic Project Details Section */}
                     {dynamicFields.length > 0 ? (

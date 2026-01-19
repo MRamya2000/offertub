@@ -98,6 +98,15 @@ export const COMMON_FIELDS = {
     gridColumn: 'third'
   } as FieldConfig,
 
+  exclusiveamenities: {
+    name: 'exclusiveamenities',
+    label: 'Exclusive Amenities',
+    type: 'text',
+    placeholder: 'List exclusive amenities here',
+    required: false,
+    gridColumn: 'third'
+  } as FieldConfig,
+
   // Other common fields
   washrooms: {
     name: 'washrooms',
@@ -135,15 +144,14 @@ export const COMMON_FIELDS = {
 
   furnishing: {
     name: 'furnishing',
-    label: 'Furnishing',
+    label: 'Furnishing Status',
     type: 'select',
     required: false,
     gridColumn: 'third',
     options: [
       { value: 'fully-furnished', label: 'Fully Furnished' },
       { value: 'semi-furnished', label: 'Semi-furnished' },
-      { value: 'bare-shell', label: 'Bare Shell' },
-      { value: 'warm-shell', label: 'Warm Shell' }
+      { value: 'unfurnished', label: 'Unfurnished' }
     ]
   } as FieldConfig,
 

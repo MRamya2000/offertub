@@ -168,10 +168,10 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                 return [
                     { value: 'Apartment/Flat', label: 'Apartment/Flat' },
                     { value: 'Villa', label: 'Villa' },
-                    // { value: 'Independent House', label: 'Independent House' },
+                    { value: 'Independent House', label: 'Independent House' },
                     { value: 'Row House/Town House', label: 'Row House/Town House' },
-                    { value: 'Studio Apartment', label: 'Studio Apartment' },
-                    { value: 'Penthouse', label: 'Penthouse' },
+                    { value: 'PentHouse/Studio Apartment', label: 'Penthouse/Studio Apartment' },
+                    // { value: 'Penthouse', label: 'Penthouse' },
                     { value: 'Serviced Apartment', label: 'Serviced Apartment' }
                 ];
             case 'commercial':

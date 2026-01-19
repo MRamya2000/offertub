@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { House, Building2, ChevronDown, Camera } from 'lucide-react';
+import { House, Building2, ChevronDown } from 'lucide-react';
 import { getFieldsForType } from '../../types/propertyFieldConfig';
 import type { FieldConfig } from '../../types/propertyFieldConfig';
 
@@ -35,7 +35,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         iconContainer: "w-11 h-11 flex items-center justify-center bg-[#FFF9E6] rounded-xl text-2xl text-[#C69A3A]"
     };
 
-    const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+    const [] = useState<File[]>([]);
 
     // Automatic Price Calculation Logic
     useEffect(() => {
@@ -142,17 +142,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         return getFieldsForType(formData.propertyType, formData.propertyCategory);
     }, [formData.propertyType, formData.propertyCategory, formData.specifications.fitoutStatus]);
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (files) {
-            const filesArray = Array.from(files);
-            setUploadedImages(prev => [...prev, ...filesArray]);
-        }
-    };
 
-    const removeImage = (index: number) => {
-        setUploadedImages(prev => prev.filter((_, i) => i !== index));
-    };
 
     // Handle specification field change
     const handleSpecificationChange = (fieldName: string, value: any) => {
@@ -330,6 +320,76 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
             {isExpanded && (
                 <div className="px-7 py-7 bg-white rounded-xl shadow-sm border border-[#E5E5E5] mt-5">
+                    {/* Configurations Available Section */}
+                    {/* <div className="mb-8">
+                        <div className="flex items-center justify-between mb-5">
+                            <div className="flex items-center gap-3">
+                                <House className="w-6 h-6" color="#C69A3A" />
+                                <h4 className="text-sm font-semibold text-gray-900">Configurations Available</h4>
+                            </div>
+                        </div>
+                    </div> */}
+
+                    {/* Add Pictures Section */}
+                    {/* <div className="mb-8">
+                        <div className="flex items-center gap-3 mb-5">
+                            <h4 className="text-sm font-semibold text-[#000A35]">Add Pictures</h4>
+                        </div>
+
+                        {uploadedImages.length === 0 ? (
+                            <label className="cursor-pointer block">
+                                <input
+                                    type="file"
+                                    multiple
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={handleImageUpload}
+                                />
+                                <div className="text-center py-10 bg-[#F5F5F5] rounded-xl border border-[#E5E5E5]">
+                                    <div className="flex flex-col items-center justify-center">
+                                        <div className="w-14 h-14 bg-[#FFF9E6] rounded-full flex items-center justify-center mb-3">
+                                            <Camera className="w-7 h-7 text-[#C69A31]" />
+                                        </div>
+                                        <p className="text-sm font-medium text-[#000A35] mb-1">Add Pictures of the project</p>
+                                        <p className="text-xs text-[#6B7280]">Use 9:16 ratio for best results</p>
+                                    </div>
+                                </div>
+                            </label>
+                        ) : (
+                            <div>
+                                <div className="grid grid-cols-4 gap-4 mb-4">
+                                    {uploadedImages.map((image, index) => (
+                                        <div key={index} className="relative group">
+                                            <img
+                                                src={URL.createObjectURL(image)}
+                                                alt={`Upload ${index + 1}`}
+                                                className="w-full h-32 object-cover rounded-lg border border-gray-200"
+                                            />
+                                            <button
+                                                onClick={() => removeImage(index)}
+                                                className="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                                            >
+                                                ×
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                                <label className="cursor-pointer">
+                                    <input
+                                        type="file"
+                                        multiple
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={handleImageUpload}
+                                    />
+                                    <div className="text-center py-6 bg-[#F9FAFB] rounded-xl border border-dashed border-[#C69A31] hover:bg-yellow-50 transition-colors">
+                                        <p className="text-sm font-medium text-[#C69A31]">+ Add More Pictures</p>
+                                    </div>
+                                </label>
+                            </div>
+                        )}
+                    </div> */}
+
                     {/* Dynamic Project Details Section */}
                     {dynamicFields.length > 0 ? (
                         <div>

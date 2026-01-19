@@ -80,6 +80,15 @@ export const COMMON_FIELDS = {
     gridColumn: 'third'
   } as FieldConfig,
 
+  exclusiveamenities: {
+    name: 'exclusiveamenities',
+    label: 'Exclusive Amenities',
+    type: 'text',
+    placeholder: 'List exclusive amenities here',
+    required: false,
+    gridColumn: 'third'
+  } as FieldConfig,
+
   // Common Commercial Fields
   washrooms: {
     name: 'washrooms',
@@ -163,17 +172,14 @@ export const COMMON_FIELDS = {
 
   typeOfFlooring: {
     name: 'typeOfFlooring',
-    label: 'Type of Flooring',
+    label: 'Type of Flooring Status',
     type: 'select',
     required: false,
     gridColumn: 'third',
     options: [
-      { value: 'vitrified', label: 'Vitrified' },
-      { value: 'wooden', label: 'Wooden' },
-      { value: 'marble', label: 'Marble' },
-      { value: 'granite', label: 'Granite' },
-      { value: 'carpet', label: 'Carpet' },
-      { value: 'others', label: 'Others' }
+      { value: 'fully-furnished', label: 'Fully Furnished' },
+      { value: 'semi-furnished', label: 'Semi-furnished' },
+      { value: 'unfurnished', label: 'Unfurnished' }
     ]
   } as FieldConfig,
 

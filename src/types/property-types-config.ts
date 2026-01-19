@@ -135,6 +135,55 @@ export interface PropertyFormData {
     guaranteeCertificate: File | null;
 
     configurations: Configuration[];
+
+     // NEW Commercial Specific Fields
+    shopLocatedInside?: string;
+    ceilingHeight?: string;
+    propertyOnFloor?: string;
+    entranceWidth?: string;
+    suitableForBusinessTypes?: string;
+    
+    // Office Space ONLY
+    fitoutStatus?: string;
+    
+    // Showroom specific
+    frontageWidth?: string;
+    streetVisibility?: string;
+    loadingDock?: string;
+    displayWindowAvailable?: string;
+    
+    // Office Space - Bare Shell
+    wallsConstructed?: string;
+    doorsInstalled?: string;
+    
+    // Office Space - CoWorking
+    coWorkingOperatorName?: string;
+    membershipPlansAvailable?: string;
+    
+    // Office Space - Fully Fitted
+    minimumSeats?: string;
+    maximumSeats?: string;
+    numberOfCabins?: string;
+    numberOfMeetingRooms?: string;
+    numberOfConferenceRooms?: string;
+    receptionArea?: string;
+    
+    // Common Office fields
+    typeOfFlooring?: string;
+    upsAvailable?: string;
+    numberOfLifts?: string;
+    operationalStartDate?: string;
+    exclusiveAmenities?: string;
+    
+    // Common commercial fields
+    centralAirConditioning?: string;
+    powerLoad?: string;
+    fireSafetySystem?: string;
+    securitySystem?: string;
+    parkingSpaces?: string;
+    totalFloorsInBuilding?: string;
+    unitOnFloor?: string;
+    commercialSubType?: string;
 }
 
 // Property Type specific field groups

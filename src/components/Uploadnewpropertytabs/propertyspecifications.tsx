@@ -100,7 +100,6 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                 finalPrice = pricePerSqFt * 43560;
             }
 
-
             // Update price per sq ft field
             if (specs.pricePerSqFt !== finalPrice.toFixed(2)) {
                 handleSpecificationChange('pricePerSqFt', finalPrice.toFixed(2));
@@ -120,53 +119,44 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         formData.specifications.pricePerSqFtUnit
     ]);
 
-    // Get the base fields (for Office Space, this includes typeOfOffice dropdown)
-    const baseFields = useMemo(() => {
+    // ============================================
+    // FIX: Changed from typeOfOffice to fitoutStatus
+    // ============================================
+    
+    // Dynamic fields based on property type and fitout status
+    const dynamicFields = useMemo(() => {
         if (!formData.propertyType || !formData.propertyCategory) {
             return [];
         }
+
+        // For Office Space, check if fitoutStatus is selected
+        if (formData.propertyCategory === 'Office Space' && formData.specifications.fitoutStatus) {
+            // Get conditional fields based on fitout status
+            const conditionalKey = `${formData.propertyCategory}-${formData.specifications.fitoutStatus}`;
+            console.log('Loading conditional fields for:', conditionalKey); // Debug log
+            const fields = getFieldsForType(formData.propertyType, conditionalKey);
+            return fields;
+        }
+
+        // For other property types or Office Space without fitout status selected
         return getFieldsForType(formData.propertyType, formData.propertyCategory);
-    }, [formData.propertyType, formData.propertyCategory]);
-
-    // Get conditional fields based on Office Type selection
-    const conditionalFields = useMemo(() => {
-        // Only for Office Space with typeOfOffice selected
-        if (formData.propertyCategory === 'Office Space' && formData.specifications.typeOfOffice) {
-            return getFieldsForType(formData.propertyType, formData.propertyCategory, formData.specifications.typeOfOffice);
-        }
-        return [];
-    }, [formData.propertyType, formData.propertyCategory, formData.specifications.typeOfOffice]);
-
-    // Combine base and conditional fields
-    const dynamicFields = useMemo(() => {
-        if (formData.propertyCategory === 'Office Space') {
-            // For Office Space, show base fields first (which includes typeOfOffice dropdown)
-            // Then show conditional fields based on selection
-            if (conditionalFields.length > 0) {
-                return [...baseFields, ...conditionalFields];
-            }
-            return baseFields;
-        }
-        // For other types, just return base fields
-        return baseFields;
-    }, [baseFields, conditionalFields, formData.propertyCategory]);
+    }, [formData.propertyType, formData.propertyCategory, formData.specifications.fitoutStatus]);
 
 
 
     // Handle specification field change
     const handleSpecificationChange = (fieldName: string, value: any) => {
-        // If typeOfOffice changes, we need to re-render conditional fields
-        if (fieldName === 'typeOfOffice') {
-            onInputChange('specifications', {
-                ...formData.specifications,
-                [fieldName]: value
-            });
-        } else {
-            onInputChange('specifications', {
-                ...formData.specifications,
-                [fieldName]: value
-            });
+        // ============================================
+        // FIX: Log when fitoutStatus changes
+        // ============================================
+        if (fieldName === 'fitoutStatus') {
+            console.log('Fitout Status changed to:', value);
         }
+        
+        onInputChange('specifications', {
+            ...formData.specifications,
+            [fieldName]: value
+        });
     };
 
     // Render individual field based on its configuration
@@ -407,6 +397,15 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                                 <Building2 className="w-6 h-6" color="#C69A3A" />
                                 <h4 className="text-sm font-semibold text-gray-900">Project Details</h4>
                             </div>
+
+                            {/* DEBUG INFO - Remove after testing */}
+                            {/* <div className="mb-4 p-3 bg-blue-50 rounded text-xs">
+                                <strong>Debug Info:</strong><br />
+                                Property Type: {formData.propertyType}<br />
+                                Property Category: {formData.propertyCategory}<br />
+                                Fitout Status: {formData.specifications.fitoutStatus || 'Not selected'}<br />
+                                Total Fields: {dynamicFields.length}
+                            </div> */}
 
                             {renderFieldsInGrid()}
                         </div>

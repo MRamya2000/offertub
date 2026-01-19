@@ -32,8 +32,8 @@ export const COMMON_FIELDS = {
     name: 'totalPrice',
     label: 'Total Price',
     type: 'number',
-    placeholder: 'Enter total price',
-    required: true,
+    placeholder: 'e.g., 500',
+    required: false,
     gridColumn: 'third'
   } as FieldConfig,
 
@@ -41,28 +41,9 @@ export const COMMON_FIELDS = {
     name: 'pricePerSqFt',
     label: 'Price per Sq Ft',
     type: 'number',
-    placeholder: 'Auto-calculated',
+    placeholder: '₹ 1500',
     required: false,
-    gridColumn: 'third',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' },
-      { value: 'per Acre', label: 'per Acre' }
-    ]
-  } as FieldConfig,
-
-  priceCalculation: {
-    name: 'priceCalculation',
-    label: 'Price Calculation',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'total-price-total-area', label: 'Total Price / Total Area' },
-      { value: 'price-super-built-up', label: 'Total Price / Super Built Up Area' },
-      { value: 'price-built-up', label: 'Total Price / Built Up Area' },
-      { value: 'price-carpet-area', label: 'Total Price / Carpet Area' }
-    ]
+    gridColumn: 'third'
   } as FieldConfig,
 
   // Project Timeline Fields
@@ -95,11 +76,11 @@ export const COMMON_FIELDS = {
     label: 'Possession Date',
     type: 'date',
     placeholder: 'mm/dd/yyyy',
-    required: true,
+    required: false,
     gridColumn: 'third'
   } as FieldConfig,
 
-  // Other common fields
+  // Common Commercial Fields
   washrooms: {
     name: 'washrooms',
     label: 'Washrooms',
@@ -115,9 +96,55 @@ export const COMMON_FIELDS = {
     ]
   } as FieldConfig,
 
-  // ========================================
-  // STANDARDIZED DROPDOWN FIELDS (Same options across all categories/types)
-  // ========================================
+  parkingType: {
+    name: 'parkingType',
+    label: 'Parking Type',
+    type: 'select',
+    required: false,
+    gridColumn: 'third',
+    options: [
+      { value: 'open', label: 'Open' },
+      { value: 'covered', label: 'Covered' },
+      { value: 'basement', label: 'Basement' },
+      { value: 'mechanical', label: 'Mechanical' }
+    ]
+  } as FieldConfig,
+
+  centralAirConditioning: {
+    name: 'centralAirConditioning',
+    label: 'Central Air Conditioning',
+    type: 'select',
+    required: false,
+    gridColumn: 'third',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' }
+    ]
+  } as FieldConfig,
+
+  fireSafetySystem: {
+    name: 'fireSafetySystem',
+    label: 'Fire Safety System',
+    type: 'select',
+    required: false,
+    gridColumn: 'third',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' }
+    ]
+  } as FieldConfig,
+
+  securitySystem: {
+    name: 'securitySystem',
+    label: 'Security System',
+    type: 'select',
+    required: false,
+    gridColumn: 'third',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' }
+    ]
+  } as FieldConfig,
 
   pantryType: {
     name: 'pantryType',
@@ -134,60 +161,79 @@ export const COMMON_FIELDS = {
     ]
   } as FieldConfig,
 
-  furnishing: {
-    name: 'furnishing',
-    label: 'Furnishing',
+  typeOfFlooring: {
+    name: 'typeOfFlooring',
+    label: 'Type of Flooring',
     type: 'select',
     required: false,
     gridColumn: 'third',
     options: [
-      { value: 'fully-furnished', label: 'Fully Furnished' },
-      { value: 'semi-furnished', label: 'Semi-furnished' },
-      { value: 'bare-shell', label: 'Bare Shell' },
-      { value: 'warm-shell', label: 'Warm Shell' }
+      { value: 'vitrified', label: 'Vitrified' },
+      { value: 'wooden', label: 'Wooden' },
+      { value: 'marble', label: 'Marble' },
+      { value: 'granite', label: 'Granite' },
+      { value: 'carpet', label: 'Carpet' },
+      { value: 'others', label: 'Others' }
     ]
   } as FieldConfig,
 
   oxygenDuct: {
     name: 'oxygenDuct',
-    label: 'Oxygen Duct',
+    label: 'Oxygen duct',
     type: 'select',
     required: false,
     gridColumn: 'third',
     options: [
       { value: 'yes', label: 'Yes' },
-      { value: 'no', label: 'No' },
-      { value: 'partial', label: 'Partial' }
+      { value: 'no', label: 'No' }
     ]
   } as FieldConfig,
 
-  ups: {
-    name: 'ups',
-    label: 'UPS',
+  upsAvailable: {
+    name: 'upsAvailable',
+    label: 'UPS Available',
     type: 'select',
     required: false,
     gridColumn: 'third',
     options: [
       { value: 'yes', label: 'Yes' },
-      { value: 'no', label: 'No' },
-      { value: 'partial', label: 'Partial' }
+      { value: 'no', label: 'No' }
     ]
   } as FieldConfig,
 
-  parkingType: {
-    name: 'parkingType',
-    label: 'Parking Type',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'open-parking', label: 'Open Parking' },
-      { value: 'covered-parking', label: 'Covered Parking' },
-      { value: 'basement-parking', label: 'Basement Parking' },
-      { value: 'podium-parking', label: 'Podium Parking' },
-      { value: 'mechanical-parking', label: 'Mechanical Parking' },
-      { value: 'visitor-parking', label: 'Visitor Parking' },
-      { value: 'none', label: 'No Parking' }
-    ]
+  numberOfLifts: {
+    name: 'numberOfLifts',
+    label: 'Number of Lifts',
+    type: 'number',
+    placeholder: 'Number of Lifts',
+    required: false,
+    gridColumn: 'third'
+  } as FieldConfig,
+
+  operationalStartDate: {
+    name: 'operationalStartDate',
+    label: 'Operational Start Date',
+    type: 'date',
+    placeholder: 'mm/dd/yyyy',
+    required: false,
+    gridColumn: 'third'
+  } as FieldConfig,
+
+  powerLoad: {
+    name: 'powerLoad',
+    label: 'Power Load (KVA)',
+    type: 'number',
+    placeholder: 'Electrical load capacity',
+    required: false,
+    gridColumn: 'third'
+  } as FieldConfig,
+
+  parkingSpaces: {
+    name: 'parkingSpaces',
+    label: 'Parking Spaces',
+    type: 'number',
+    placeholder: 'Parking Spaces',
+    required: false,
+    gridColumn: 'third'
   } as FieldConfig
 };

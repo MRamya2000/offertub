@@ -13,7 +13,7 @@ import {
     
 } from '../services/propertyApi.service';
 import { 
-    createCommercialPropertyWithFiles,  // ✅ Commercial only
+    createCommercialPropertyWithFiles,
 } from '../services/commercialPropertyApi.service';
 
 interface Configuration {
@@ -365,7 +365,11 @@ const UploadNewProperty: React.FC = () => {
     const handleSaveProperty = async (isDraft: boolean = false) => {
     console.log('🚀 ==== PUBLISH BUTTON CLICKED ====');
     console.log('isDraft:', isDraft);
-    console.log('Current formData:', formData);
+    console.log('Current formData:', {
+        propertyCategory: formData.propertyCategory,
+        propertyType: formData.propertyType,
+        typeOfOffice: formData.specifications?.typeOfOffice
+    });
     
     try {
         setIsLoading(true);
@@ -381,38 +385,46 @@ const UploadNewProperty: React.FC = () => {
         console.log('✅ Validation passed');
 
         // Determine property category
-        const category = formData.propertyCategory?.toLowerCase() || '';
-        const type = formData.propertyType?.toLowerCase() || '';
+        const category = formData.propertyCategory?.toLowerCase()?.trim() || '';
+        const type = formData.propertyType?.toLowerCase()?.trim() || '';
         
         const residentialTypes = [
-            'apartment/flat', 
+            'apartment/flat',
+            'apartment',
+            'flat',
             'villa', 
-            'studio apartment', 
+            'studio apartment',
+            'studio',
             'serviced apartment', 
             'penthouse', 
-            'row house/town house'
+            'row house/town house',
+            'row house',
+            'townhouse'
         ];
         
-        // ✅ UPDATED: Added both space and underscore formats
         const commercialTypes = [
             'office space',
             'office_space',
+            'office',
             'retail space',
-            'retail_space', 
+            'retail_space',
+            'retail',
             'shop', 
             'showroom', 
             'warehouse', 
             'industrial shed',
-            'industrial_shed'
+            'industrial_shed',
+            'coworking',
+            'coworking space',
+            'coworking_space',
+            'co-working'
         ];
         
         const isResidential = category === 'residential' || 
-                             residentialTypes.includes(category) || 
-                             residentialTypes.includes(type);
+                             residentialTypes.some(t => category.includes(t) || type.includes(t));
         
         const isCommercial = category === 'commercial' || 
-                            commercialTypes.includes(category) || 
-                            commercialTypes.includes(type);
+                            commercialTypes.some(t => category.includes(t) || type.includes(t));
         
         console.log('2️⃣ Determining property type...');
         console.log('  category:', category);
@@ -421,7 +433,7 @@ const UploadNewProperty: React.FC = () => {
         console.log('  isCommercial:', isCommercial);
         
         if (!isResidential && !isCommercial) {
-            setError('Property must be either Residential or Commercial');
+            setError('Property must be either Residential or Commercial. Please check property type selection.');
             console.log('❌ Invalid property category');
             setIsLoading(false);
             return;

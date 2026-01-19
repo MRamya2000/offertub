@@ -68,11 +68,14 @@ interface LoginResponse {
   access_token: string;
   refresh_token: string;
   token_type: string;
-  user: {
-    id: number;
-    full_name: string;
-    email: string;
-    investor_type: string;
+  current_state: string;
+  next_state: string | null;
+  is_onboarding_complete: boolean;
+  navigation: {
+    route: string;
+    tab: string | null;
+    status: string | null;
+    circle: string;
   };
 }
 
@@ -182,8 +185,10 @@ export default function LoginPage() {
       localStorage.setItem("refresh_token", data.refresh_token);
       localStorage.setItem("token_type", data.token_type);
       
-      // Store user information
-      localStorage.setItem("user", JSON.stringify(data.user));
+      // Store onboarding and navigation information
+      localStorage.setItem("current_state", data.current_state);
+      localStorage.setItem("is_onboarding_complete", String(data.is_onboarding_complete));
+      localStorage.setItem("navigation", JSON.stringify(data.navigation));
       
       // If remember me is checked, store email
       if (rememberMe) {
@@ -198,10 +203,18 @@ export default function LoginPage() {
       // Show success alert
       alert("Login successful!");
 
-      // Redirect to investor registration page with validation tab after a brief delay
-      setTimeout(() => {
-        navigate("/investor-registration?tab=validation");
-      }, 1000);
+      // Navigate based on the API response
+       // Navigate based on the API response
+setTimeout(() => {
+  if (data.is_onboarding_complete) {
+    // If onboarding is complete, go to dashboard
+    navigate(data.navigation.route);
+  } else {
+    // If onboarding is not complete, go to investor registration with the specific tab
+    const tab = data.navigation.tab || "validation";
+    navigate(`/investor-registration?tab=${tab}`);
+  }
+}, 1000);
 
     } catch (err: any) {
       console.error("Login error:", err);
@@ -373,8 +386,9 @@ export default function LoginPage() {
                   <span className="text-sm text-[#656565]">Remember me</span>
                 </label>
                 <button
+                  type="button"
                   onClick={() => setIsForgotOpen(true)}
-                  className="text-[#C69A31] font-medium hover:underline"
+                  className="text-sm text-[#C69A31] font-medium hover:underline"
                 >
                   Forgot Password?
                 </button>

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { House, Building2, ChevronDown, Camera } from 'lucide-react';
+import { House, Building2, ChevronDown } from 'lucide-react';
 import { getFieldsForType } from '../../types/propertyFieldConfig';
 import type { FieldConfig } from '../../types/propertyFieldConfig';
 
@@ -35,7 +35,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         iconContainer: "w-11 h-11 flex items-center justify-center bg-[#FFF9E6] rounded-xl text-2xl text-[#C69A3A]"
     };
 
-    const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+    const [] = useState<File[]>([]);
 
     // Automatic Price Calculation Logic
     useEffect(() => {
@@ -151,17 +151,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         return baseFields;
     }, [baseFields, conditionalFields, formData.propertyCategory]);
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (files) {
-            const filesArray = Array.from(files);
-            setUploadedImages(prev => [...prev, ...filesArray]);
-        }
-    };
 
-    const removeImage = (index: number) => {
-        setUploadedImages(prev => prev.filter((_, i) => i !== index));
-    };
 
     // Handle specification field change
     const handleSpecificationChange = (fieldName: string, value: any) => {

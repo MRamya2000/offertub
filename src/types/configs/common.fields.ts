@@ -46,7 +46,8 @@ export const COMMON_FIELDS = {
     gridColumn: 'third',
     unitOptions: [
       { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
+      { value: 'Sq M', label: 'Sq M' },
+      { value: 'per Acre', label: 'per Acre' }
     ]
   } as FieldConfig,
 

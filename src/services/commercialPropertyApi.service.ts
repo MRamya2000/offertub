@@ -26,6 +26,59 @@ interface CommercialPropertyResponse {
     };
 }
 
+/**
+ * BACKEND FIELD REFERENCE (from Django model)
+ * ===========================================
+ * 
+ * BASIC INFO:
+ * - property_name, property_category, property_type, developer_name
+ * - rera_registration_number, legal_status, survey_number
+ * 
+ * LOCATION:
+ * - address_line_1, address_line_2, city, state, pincode, landmark
+ * - google_maps_pin, latitude, longitude
+ * 
+ * AREA & PRICING:
+ * - total_carpet_area, total_super_built_up_area, total_land_area, total_built_up_area
+ * - total_price, price_per_sqft (calculated), sqft_calc_type
+ * 
+ * OFFICE COMMON:
+ * - type_of_office, total_office_units, total_floors
+ * - minimum_no_of_seats, maximum_no_of_seats, no_of_cabins, no_of_meeting_rooms
+ * - washrooms, conference_rooms, reception_area
+ * - pantry_type, furnishing, central_air_conditioning, oxygen_duct, ups
+ * - no_of_stair_cases, lifts, parking
+ * - operational_start_date, construction_status, launch_date
+ * 
+ * BARESHELL SPECIFIC:
+ * - construction_status_of_walls, doors_constructed
+ * 
+ * COWORKING SPECIFIC:
+ * - type_of_flooring, your_floor
+ * 
+ * RETAIL/SHOP/SHOWROOM:
+ * - shop_located_inside, entrance_width_ft, sealing_height_ft
+ * - property_on_floor, located, parking_type, suitable_for_business_types
+ * 
+ * PLACEMENT:
+ * - general_search, ot_exclusive, pre_launch
+ * 
+ * SYNDICATE/UDS:
+ * - syndicate_open_for_investment, uds_yoy_in_percentage, uds_percentage
+ * 
+ * EARLY BIRD:
+ * - early_bird_offer_start_date, early_bird_offer_end_date, early_bird_description
+ * - early_bird_price, post_early_bird_price, early_bird_offer_percentage (calculated)
+ * 
+ * GUARANTEED RETURN:
+ * - investment_lock_in_period_years, guaranteed_return_percentage_per_annum
+ * - guarantee_certificate_key, return_structure, terms_and_conditions, guarantee_provider
+ * - gr_price_per_year (calculated), gr_profit_amount (calculated)
+ * 
+ * FILES:
+ * - main_image_filenames, guarantee_certificate_key
+ */
+
 // ============================================
 // HELPER FUNCTIONS
 // ============================================
@@ -74,6 +127,18 @@ const getAuthToken = (): string | null => {
     return null;
 };
 
+const parseBoolean = (value: any): boolean | undefined => {
+    if (value === undefined || value === null || value === '') return undefined;
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') {
+        const lower = value.toLowerCase().trim();
+        if (lower === 'yes' || lower === 'true' || lower === '1') return true;
+        if (lower === 'no' || lower === 'false' || lower === '0') return false;
+    }
+    if (typeof value === 'number') return value !== 0;
+    return undefined;
+};
+
 // ============================================
 // COMMERCIAL PROPERTY MAPPING
 // ============================================
@@ -93,33 +158,43 @@ export const mapFormDataToCommercialApiRequest = (formData: any): any => {
     let propertyType = formData.propertyType?.toLowerCase().trim() || '';
     const propertyCategory = formData.propertyCategory?.toLowerCase().trim() || '';
     
+    // Check if this is an office property
     const isOffice = ['office space', 'office_space', 'office'].includes(propertyType) || 
                      ['office space', 'office_space', 'office'].includes(propertyCategory);
     
     let backendPropertyType: string;
     
-    if (isOffice && spec.typeOfOffice) {
-        // For office properties, use the type_of_office as property_type
-        const officeTypeMap: { [key: string]: string } = {
-            'ready to move': 'ready_to_move',
-            'ready-to-move': 'ready_to_move',
-            'ready_to_move': 'ready_to_move',
-            'bare shell': 'bareshell',
-            'bare-shell': 'bareshell',
-            'bareshell': 'bareshell',
-            'warm shell': 'warm_shell',
-            'warm-shell': 'warm_shell',
-            'coworking': 'coworking_space',
-            'co-working': 'coworking_space',
-            'coworking space': 'coworking_space',
-            'coworking_space': 'coworking_space',
-            'managed office': 'managed_office',
-            'managed-office': 'managed_office',
-        };
-        backendPropertyType = officeTypeMap[spec.typeOfOffice.toLowerCase().trim()] || spec.typeOfOffice;
-        console.log('🏢 Office type detected:', spec.typeOfOffice, '→', backendPropertyType);
+    if (isOffice) {
+        // For office properties, backend expects: ready_to_move, bareshell, warm_shell, coworking_space, managed_office
+        const typeOfOffice = spec.typeOfOffice || spec.officeType || '';
+        
+        if (!typeOfOffice) {
+            console.warn('⚠️ Office property detected but no typeOfOffice specified, defaulting to ready_to_move');
+            backendPropertyType = 'ready_to_move';
+        } else {
+            const officeTypeMap: { [key: string]: string } = {
+                'ready to move': 'ready_to_move',
+                'ready-to-move': 'ready_to_move',
+                'ready_to_move': 'ready_to_move',
+                'bare shell': 'bareshell',
+                'bare-shell': 'bareshell',
+                'bareshell': 'bareshell',
+                'warm shell': 'warm_shell',
+                'warm-shell': 'warm_shell',
+                'warm_shell': 'warm_shell',
+                'coworking': 'coworking_space',
+                'co-working': 'coworking_space',
+                'coworking space': 'coworking_space',
+                'coworking_space': 'coworking_space',
+                'managed office': 'managed_office',
+                'managed-office': 'managed_office',
+                'managed_office': 'managed_office',
+            };
+            backendPropertyType = officeTypeMap[typeOfOffice.toLowerCase().trim()] || typeOfOffice;
+            console.log('🏢 Office type detected:', typeOfOffice, '→', backendPropertyType);
+        }
     } else {
-        // For retail/shop/showroom
+        // For retail/shop/showroom - backend expects: retail, shop, showroom
         const retailMap: { [key: string]: string } = {
             'retail space': 'retail',
             'retail_space': 'retail',
@@ -133,67 +208,86 @@ export const mapFormDataToCommercialApiRequest = (formData: any): any => {
     
     console.log('✅ Final property_type:', backendPropertyType);
     
+    // Validate property_type is one of the backend accepted values
+    const validPropertyTypes = [
+        'ready_to_move', 'bareshell', 'warm_shell', 'coworking_space', 'managed_office',
+        'retail', 'shop', 'showroom'
+    ];
+    
+    if (!validPropertyTypes.includes(backendPropertyType)) {
+        console.error('❌ Invalid property_type:', backendPropertyType);
+        throw new Error(`Invalid property type: ${backendPropertyType}. Must be one of: ${validPropertyTypes.join(', ')}`);
+    }
+    
     // ============================================
     // STEP 2: BUILD BASE API PAYLOAD
     // ============================================
     const apiData: any = {
-        // Basic Info
+        // ================= BASIC INFO (Most fields required) =================
         property_name: formData.propertyName || '',
-        property_category: 'commercial',
-        property_type: backendPropertyType,
+        property_category: 'commercial', // Always 'commercial' for this API
+        property_type: backendPropertyType, // REQUIRED - validated above
         developer_name: formData.developerName || '',
         rera_registration_number: formData.reraNumber || '',
         legal_status: formData.legalStatus || '',
         survey_number: formData.surveyNumber || '',
 
-        // Location
+        // ================= LOCATION (city, state, pincode required) =================
         address_line_1: formData.addressLine1 || '',
         address_line_2: formData.addressLine2 || '',
-        city: formData.city,
-        state: formData.state,
-        pincode: formData.pincode,
+        city: formData.city, // REQUIRED
+        state: formData.state, // REQUIRED
+        pincode: formData.pincode, // REQUIRED
         landmark: formData.landmark || '',
         google_maps_pin: formData.googleMapsLink?.substring(0, 200) || '',
         latitude: formData.latitude ? parseFloat(formData.latitude) : undefined,
         longitude: formData.longitude ? parseFloat(formData.longitude) : undefined,
 
-        // Area & Price (based on Postman payloads)
-        total_land_area: spec.totalLandArea || formData.totalLandArea ? parseFloat(spec.totalLandArea || formData.totalLandArea) : undefined,
-        total_super_built_up_area: spec.superBuiltUpArea || spec.totalSuperBuiltUpArea ? parseFloat(spec.superBuiltUpArea || spec.totalSuperBuiltUpArea) : undefined,
-        total_built_up_area: spec.builtUpArea || spec.totalBuiltUpArea ? parseFloat(spec.builtUpArea || spec.totalBuiltUpArea) : undefined,
-        total_carpet_area: spec.carpetArea || spec.totalCarpetArea ? parseFloat(spec.carpetArea || spec.totalCarpetArea) : undefined,
+        // ================= AREA & PRICE =================
+        // Area fields - at least one should be provided based on sqft_calc_type
+        total_land_area: spec.totalLandArea || formData.totalLandArea ? 
+            parseFloat(spec.totalLandArea || formData.totalLandArea) : undefined,
+        total_super_built_up_area: spec.superBuiltUpArea || spec.totalSuperBuiltUpArea ? 
+            parseFloat(spec.superBuiltUpArea || spec.totalSuperBuiltUpArea) : undefined,
+        total_built_up_area: spec.builtUpArea || spec.totalBuiltUpArea ? 
+            parseFloat(spec.builtUpArea || spec.totalBuiltUpArea) : undefined,
+        total_carpet_area: spec.carpetArea || spec.totalCarpetArea ? 
+            parseFloat(spec.carpetArea || spec.totalCarpetArea) : undefined,
+        
+        // Price fields - total_price is typically required
         total_price: parseInt(spec.totalPrice || formData.totalPrice || '0'),
-        sqft_calc_type: formData.sqftCalcType || 'total_super_built_up_area',
+        sqft_calc_type: formData.sqftCalcType || 'total_super_built_up_area', // Used for price_per_sqft calculation
 
-        // Construction
-        construction_status: formData.constructionStatus || spec.constructionStatus || '',
+        // ================= CONSTRUCTION STATUS =================
+        construction_status: formData.constructionStatus || spec.constructionStatus || '', // Often required
         launch_date: formatDate(formData.launchDate),
 
-        // Placement
+        // ================= PROPERTY PLACEMENT =================
         general_search: formData.generalSearch !== undefined ? formData.generalSearch : true,
         ot_exclusive: formData.otExclusive || false,
         pre_launch: formData.preLaunch || false,
 
-        // Syndicate & UDS
+        // ================= SYNDICATE & UDS =================
         syndicate_open_for_investment: formData.syndicateCoInvest ? 1 : 0,
         uds_yoy_in_percentage: formData.udsYoyPercentage ? parseFloat(formData.udsYoyPercentage) : undefined,
         uds_percentage: formData.udsPercentage ? parseFloat(formData.udsPercentage) : undefined,
 
-        // Early Bird
+        // ================= EARLY BIRD OFFER =================
         early_bird_offer_start_date: formatDate(formData.offerStartDate),
         early_bird_offer_end_date: formatDate(formData.offerEndDate),
         early_bird_description: formData.earlyBirdDescription || '',
         early_bird_price: formData.earlyBirdPrice ? parseFloat(formData.earlyBirdPrice) : undefined,
         post_early_bird_price: formData.postEarlyBirdPrice ? parseFloat(formData.postEarlyBirdPrice) : undefined,
 
-        // Guaranteed Return
+        // ================= GUARANTEED RETURN =================
         investment_lock_in_period_years: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
-        guaranteed_return_percentage_per_annum: formData.guaranteedReturnPercent ? parseFloat(formData.guaranteedReturnPercent) : undefined,
+        guaranteed_return_percentage_per_annum: formData.guaranteedReturnPercent ? 
+            parseFloat(formData.guaranteedReturnPercent) : undefined,
         return_structure: formData.returnStructure || '',
         terms_and_conditions: formData.termsConditions || '',
         guarantee_provider: formData.guaranteeProvider || '',
 
-        // Files
+        // ================= FILES =================
         main_image_filenames: formData.mainImageFile?.name || '',
         guarantee_certificate_key: formData.guaranteeCertificate?.name || '',
     };
@@ -207,12 +301,13 @@ export const mapFormDataToCommercialApiRequest = (formData: any): any => {
     if (officeTypes.includes(backendPropertyType)) {
         console.log('📋 Adding OFFICE-specific fields');
         
-        // Office-specific fields (from Postman payloads)
-        apiData.type_of_office = spec.typeOfOffice || backendPropertyType;
+        // COMMON office fields (all office types)
+        // Note: type_of_office should match the backend choices, same as property_type
+        apiData.type_of_office = backendPropertyType; // Use the mapped property type value
         apiData.total_office_units = spec.totalOfficeUnits || formData.totalUnits ? parseInt(spec.totalOfficeUnits || formData.totalUnits) : undefined;
         apiData.total_floors = spec.totalFloors || formData.totalFloors ? parseInt(spec.totalFloors || formData.totalFloors) : undefined;
         
-        apiData.minimum_no_of_seats = spec.minimumNoOfSeats || spec.minSeats ? parseInt(spec.minimumNoOfSeats || spec.minSeats) : undefined;
+        apiData.minimum_no_of_seats = spec.minimumNoOfSeats || spec.minSeats || spec.totalWorkstations ? parseInt(spec.minimumNoOfSeats || spec.minSeats || spec.totalWorkstations) : undefined;
         apiData.maximum_no_of_seats = spec.maximumNoOfSeats || spec.maxSeats ? parseInt(spec.maximumNoOfSeats || spec.maxSeats) : undefined;
         apiData.no_of_cabins = spec.noCabins || spec.cabinRooms ? parseInt(spec.noCabins || spec.cabinRooms) : undefined;
         apiData.no_of_meeting_rooms = spec.noMeetingRooms || spec.meetingRooms ? parseInt(spec.noMeetingRooms || spec.meetingRooms) : undefined;
@@ -232,23 +327,26 @@ export const mapFormDataToCommercialApiRequest = (formData: any): any => {
         
         apiData.operational_start_date = formatDate(spec.operationalStartDate || formData.launchDate);
         
-        // Additional fields (from ready_to_move Postman payload)
-        apiData.type_of_flooring = spec.typeOfFlooring || spec.flooringType || '';
-        apiData.your_floor = spec.yourFloor || spec.floorNumber ? parseInt(spec.yourFloor || spec.floorNumber) : undefined;
+        // TYPE-SPECIFIC FIELDS - Only add for specific property types
         
-        // These appear in office payloads too
-        apiData.shop_located_inside = spec.shopLocatedInside || '';
-        apiData.entrance_width_ft = spec.entranceWidthFt || spec.frontageWidth || '';
-        apiData.sealing_height_ft = spec.sealingHeightFt || spec.ceilingHeight ? parseFloat(spec.sealingHeightFt || spec.ceilingHeight) : undefined;
-        apiData.property_on_floor = spec.propertyOnFloor || spec.floorNumber || '';
-        apiData.located = spec.located || '';
-        apiData.parking_type = spec.parkingType || '';
-        apiData.suitable_for_business_types = spec.suitableForBusinessTypes || spec.suitableForBusiness || '';
-        
-        // Bareshell-specific
+        // BARESHELL-SPECIFIC
         if (backendPropertyType === 'bareshell') {
+            console.log('  → Adding BARESHELL-specific fields');
             apiData.construction_status_of_walls = spec.constructionStatusOfWalls || spec.wallConstructionStatus || '';
-            apiData.doors_constructed = spec.doorsConstructed !== undefined ? spec.doorsConstructed : undefined;
+            apiData.doors_constructed = parseBoolean(spec.doorsConstructed);
+        }
+        
+        // COWORKING-SPECIFIC
+        if (backendPropertyType === 'coworking_space') {
+            console.log('  → Adding COWORKING-specific fields');
+            apiData.type_of_flooring = spec.typeOfFlooring || spec.flooringType || '';
+            apiData.your_floor = spec.yourFloor || spec.floorNumber ? parseInt(spec.yourFloor || spec.floorNumber) : undefined;
+        }
+        
+        // READY_TO_MOVE-SPECIFIC (if any additional fields needed)
+        if (backendPropertyType === 'ready_to_move') {
+            console.log('  → Adding READY_TO_MOVE-specific fields');
+            // Add ready_to_move specific fields here if needed
         }
     }
     
@@ -258,7 +356,7 @@ export const mapFormDataToCommercialApiRequest = (formData: any): any => {
         // Retail fields (from retail Postman payload)
         apiData.total_floors = spec.totalFloors || formData.totalFloors ? parseInt(spec.totalFloors || formData.totalFloors) : undefined;
         apiData.washrooms = spec.washrooms ? parseInt(spec.washrooms) : undefined;
-        apiData.parking = spec.parking || '';
+        apiData.parking = spec.parking || spec.parkingAvailable || '';
         
         apiData.shop_located_inside = spec.shopLocatedInside || '';
         apiData.entrance_width_ft = spec.entranceWidthFt || spec.frontageWidth || '';

@@ -86,7 +86,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '2bhk', label: '2 BHK' },
           { value: '3bhk', label: '3 BHK' },
           { value: '4bhk', label: '4 BHK' },
-          { value: '5bhk', label: '5 BHK' },
           { value: '5bhk+', label: '5 BHK+' }
         ]
       } as FieldConfig,

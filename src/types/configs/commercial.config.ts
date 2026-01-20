@@ -73,6 +73,7 @@ const RETAIL_SHOP_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.possessionDate,
   COMMON_FIELDS.totalPrice,
   COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'commercialSubType',
     label: 'Commercial Sub Type',
@@ -238,6 +239,7 @@ const SHOWROOM_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.possessionDate,
   COMMON_FIELDS.totalPrice,
   COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'commercialSubType',
     label: 'Commercial Sub Type',
@@ -383,6 +385,7 @@ const OFFICE_SPACE_BASE: FieldConfig[] = [
   COMMON_FIELDS.possessionDate,
   COMMON_FIELDS.totalPrice,
   COMMON_FIELDS.pricePerSqFt,
+  COMMON_FIELDS.priceCalculation,
   {
     name: 'commercialSubType',
     label: 'Commercial Sub Type',

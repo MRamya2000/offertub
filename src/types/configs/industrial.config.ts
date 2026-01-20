@@ -2,7 +2,7 @@
 // INDUSTRIAL CONFIGURATION (5 Types - all same fields)
 // ========================================
 
-import {type FieldConfig, COMMON_FIELDS } from './common.fields';
+import { type FieldConfig, COMMON_FIELDS } from './common.fields';
 
 export interface TypeConfig {
   fields: FieldConfig[];
@@ -12,83 +12,146 @@ export interface CategoryConfig {
   [typeName: string]: TypeConfig;
 }
 
-// Shared fields for all Industrial types
-const INDUSTRIAL_COMMON_FIELDS: FieldConfig[] = [
-  COMMON_FIELDS.surveyNo,
-  COMMON_FIELDS.totalPrice,
-  COMMON_FIELDS.pricePerSqFt,
-  COMMON_FIELDS.priceCalculation,
-  {
-    name: 'totalLandAreaIndustrial',
-    label: 'Total Land Area',
-    type: 'number',
-    placeholder: 'e.g., 10000',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' },
-      { value: 'Acres', label: 'Acres' }
-    ],
-    gridColumn: 'third'
-  } as FieldConfig,
-  {
-    name: 'totalCarpetAreaIndustrial',
-    label: 'Total Carpet Area',
-    type: 'number',
-    placeholder: 'e.g., 8000',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
-    ],
-    gridColumn: 'third'
-  } as FieldConfig,
-  {
-    name: 'totalBuiltUpAreaIndustrial',
-    label: 'Total Built Up Area',
-    type: 'number',
-    placeholder: 'e.g., 9000',
-    required: true,
-    unit: 'Sq Ft',
-    unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' }
-    ],
-    gridColumn: 'third'
-  } as FieldConfig,
-  {
-    name: 'washroomsIndustrial',
-    label: 'Washrooms',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4+', label: '4+' }
-    ]
-  } as FieldConfig,
-  COMMON_FIELDS.constructionStatus,
-  COMMON_FIELDS.launchDate
-];
 
 export const INDUSTRIAL_CONFIG: CategoryConfig = {
+
   'Warehouse': {
-    fields: INDUSTRIAL_COMMON_FIELDS
+    fields: [
+      COMMON_FIELDS.totallandArea,
+      COMMON_FIELDS.totalsuperBuiltUpArea,
+      COMMON_FIELDS.totalBuiltUpArea,
+      COMMON_FIELDS.totalCarpetArea,
+      COMMON_FIELDS.constructionStatus,
+      COMMON_FIELDS.launchDate,
+      COMMON_FIELDS.possessionDate,
+      COMMON_FIELDS.totalPrice,
+      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.priceCalculation,
+
+      {
+        name: 'clearheight',
+        label: 'Clear Height',
+        type: 'number',
+        placeholder: 'e.g., 30',
+        required: true,
+        unit: 'Feet',
+        unitOptions: [
+          { value: 'Feet', label: 'Feet' },
+          { value: 'Meters', label: 'Meters' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+
+      {
+        name: 'loadingcapacity',
+        label: 'Loading Capacity',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        unit: 'Tons',
+        unitOptions: [
+          { value: 'Tons', label: 'Tons' },
+          { value: 'Kg', label: 'Kg' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+
+      {
+        name: 'powersupply',
+        label: 'Power Supply',
+        type: 'text',
+        placeholder: 'e.g., 500',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      COMMON_FIELDS.washrooms,
+      {
+        name: 'officeSpaceincluded',
+        label: 'Office Space Included',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Yes', label: 'Yes' },
+          { value: 'No', label: 'No' }
+        ]
+
+      } as FieldConfig,
+      {
+        name: 'warehouseType',
+        label: 'Warehouse Type',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'General Purpose', label: 'General Purpose' },
+          { value: 'Climate Controlled', label: 'Climate Controlled' },
+          { value: 'Hazardous Materials', label: 'Hazardous Materials' },
+          { value: 'Bonded Warehouse', label: 'Bonded Warehouse' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'loadingDocks',
+        label: 'Loading Docks',
+        type: 'number',
+        placeholder: 'e.g., 5',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'docktype',
+        label: 'Dock Type',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Drive-in', label: 'Drive-in' },
+          { value: 'Raised platform', label: 'Raised Platform' },
+          { value: 'Ground Level', label: 'Ground level' },
+          { value: 'Mixed', label: 'Mixed' }
+        ]
+      } as FieldConfig,
+      {
+        name: 'floorloadcapacity',
+        label: 'Floor Load Capacity',
+        type: 'number',
+        placeholder: 'e.g., 1000',
+        required: true,
+        unit: 'Tons',
+        unitOptions: [
+          { value: 'Kg', label: 'Kg' },
+          { value: 'Tons', label: 'Tons' }
+        ],
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'rackingSysteminstalled',
+        label: 'Racking System Installed',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Yes', label: 'Yes' },
+          { value: 'No', label: 'No' }
+        ]
+      } as FieldConfig
+    ]
   },
-  'Factory/Manufacturing Unit': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  },
-  'Industrial Shed': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  },
-  'Logistics Park': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  },
-  'Cold Storage': {
-    fields: INDUSTRIAL_COMMON_FIELDS
-  }
+  // 'Factory/Manufacturing Unit': {
+  //   fields: INDUSTRIAL_COMMON_FIELDS
+  // },
+  // 'Industrial Shed': {
+  //   fields: INDUSTRIAL_COMMON_FIELDS
+  // },
+  // 'Logistics Park': {
+  //   fields: INDUSTRIAL_COMMON_FIELDS
+  // },
+  // 'Cold Storage': {
+  //   fields: INDUSTRIAL_COMMON_FIELDS
+  // }
+
 };

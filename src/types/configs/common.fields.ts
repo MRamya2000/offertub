@@ -183,6 +183,32 @@ export const COMMON_FIELDS = {
     ]
   } as FieldConfig,
 
+  furnishing: {
+    name: 'furnishing',
+    label: 'Furnishing',
+    type: 'select',
+    required: false,
+    gridColumn: 'third',
+    options: [
+      { value: 'fully-furnished', label: 'Fully Furnished' },
+      { value: 'semi-furnished', label: 'Semi-furnished' },
+      { value: 'unfurnished', label: 'Unfurnished' }
+    ]
+  } as FieldConfig,
+
+priceCalculation: {
+    name: 'pricecalculation',
+    label: 'Price Calculation', 
+    type: 'select',
+    required: false,
+    gridColumn: 'third',
+    options: [
+      { value: 'carpet-area', label: 'Carpet Area' },
+      { value: 'built-up-area', label: 'Built-up Area' },
+      { value: 'super-built-up-area', label: 'Super Built-up Area' }
+    ]
+  } as FieldConfig,
+
   oxygenDuct: {
     name: 'oxygenDuct',
     label: 'Oxygen duct',

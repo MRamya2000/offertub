@@ -1,14 +1,10 @@
 import React from 'react';
-import { Shell, ChevronDown } from 'lucide-react';
+import { Target, ChevronDown } from 'lucide-react';
 
 interface PropertyFormData {
     generalSearch: boolean;
     preLaunch: boolean;
     otExclusive: boolean;
-    udsShare: boolean;
-    grSchemes: boolean;
-    syndicateCoInvest: boolean;
-    timeBoundOffers: boolean;
 }
 
 interface PropertyPlacementOptionsProps {
@@ -25,10 +21,10 @@ const PropertyPlacementOptions: React.FC<PropertyPlacementOptionsProps> = ({
     onInputChange
 }) => {
     const STYLES = {
-        section: " mb-5 overflow-hidden ",
-        sectionHeader: "bg-white flex items-center justify-between text-[#000A35] px-7 py-5 bg-gray-50 cursor-pointer  rounded-xl shadow-sm border border-gray-200 transition-colors",
+        section: "mb-5 overflow-hidden",
+        sectionHeader: "bg-white flex items-center justify-between text-[#000A35] px-7 py-5 bg-gray-50 cursor-pointer rounded-xl shadow-sm border border-gray-200 transition-colors",
         iconContainer: "w-11 h-11 flex items-center justify-center bg-[#FFF9E6] rounded-xl text-2xl text-[#C69A3A]",
-        toggle: "w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-yellow-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-600"
+        toggle: "w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-2  rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"
     };
 
     const placementOptions = [
@@ -47,58 +43,39 @@ const PropertyPlacementOptions: React.FC<PropertyPlacementOptionsProps> = ({
             key: 'otExclusive',
             title: 'OT Exclusive',
             description: 'Only accessible to registered investors',
-            badge: { text: 'BACKEND', color: 'yellow' as const }
-        },
-        {
-            key: 'udsShare',
-            title: 'UDS (Undivided Share)',
-            description: 'Include UDS share percentage'
-        },
-        {
-            key: 'grSchemes',
-            title: 'GR Schemes (Guaranteed Return)',
-            description: 'Enable guaranteed return configuration'
-        },
-        {
-            key: 'syndicateCoInvest',
-            title: 'Syndicate Co-Invest',
-            description: 'Enable syndicate investment',
-            badge: { text: 'EXCLUSIVE', color: 'yellow' as const }
-        },
-        {
-            key: 'timeBoundOffers',
-            title: 'Time-bound Offers',
-            description: 'Set offer period with auto-expiry'
+            badge: { text: 'BACKEND', color: 'gray' as const }
         }
     ];
 
     const badgeColors = {
         blue: 'text-blue-800 bg-blue-100',
-        yellow: 'text-yellow-900 bg-yellow-100'
+        gray: 'text-gray-800 bg-gray-800 text-white'
     };
 
     return (
         <div className={STYLES.section}>
             <div className={STYLES.sectionHeader} onClick={onToggle}>
-                <div className="flex items-center gap-4 ">
+                <div className="flex items-center gap-4">
                     <div className={STYLES.iconContainer}>
-                        <Shell />
+                        <Target />
                     </div>
                     <div>
                         <h3 className="text-base font-bold text-[#000A35]">Property Placement Options</h3>
                         <p className="text-xs text-gray-500 mt-0.5">Where should this property appear?</p>
                     </div>
                 </div>
-                <span className={`text-gray-400 text-sm transition-transform ${isExpanded ? ' rotate-180' : ''}`}>
+                <span className={`text-gray-400 text-sm transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
                     <ChevronDown className={`${isExpanded ? 'text-[#C69A31]' : 'text-gray-400'}`} />
                 </span>
             </div>
 
             {isExpanded && (
                 <div className="px-7 py-7 bg-white rounded-xl shadow-sm border border-gray-200 mt-5">
-                    <div className="grid grid-cols-2 gap-4">
-                        {placementOptions.map((option) => (
-                            <div key={option.key} className="flex items-center justify-between p-5 bg-[#F5F5F5] rounded-xl border border-gray-200">
+                    <div className=" flex flex-row flex-wrap gap-4">
+                        {placementOptions.map((option, index) => (
+                            <div key={option.key} className={`flex items-center justify-between p-5 bg-[#F5F5F5] rounded-xl border border-gray-200 w-[45%] ${
+                                index === 0 ? '' : ''
+                            }`}>
                                 <div className="flex-1">
                                     <h4 className="text-sm font-semibold text-gray-900 mb-1 flex items-center gap-2">
                                         {option.title}

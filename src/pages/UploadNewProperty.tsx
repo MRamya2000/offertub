@@ -3,9 +3,12 @@ import { Upload, Eye, Save, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BasicPropertyInformation from '../components/Uploadnewpropertytabs/Basicpropertyinformation';
 import PropertySpecifications from '../components/Uploadnewpropertytabs/propertyspecifications';
-import PropertyPlacementOptions from '../components/Uploadnewpropertytabs/propertyplacementoptions';
+import MediaUploads from '../components/Uploadnewpropertytabs/Mediaupload';
+import UDS from '../components/Uploadnewpropertytabs/UDSSection';
+import SyndicateCoInvest from '../components/Uploadnewpropertytabs/syndicatecoinvestsection';
 import EarlyBirdOffer from '../components/Uploadnewpropertytabs/Earlybirdofferstab';
 import GuaranteedReturnPlan from '../components/Uploadnewpropertytabs/Guaranteedreturnplan';
+import PropertyPlacementOptions from '../components/Uploadnewpropertytabs/propertyplacementoptions';
 
 // API Services
 import { 
@@ -279,6 +282,7 @@ const UploadNewProperty: React.FC = () => {
     const [expandedSections, setExpandedSections] = useState({
         basicInfo: true,
         specifications: true,
+        media: true,
         placement: true
     });
 
@@ -628,10 +632,20 @@ const UploadNewProperty: React.FC = () => {
                             onAddConfiguration={addConfiguration}
                         />
 
-                        <PropertyPlacementOptions
+                        <MediaUploads
                             formData={formData}
-                            isExpanded={expandedSections.placement}
-                            onToggle={() => toggleSection('placement')}
+                            isExpanded={expandedSections.media}
+                            onToggle={() => toggleSection('media')}
+                            onInputChange={handleInputChange}
+                        />
+
+                        <UDS
+                            formData={formData}
+                            onInputChange={handleInputChange}
+                        />
+
+                        <SyndicateCoInvest
+                            formData={formData}
                             onInputChange={handleInputChange}
                         />
 
@@ -644,6 +658,13 @@ const UploadNewProperty: React.FC = () => {
                             formData={formData}
                             onInputChange={handleInputChange}
                             onFileUpload={handleFileUpload}
+                        />
+
+                        <PropertyPlacementOptions
+                            formData={formData}
+                            isExpanded={expandedSections.placement}
+                            onToggle={() => toggleSection('placement')}
+                            onInputChange={handleInputChange}
                         />
 
                         <div className="text-right text-xs text-gray-400 mt-6 mb-8">

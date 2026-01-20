@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, MapPin,  ChevronDown } from 'lucide-react';
+import { Building2, MapPin, Scale, ChevronDown } from 'lucide-react';
 import { FIELD_OPTIONS } from '../../types/property-types-config';
 
 interface PropertyFormData {
@@ -17,24 +17,17 @@ interface PropertyFormData {
     googleMapsLink: string;
     latitude: string;
     longitude: string;
-
-    // New common fields
+    legalStatus: string;
     landOwnershipType: string;
     totalLandArea: string;
     projectStage: string;
     approvalsStatus: string;
-
-    // Commercial specific
     zoningType: string;
     permittedUses: string[];
     fsifarAllowed: string;
-
-    // Farmlands specific
     soilType: string;
     waterSource: string;
     currentUsage: string;
-
-    // Industrial specific
     industrialLandType: string;
     permittedIndustrialUses: string;
 }
@@ -62,56 +55,32 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
         checkbox: "w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
     };
 
-    // Function to extract coordinates from Google Maps URL
     const extractCoordinatesFromUrl = (url: string) => {
         try {
-            // Pattern 1: https://www.google.com/maps?q=latitude,longitude
             const qPattern = /[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/;
             const qMatch = url.match(qPattern);
             if (qMatch) {
-                return {
-                    latitude: qMatch[1],
-                    longitude: qMatch[2]
-                };
+                return { latitude: qMatch[1], longitude: qMatch[2] };
             }
-
-            // Pattern 2: https://www.google.com/maps/@latitude,longitude,zoom
             const atPattern = /@(-?\d+\.?\d*),(-?\d+\.?\d*),/;
             const atMatch = url.match(atPattern);
             if (atMatch) {
-                return {
-                    latitude: atMatch[1],
-                    longitude: atMatch[2]
-                };
+                return { latitude: atMatch[1], longitude: atMatch[2] };
             }
-
-            // Pattern 3: https://maps.google.com/?ll=latitude,longitude
             const llPattern = /[?&]ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/;
             const llMatch = url.match(llPattern);
             if (llMatch) {
-                return {
-                    latitude: llMatch[1],
-                    longitude: llMatch[2]
-                };
+                return { latitude: llMatch[1], longitude: llMatch[2] };
             }
-
-            // Pattern 4: Place URLs with coordinates in the path
             const placePattern = /place\/[^/]+\/@(-?\d+\.?\d*),(-?\d+\.?\d*)/;
             const placeMatch = url.match(placePattern);
             if (placeMatch) {
-                return {
-                    latitude: placeMatch[1],
-                    longitude: placeMatch[2]
-                };
+                return { latitude: placeMatch[1], longitude: placeMatch[2] };
             }
-
-            // Pattern 5: Short URLs - need to be expanded first
-            // For now, we'll return null and handle in the component
             if (url.includes('maps.app.goo.gl') || url.includes('goo.gl')) {
                 console.log('Short URL detected. Coordinates cannot be extracted directly.');
                 return null;
             }
-
             return null;
         } catch (error) {
             console.error('Error extracting coordinates:', error);
@@ -119,18 +88,12 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
         }
     };
 
-    // Function to convert coordinates to embeddable Google Maps URL
     const getEmbedUrl = (url: string) => {
         try {
             const coords = extractCoordinatesFromUrl(url);
-            
             if (coords && coords.latitude && coords.longitude) {
-                // Use the Google Maps Embed API format that works without API key for basic display
-                // This creates a proper embed URL
                 return `https://maps.google.com/maps?q=${coords.latitude},${coords.longitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
             }
-
-            // If we can't extract coordinates, show a message
             return '';
         } catch (error) {
             console.error('Error creating embed URL:', error);
@@ -138,31 +101,25 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
         }
     };
 
-    // Handle Google Maps link change
     const handleGoogleMapsLinkChange = (url: string) => {
         onInputChange('googleMapsLink', url);
-
         if (url) {
             const coords = extractCoordinatesFromUrl(url);
             if (coords) {
                 onInputChange('latitude', coords.latitude);
                 onInputChange('longitude', coords.longitude);
             } else {
-                // Clear coordinates if URL is invalid
                 onInputChange('latitude', '');
                 onInputChange('longitude', '');
             }
         } else {
-            // Clear coordinates if URL is empty
             onInputChange('latitude', '');
             onInputChange('longitude', '');
         }
     };
 
-    // Conditional Property Type options based on Property Category
     const getPropertyTypeOptions = () => {
         const categoryLower = formData.propertyType.toLowerCase();
-        
         switch (categoryLower) {
             case 'residential':
                 return [
@@ -171,7 +128,6 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                     { value: 'Independent House', label: 'Independent House' },
                     { value: 'Row House/Town House', label: 'Row House/Town House' },
                     { value: 'PentHouse/Studio Apartment', label: 'Penthouse/Studio Apartment' },
-                    // { value: 'Penthouse', label: 'Penthouse' },
                     { value: 'Serviced Apartment', label: 'Serviced Apartment' }
                 ];
             case 'commercial':
@@ -179,9 +135,6 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                     { value: 'Office Space', label: 'Office Space' },
                     { value: 'Retail Shop', label: 'Retail Shop' },
                     { value: 'Showroom', label: 'Showroom' },
-                    // { value: 'Mall Retail Unit', label: 'Mall Retail Unit' },
-                    // { value: 'Co-working Space', label: 'Co-working Space' },
-                    // { value: 'Business Center', label: 'Business Center' }
                 ];
             case 'industrial':
                 return [
@@ -190,7 +143,6 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                     { value: 'Industrial Shed', label: 'Industrial Shed' },
                     { value: 'Logistics Park', label: 'Logistics Park' },
                     { value: 'Cold Storage', label: 'Cold Storage' },
-                    // { value: 'Data Center', label: 'Data Center' }
                 ];
             case 'plot/farmlands':
                 return [
@@ -205,14 +157,10 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
     };
 
     const propertyTypeOptions = getPropertyTypeOptions();
-
-    // Check if RERA is mandatory for current property type
     const isReraMandatory = formData.propertyType === 'Residential' || formData.propertyType === 'Commercial';
 
-    // Handle Property Category change - reset Property Type when category changes
     const handlePropertyCategoryChange = (value: string) => {
         onInputChange('propertyType', value);
-        // Reset propertyCategory when the category changes
         onInputChange('propertyCategory', '');
     };
 
@@ -242,6 +190,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                             <h4 className="text-sm font-semibold text-[#000A35]">Property Identification</h4>
                         </div>
 
+                        {/* Property Name and Developer Name - UPDATED ORDER */}
                         <div className="grid grid-cols-2 gap-5 mb-5">
                             <div className="flex flex-col">
                                 <label className={`${STYLES.label} flex items-center gap-1.5`}>
@@ -258,16 +207,30 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                             </div>
 
                             <div className="flex flex-col">
+                                <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                    Developer/Builder Name
+                                    <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    className={STYLES.input}
+                                    placeholder="Search or add new developer"
+                                    value={formData.developerName}
+                                    onChange={(e) => onInputChange('developerName', e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Property Category and Property Type */}
+                        <div className="grid grid-cols-2 gap-5 mb-5">
+                            <div className="flex flex-col">
                                 <label className={STYLES.label}>
                                     Property Category
                                     <span className="text-red-500 ml-1">*</span>
                                 </label>
                                 <select
                                     className={`${STYLES.select} ${formData.propertyType ? 'text-gray-900' : 'text-gray-400'}`}
-                                    style={{ 
-                                        boxShadow: 'none',
-                                        outline: 'none'
-                                    }}
+                                    style={{ boxShadow: 'none', outline: 'none' }}
                                     value={formData.propertyType}
                                     onChange={(e) => {
                                         handlePropertyCategoryChange(e.target.value);
@@ -284,9 +247,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     ))}
                                 </select>
                             </div>
-                        </div>
 
-                        <div className="grid grid-cols-2 gap-5 mb-5">
                             <div className="flex flex-col">
                                 <label className={`${STYLES.label} flex items-center gap-1.5`}>
                                     Property Type
@@ -294,10 +255,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                 </label>
                                 <select
                                     className={`${STYLES.select} ${formData.propertyCategory ? 'text-gray-900' : 'text-gray-400'} ${!formData.propertyType ? 'cursor-not-allowed opacity-60' : ''}`}
-                                    style={{ 
-                                        boxShadow: 'none',
-                                        outline: 'none'
-                                    }}
+                                    style={{ boxShadow: 'none', outline: 'none' }}
                                     value={formData.propertyCategory}
                                     onChange={(e) => {
                                         onInputChange('propertyCategory', e.target.value);
@@ -310,51 +268,24 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     disabled={!formData.propertyType}
                                 >
                                     <option value="">
-                                        {formData.propertyType 
-                                            ? 'Select Property Type' 
-                                            : 'Select category first'}
+                                        {formData.propertyType ? 'Select Property Type' : 'Select category first'}
                                     </option>
                                     {propertyTypeOptions.map((opt) => (
                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                                     ))}
                                 </select>
                             </div>
-                            
-                            <div className="flex flex-col">
-                                <label className={STYLES.label}>
-                                    Legal Status
-                                    <span className="text-red-500 ml-1">*</span>
-                                </label>
-                                <select
-                                    className={`${STYLES.select} ${formData.landOwnershipType ? 'text-gray-900' : 'text-gray-400'}`}
-                                    style={{ 
-                                        boxShadow: 'none',
-                                        outline: 'none'
-                                    }}
-                                    value={formData.landOwnershipType}
-                                    onChange={(e) => {
-                                        onInputChange('landOwnershipType', e.target.value);
-                                        setTimeout(() => e.target.blur(), 0);
-                                    }}
-                                    onFocus={(e) => {
-                                        e.target.style.outline = 'none';
-                                        e.target.style.boxShadow = 'none';
-                                    }}
-                                >
-                                    <option value="">Select</option>
-                                    <option value="Legally Clear">Legally Clear</option>
-                                    <option value="Pending Approval">Pending Approval</option>
-                                    <option value="Approved">Approved</option>
-                                    <option value="Under Litigation">Under Litigation</option>
-                                    <option value="RERA Approved">RERA Approved</option>
-                                    <option value="Under Litigation">Under Litigation</option>
-                                    <option value="Freehold">Freehold</option>
-                                    <option value="Leasehold">Leasehold</option>
-                                </select>
-                            </div>
+                        </div>
+                    </div>
+
+                    {/* Legal & Regulatory - NEW SECTION */}
+                    <div className="mb-8">
+                        <div className="flex items-center gap-3 mb-5">
+                            <Scale className="w-6 h-6" color="#C69A3A" />
+                            <h4 className="text-sm font-semibold text-[#000A35]">Legal & Regulatory</h4>
                         </div>
 
-                        {/* RERA Registration Number and Developer Name */}
+                        {/* RERA and Legal Status */}
                         <div className="grid grid-cols-2 gap-5 mb-5">
                             <div className="flex flex-col">
                                 <label className={`${STYLES.label} flex items-center gap-1.5`}>
@@ -371,18 +302,58 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                             </div>
 
                             <div className="flex flex-col">
-                                <label className={`${STYLES.label} flex items-center gap-1.5`}>
-                                    Developer/Builder Name
-                                    <span className="text-red-500">*</span>
+                                <label className={STYLES.label}>
+                                    Legal Status
+                                    <span className="text-red-500 ml-1">*</span>
                                 </label>
-                                <input
-                                    type="text"
-                                    className={STYLES.input}
-                                    placeholder="Search or add new developer"
-                                    value={formData.developerName}
-                                    onChange={(e) => onInputChange('developerName', e.target.value)}
-                                />
-                            </div>  
+                                <select
+                                    className={`${STYLES.select} ${formData.legalStatus ? 'text-gray-900' : 'text-gray-400'}`}
+                                    style={{ boxShadow: 'none', outline: 'none' }}
+                                    value={formData.legalStatus || ''}
+                                    onChange={(e) => {
+                                        onInputChange('legalStatus', e.target.value);
+                                        setTimeout(() => e.target.blur(), 0);
+                                    }}
+                                    onFocus={(e) => {
+                                        e.target.style.outline = 'none';
+                                        e.target.style.boxShadow = 'none';
+                                    }}
+                                >
+                                    <option value="">Select</option>
+                                    <option value="RERA Approved">RERA Approved</option>
+                                    <option value="Legally Clear">Clear Title </option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Freehold">Pending ApproveL</option>
+                                    
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Ownership Type */}
+                        <div className="flex flex-col">
+                            <label className={`${STYLES.label} flex items-center gap-1.5`}>
+                                Ownership Type
+                                <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                                className={`${STYLES.select} ${formData.landOwnershipType ? 'text-gray-900' : 'text-gray-400'}`}
+                                style={{ boxShadow: 'none', outline: 'none' }}
+                                value={formData.landOwnershipType}
+                                onChange={(e) => {
+                                    onInputChange('landOwnershipType', e.target.value);
+                                    setTimeout(() => e.target.blur(), 0);
+                                }}
+                                onFocus={(e) => {
+                                    e.target.style.outline = 'none';
+                                    e.target.style.boxShadow = 'none';
+                                }}
+                            >
+                                <option value="">Select</option>
+                                <option value="Freehold">Freehold</option>
+                                <option value="Leasehold">Leasehold</option>
+                                <option value="Co-operative Society">Co-operative Society</option>
+                                {/* <option value="Power of Attorney">Power of Attorney</option> */}
+                            </select>
                         </div>
                     </div>
 
@@ -429,10 +400,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     </label>
                                     <select
                                         className={`${STYLES.select} ${formData.city ? 'text-gray-900' : 'text-gray-400'}`}
-                                        style={{ 
-                                            boxShadow: 'none',
-                                            outline: 'none'
-                                        }}
+                                        style={{ boxShadow: 'none', outline: 'none' }}
                                         value={formData.city}
                                         onChange={(e) => {
                                             onInputChange('city', e.target.value);
@@ -457,10 +425,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                     </label>
                                     <select
                                         className={`${STYLES.select} ${formData.state ? 'text-gray-900' : 'text-gray-400'}`}
-                                        style={{ 
-                                            boxShadow: 'none',
-                                            outline: 'none'
-                                        }}
+                                        style={{ boxShadow: 'none', outline: 'none' }}
                                         value={formData.state}
                                         onChange={(e) => {
                                             onInputChange('state', e.target.value);
@@ -514,7 +479,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                 <div className="space-y-5">
                                     {/* Google Maps Pin Location */}
                                     <div className="flex flex-col">
-                                        <label className="text-sm font-medium text-[#374151] mb-2 flex items-center gap-1.5">
+                                        <label className="text-sm font-medium text-[#000A35] mb-2 flex items-center gap-1.5">
                                             Google Maps Pin Location
                                             <svg className="w-4 h-4 text-[#9CA3AF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -534,7 +499,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
 
                                     {/* Latitude */}
                                     <div className="flex flex-col">
-                                        <label className="text-sm font-medium text-[#374151] mb-2">
+                                        <label className="text-sm font-medium text-[#000A35] mb-2">
                                             Latitude
                                         </label>
                                         <input
@@ -548,7 +513,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
 
                                     {/* Longitude */}
                                     <div className="flex flex-col">
-                                        <label className="text-sm font-medium text-[#374151] mb-2">
+                                        <label className="text-sm font-medium text-[#000A35] mb-2">
                                             Longitude
                                         </label>
                                         <input

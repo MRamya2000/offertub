@@ -17,18 +17,18 @@ const INDUSTRIAL_COMMON_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.surveyNo,
   COMMON_FIELDS.totalPrice,
   COMMON_FIELDS.pricePerSqFt,
-  COMMON_FIELDS.priceCalculation,
+  // COMMON_FIELDS.priceCalculation,
   {
-    name: 'totalLandAreaIndustrial',
-    label: 'Total Land Area',
+    name: 'totalLandArea', // or 'totalPlotArea'
+    label: 'Total Land Area', // or 'Total Plot Area'
     type: 'number',
     placeholder: 'e.g., 10000',
     required: true,
     unit: 'Sq Ft',
     unitOptions: [
       { value: 'Sq Ft', label: 'Sq Ft' },
-      { value: 'Sq M', label: 'Sq M' },
-      { value: 'Acres', label: 'Acres' }
+      { value: 'Acres', label: 'Acres' },
+      { value: 'Sq M', label: 'Sq M' }
     ],
     gridColumn: 'third'
   } as FieldConfig,

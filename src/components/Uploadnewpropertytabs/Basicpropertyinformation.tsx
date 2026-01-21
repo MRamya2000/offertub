@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, MapPin, Scale, ChevronDown } from 'lucide-react';
+import { Building2, MapPin, FileText, ChevronDown } from 'lucide-react';
 import { FIELD_OPTIONS } from '../../types/property-types-config';
 
 interface PropertyFormData {
@@ -281,7 +281,7 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                     {/* Legal & Regulatory - NEW SECTION */}
                     <div className="mb-8">
                         <div className="flex items-center gap-3 mb-5">
-                            <Scale className="w-6 h-6" color="#C69A3A" />
+                            < FileText className="w-6 h-6" color="#C69A3A" />
                             <h4 className="text-sm font-semibold text-[#000A35]">Legal & Regulatory</h4>
                         </div>
 

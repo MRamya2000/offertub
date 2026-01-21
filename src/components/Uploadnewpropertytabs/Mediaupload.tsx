@@ -9,7 +9,7 @@ interface MediaUploadsProps {
 }
 
 const MediaUploads: React.FC<MediaUploadsProps> = ({
-    formData,
+    // formData,
     isExpanded,
     onToggle,
     onInputChange

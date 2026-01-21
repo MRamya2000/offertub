@@ -1,11 +1,8 @@
 // import { useState } from "react";
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Home, CircleUser, Building2, Settings, Menu } from "lucide-react";
-
+import { Home, CircleUser, Building2, Settings, Menu, Handshake, Users, ChartPie } from "lucide-react";
 import FeaturedIcon from "../../assets/images/icon-park-outline_weixin-cards-offers.svg?react";
-import SyndicateIcon from "../../assets/images/lets-icons_form-light.svg?react";
-import ProjectIcon from "../../assets/images/lets-icons_form-light.svg?react";
 import ValueAddedIcon from "../../assets/images/lets-icons_form-light.svg?react";
 
 interface SidebarProps {
@@ -18,10 +15,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
     { name: "Property Search", icon: Home, path: "/property-search" },
     { name: "Asset Management", icon: Settings, path: "/asset-management" },
     { name: "Early Bird Offers", icon: FeaturedIcon, path: "/earlybirdoffers" },
-    { name: "Featured Properties", icon: Building2, path: "/featured-properties" },
-    { name: "Syndicate Co-Invest", icon: SyndicateIcon, path: "/syndicate-coinvest" },
-    { name: "UDS", icon: SyndicateIcon, path: "/uds" },
-    { name: "Project Partnerships", icon: ProjectIcon, path: "/project-partnerships" },
+    { name: "Guaranteed Returns", icon: Building2, path: "/featured-properties" },
+    { name: "Syndicate Co-Invest", icon: Users, path: "/syndicate-coinvest" },
+    { name: "UDS", icon: ChartPie, path: "/uds" },
+    { name: "Project Partnerships", icon: Handshake, path: "/project-partnerships" },
     { name: "Value Added Services", icon: ValueAddedIcon, path: "/value-added-services" },
   ];
 

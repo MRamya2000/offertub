@@ -1,6 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { House, Building2, ChevronDown } from 'lucide-react';
-import { getFieldsForType } from '../../types/propertyFieldConfig';
+import { 
+    getFieldsForType,
+    getVisibleFields,
+    getTriggerFields,
+    cleanHiddenFields
+} from '../../types/propertyFieldConfig';
 import type { FieldConfig } from '../../types/propertyFieldConfig';
 
 interface PropertyFormData {
@@ -54,7 +59,6 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         // RESIDENTIAL & COMMERCIAL - Use priceCalculation dropdown
         // ============================================
         if (formData.propertyType === 'Residential' || formData.propertyType === 'Commercial') {
-
             // For Retail Shop and Showroom (no priceCalculation dropdown)
             // Always use totalLandArea
             if (formData.propertyCategory === 'Retail Shop' || formData.propertyCategory === 'Showroom') {
@@ -75,7 +79,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                         areaValue = parseFloat(specs.totalLandArea) || 0;
                         areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
                     }
-                    else if (normalizedMethod.includes('super-built') || normalizedMethod.includes('super') && normalizedMethod.includes('built')) {
+                    else if (normalizedMethod.includes('super-built') || (normalizedMethod.includes('super') && normalizedMethod.includes('built'))) {
                         areaValue = parseFloat(specs.totalSuperBuiltUpArea) || 0;
                         areaUnit = specs.totalSuperBuiltUpAreaUnit || 'Sq Ft';
                     }
@@ -157,12 +161,10 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         formData.specifications.totalPlotAreaUnit
     ]);
 
-    // ============================================
-    // FIX: Changed from typeOfOffice to fitoutStatus
-    // ============================================
-
-    // Dynamic fields based on property type and conditional triggers
-    const dynamicFields = useMemo(() => {
+    // ========================================
+    // STEP 1: Get ALL fields for the property type
+    // ========================================
+    const allFields = useMemo(() => {
         if (!formData.propertyType || !formData.propertyCategory) {
             return [];
         }
@@ -174,6 +176,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
             formData.propertyCategory === 'Office Space' &&
             formData.specifications.fitoutStatus) {
             const conditionalKey = `${formData.propertyCategory}-${formData.specifications.fitoutStatus}`;
+            console.log('Loading conditional fields for Office Space:', conditionalKey);
             return getFieldsForType(formData.propertyType, conditionalKey);
         }
 
@@ -213,20 +216,43 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         formData.specifications.irrigationFacility
     ]);
 
+    // ========================================
+    // STEP 2: Filter to only VISIBLE fields based on conditions
+    // ========================================
+    const visibleFields = useMemo(() => {
+        return getVisibleFields(allFields, formData.specifications);
+    }, [allFields, formData.specifications]);
 
-    // Handle specification field change
+    // ========================================
+    // STEP 3: Get trigger fields (fields that control other fields)
+    // ========================================
+    const triggerFieldNames = useMemo(() => {
+        return getTriggerFields(allFields);
+    }, [allFields]);
+
+    // ========================================
+    // STEP 4: Updated handleSpecificationChange with auto-cleanup
+    // ========================================
     const handleSpecificationChange = (fieldName: string, value: any) => {
-        // ============================================
-        // FIX: Log when fitoutStatus changes
-        // ============================================
-        if (fieldName === 'fitoutStatus') {
-            console.log('Fitout Status changed to:', value);
+        // Log trigger field changes
+        if (fieldName === 'fitoutStatus' || fieldName === 'blastFreezingFacility') {
+            console.log(`${fieldName} changed to:`, value);
         }
 
-        onInputChange('specifications', {
+        // Create new specifications with updated value
+        const newSpecs = {
             ...formData.specifications,
             [fieldName]: value
-        });
+        };
+
+        // If this is a trigger field, clean up hidden conditional fields
+        if (triggerFieldNames.includes(fieldName)) {
+            console.log(`${fieldName} is a trigger field, cleaning up hidden fields...`);
+            const cleanedSpecs = cleanHiddenFields(newSpecs, allFields);
+            onInputChange('specifications', cleanedSpecs);
+        } else {
+            onInputChange('specifications', newSpecs);
+        }
     };
 
     // Render individual field based on its configuration
@@ -237,7 +263,6 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         switch (field.type) {
             case 'text':
             case 'number':
-                // Check if this is the pricePerSqFt field (auto-calculated)
                 const isAutoCalculated = field.name === 'pricePerSqFt';
                 const isPriceField = field.name === 'totalPrice';
 
@@ -357,11 +382,13 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         }
     };
 
-    // Group fields by grid columns (3 fields per row)
+    // ========================================
+    // RENDER FIELDS IN GRID
+    // ========================================
     const renderFieldsInGrid = () => {
         const rows = [];
-        for (let i = 0; i < dynamicFields.length; i += 3) {
-            const rowFields = dynamicFields.slice(i, i + 3);
+        for (let i = 0; i < visibleFields.length; i += 3) {
+            const rowFields = visibleFields.slice(i, i + 3);
             rows.push(
                 <div key={`row-${i}`} className="grid grid-cols-3 gap-5 mb-5">
                     {rowFields.map(renderField)}
@@ -390,92 +417,13 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
             {isExpanded && (
                 <div className="px-7 py-7 bg-white rounded-xl shadow-sm border border-[#E5E5E5] mt-5">
-                    {/* Configurations Available Section */}
-                    {/* <div className="mb-8">
-                        <div className="flex items-center justify-between mb-5">
-                            <div className="flex items-center gap-3">
-                                <House className="w-6 h-6" color="#C69A3A" />
-                                <h4 className="text-sm font-semibold text-gray-900">Configurations Available</h4>
-                            </div>
-                        </div>
-                    </div> */}
-
-                    {/* Add Pictures Section */}
-                    {/* <div className="mb-8">
-                        <div className="flex items-center gap-3 mb-5">
-                            <h4 className="text-sm font-semibold text-[#000A35]">Add Pictures</h4>
-                        </div>
-
-                        {uploadedImages.length === 0 ? (
-                            <label className="cursor-pointer block">
-                                <input
-                                    type="file"
-                                    multiple
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={handleImageUpload}
-                                />
-                                <div className="text-center py-10 bg-[#F5F5F5] rounded-xl border border-[#E5E5E5]">
-                                    <div className="flex flex-col items-center justify-center">
-                                        <div className="w-14 h-14 bg-[#FFF9E6] rounded-full flex items-center justify-center mb-3">
-                                            <Camera className="w-7 h-7 text-[#C69A31]" />
-                                        </div>
-                                        <p className="text-sm font-medium text-[#000A35] mb-1">Add Pictures of the project</p>
-                                        <p className="text-xs text-[#6B7280]">Use 9:16 ratio for best results</p>
-                                    </div>
-                                </div>
-                            </label>
-                        ) : (
-                            <div>
-                                <div className="grid grid-cols-4 gap-4 mb-4">
-                                    {uploadedImages.map((image, index) => (
-                                        <div key={index} className="relative group">
-                                            <img
-                                                src={URL.createObjectURL(image)}
-                                                alt={`Upload ${index + 1}`}
-                                                className="w-full h-32 object-cover rounded-lg border border-gray-200"
-                                            />
-                                            <button
-                                                onClick={() => removeImage(index)}
-                                                className="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-                                            >
-                                                ×
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                                <label className="cursor-pointer">
-                                    <input
-                                        type="file"
-                                        multiple
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={handleImageUpload}
-                                    />
-                                    <div className="text-center py-6 bg-[#F9FAFB] rounded-xl border border-dashed border-[#C69A31] hover:bg-yellow-50 transition-colors">
-                                        <p className="text-sm font-medium text-[#C69A31]">+ Add More Pictures</p>
-                                    </div>
-                                </label>
-                            </div>
-                        )}
-                    </div> */}
-
                     {/* Dynamic Project Details Section */}
-                    {dynamicFields.length > 0 ? (
+                    {visibleFields.length > 0 ? (
                         <div>
                             <div className="flex items-center gap-3 mb-5">
                                 <Building2 className="w-6 h-6" color="#C69A3A" />
                                 <h4 className="text-sm font-semibold text-gray-900">Project Details</h4>
-                            </div>
-
-                            {/* DEBUG INFO - Remove after testing */}
-                            {/* <div className="mb-4 p-3 bg-blue-50 rounded text-xs">
-                                <strong>Debug Info:</strong><br />
-                                Property Type: {formData.propertyType}<br />
-                                Property Category: {formData.propertyCategory}<br />
-                                Fitout Status: {formData.specifications.fitoutStatus || 'Not selected'}<br />
-                                Total Fields: {dynamicFields.length}
-                            </div> */}
+                            </div>                            
 
                             {renderFieldsInGrid()}
                         </div>

@@ -46,64 +46,107 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
     useEffect(() => {
         const specs = formData.specifications;
 
-        if (!specs.totalPrice) {
+        // Only calculate if we have totalPrice
+        if (!specs.totalPrice || parseFloat(specs.totalPrice) === 0) {
             return;
         }
 
         let areaValue = 0;
         let areaUnit = 'Sq Ft';
+        let calculationMethod = specs.priceCalculation;
 
-        if (!specs.priceCalculation) {
-            areaValue = parseFloat(specs.totalLandArea) || 0;
-            areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
-        } else {
-            switch (specs.priceCalculation) {
-                case 'total-price-total-area':
+        // ============================================
+        // RESIDENTIAL & COMMERCIAL - Use priceCalculation dropdown
+        // ============================================
+        if (formData.propertyType === 'Residential' || formData.propertyType === 'Commercial') {
+            // For Retail Shop and Showroom (no priceCalculation dropdown)
+            // Always use totalLandArea
+            if (formData.propertyCategory === 'Retail Shop' || formData.propertyCategory === 'Showroom') {
+                areaValue = parseFloat(specs.totalLandArea) || 0;
+                areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
+            }
+            // For Office Space and others with priceCalculation dropdown
+            else {
+                // If no calculation method selected, default to totalLandArea
+                if (!calculationMethod) {
                     areaValue = parseFloat(specs.totalLandArea) || 0;
                     areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
-                    break;
-                case 'price-super-built-up':
-                    areaValue = parseFloat(specs.totalSuperBuiltUpArea) || 0;
-                    areaUnit = specs.totalSuperBuiltUpAreaUnit || 'Sq Ft';
-                    break;
-                case 'price-built-up':
-                    areaValue = parseFloat(specs.totalBuiltUpArea) || 0;
-                    areaUnit = specs.totalBuiltUpAreaUnit || 'Sq Ft';
-                    break;
-                case 'price-carpet-area':
-                    areaValue = parseFloat(specs.totalCarpetArea) || 0;
-                    areaUnit = specs.totalCarpetAreaUnit || 'Sq Ft';
-                    break;
-                default:
-                    return;
+                } else {
+                    // Normalize the method name for comparison
+                    const normalizedMethod = calculationMethod.toLowerCase().replace(/\s+/g, '-').replace(/\//g, '-');
+
+                    if (normalizedMethod.includes('total') && normalizedMethod.includes('area')) {
+                        areaValue = parseFloat(specs.totalLandArea) || 0;
+                        areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
+                    }
+                    else if (normalizedMethod.includes('super-built') || (normalizedMethod.includes('super') && normalizedMethod.includes('built'))) {
+                        areaValue = parseFloat(specs.totalSuperBuiltUpArea) || 0;
+                        areaUnit = specs.totalSuperBuiltUpAreaUnit || 'Sq Ft';
+                    }
+                    else if (normalizedMethod.includes('built-up') || (normalizedMethod.includes('built') && !normalizedMethod.includes('super'))) {
+                        areaValue = parseFloat(specs.totalBuiltUpArea) || 0;
+                        areaUnit = specs.totalBuiltUpAreaUnit || 'Sq Ft';
+                    }
+                    else if (normalizedMethod.includes('carpet')) {
+                        areaValue = parseFloat(specs.totalCarpetArea) || 0;
+                        areaUnit = specs.totalCarpetAreaUnit || 'Sq Ft';
+                    }
+                    else {
+                        // Fallback
+                        areaValue = parseFloat(specs.totalLandArea) || 0;
+                        areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
+                    }
+                }
             }
         }
+        // ============================================
+        // PLOT/FARMLANDS - Always use totalPlotArea or totalLandArea
+        // ============================================
+        else if (formData.propertyType === 'Plot/Farmlands') {
+            areaValue = parseFloat(specs.totalPlotArea) || parseFloat(specs.totalLandArea) || 0;
+            areaUnit = specs.totalPlotAreaUnit || specs.totalLandAreaUnit || 'Acres';
+        }
+        // ============================================
+        // INDUSTRIAL - Always use totalPlotArea or totalLandArea
+        // ============================================
+        else if (formData.propertyType === 'Industrial') {
+            areaValue = parseFloat(specs.totalPlotArea) || parseFloat(specs.totalLandArea) || 0;
+            areaUnit = specs.totalPlotAreaUnit || specs.totalLandAreaUnit || 'Sq Ft';
+        }
 
+        // If no area value, can't calculate
+        if (areaValue === 0) {
+            return;
+        }
+
+        // ============================================
+        // CONVERT ALL AREAS TO SQ FT
+        // ============================================
         let areaInSqFt = areaValue;
+
         if (areaUnit === 'Sq M') {
             areaInSqFt = areaValue * 10.764;
         } else if (areaUnit === 'Acres') {
             areaInSqFt = areaValue * 43560;
+        } else if (areaUnit === 'Hectares') {
+            areaInSqFt = areaValue * 107639;
         }
 
-        if (areaInSqFt > 0) {
-            const totalPriceValue = parseFloat(specs.totalPrice) || 0;
-            const pricePerSqFt = totalPriceValue / areaInSqFt;
+        // ============================================
+        // CALCULATE PRICE PER SQ FT
+        // ============================================
+        const totalPriceValue = parseFloat(specs.totalPrice) || 0;
+        const pricePerSqFt = totalPriceValue / areaInSqFt;
+        const roundedPrice = Math.round(pricePerSqFt * 100) / 100;
 
-            const outputUnit = specs.pricePerSqFtUnit || 'Sq Ft';
-            let finalPrice = pricePerSqFt;
-
-            if (outputUnit === 'Sq M') {
-                finalPrice = pricePerSqFt * 10.764;
-            } else if (outputUnit === 'per Acre') {
-                finalPrice = pricePerSqFt * 43560;
-            }
-
-            if (specs.pricePerSqFt !== finalPrice.toFixed(2)) {
-                handleSpecificationChange('pricePerSqFt', finalPrice.toFixed(2));
-            }
+        // Update field if value changed
+        if (specs.pricePerSqFt !== roundedPrice.toString()) {
+            handleSpecificationChange('pricePerSqFt', roundedPrice.toString());
         }
+
     }, [
+        formData.propertyType,
+        formData.propertyCategory,
         formData.specifications.totalPrice,
         formData.specifications.priceCalculation,
         formData.specifications.totalLandArea,
@@ -114,37 +157,86 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         formData.specifications.totalBuiltUpAreaUnit,
         formData.specifications.totalCarpetArea,
         formData.specifications.totalCarpetAreaUnit,
-        formData.specifications.pricePerSqFtUnit
+        formData.specifications.totalPlotArea,
+        formData.specifications.totalPlotAreaUnit
     ]);
 
+    // ========================================
+    // STEP 1: Get ALL fields for the property type
+    // ========================================
     const allFields = useMemo(() => {
         if (!formData.propertyType || !formData.propertyCategory) {
             return [];
         }
 
-        // For Office Space, check if fitoutStatus is selected
-        if (formData.propertyCategory === 'Office Space' && formData.specifications.fitoutStatus) {
+        // ============================================
+        // COMMERCIAL - Office Space with Fitout Status
+        // ============================================
+        if (formData.propertyType === 'Commercial' &&
+            formData.propertyCategory === 'Office Space' &&
+            formData.specifications.fitoutStatus) {
             const conditionalKey = `${formData.propertyCategory}-${formData.specifications.fitoutStatus}`;
-            console.log('Loading conditional fields for:', conditionalKey);
+            console.log('Loading conditional fields for Office Space:', conditionalKey);
             return getFieldsForType(formData.propertyType, conditionalKey);
         }
 
-        // For other property types
-        return getFieldsForType(formData.propertyType, formData.propertyCategory);
-    }, [formData.propertyType, formData.propertyCategory, formData.specifications.fitoutStatus]);
+        // ============================================
+        // PLOT/FARMLANDS - Conditional Fields
+        // ============================================
+        if (formData.propertyType === 'Plot/Farmlands') {
+            const hasConstruction = formData.specifications.anyConstructionDone === 'yes';
+            const hasIrrigation = formData.specifications.irrigationFacility === 'yes';
+            const isAgricultural = formData.propertyCategory === 'Agricultural Land';
 
+            // Agricultural Land with both conditions
+            if (isAgricultural && hasConstruction && hasIrrigation) {
+                return getFieldsForType(formData.propertyType, 'Agricultural Land-construction-yes-irrigation-yes');
+            }
+            // Agricultural Land with irrigation only
+            else if (isAgricultural && hasIrrigation) {
+                return getFieldsForType(formData.propertyType, 'Agricultural Land-irrigation-yes');
+            }
+            // Any plot type with construction
+            else if (hasConstruction) {
+                const conditionalKey = `${formData.propertyCategory}-construction-yes`;
+                return getFieldsForType(formData.propertyType, conditionalKey);
+            }
+        }
+
+        // ============================================
+        // DEFAULT - Base fields for selected type
+        // ============================================
+        return getFieldsForType(formData.propertyType, formData.propertyCategory);
+
+    }, [
+        formData.propertyType,
+        formData.propertyCategory,
+        formData.specifications.fitoutStatus,
+        formData.specifications.anyConstructionDone,
+        formData.specifications.irrigationFacility
+    ]);
+
+    // ========================================
+    // STEP 2: Filter to only VISIBLE fields based on conditions
+    // ========================================
     const visibleFields = useMemo(() => {
         return getVisibleFields(allFields, formData.specifications);
     }, [allFields, formData.specifications]);
 
+    // ========================================
+    // STEP 3: Get trigger fields (fields that control other fields)
+    // ========================================
     const triggerFieldNames = useMemo(() => {
         return getTriggerFields(allFields);
     }, [allFields]);
 
+    // ========================================
+    // STEP 4: Updated handleSpecificationChange with auto-cleanup
+    // ========================================
     const handleSpecificationChange = (fieldName: string, value: any) => {
-        // Log fitout status changes
-        if (fieldName === 'fitoutStatus') {
-            console.log('Fitout Status changed to:', value);
+        // Log trigger field changes
+        if (fieldName === 'fitoutStatus' || fieldName === 'blastFreezingFacility') {
+            console.log(`${fieldName} changed to:`, value);
         }
 
         // Create new specifications with updated value
@@ -153,6 +245,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
             [fieldName]: value
         };
 
+        // If this is a trigger field, clean up hidden conditional fields
         if (triggerFieldNames.includes(fieldName)) {
             console.log(`${fieldName} is a trigger field, cleaning up hidden fields...`);
             const cleanedSpecs = cleanHiddenFields(newSpecs, allFields);
@@ -289,6 +382,9 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         }
     };
 
+    // ========================================
+    // RENDER FIELDS IN GRID
+    // ========================================
     const renderFieldsInGrid = () => {
         const rows = [];
         for (let i = 0; i < visibleFields.length; i += 3) {
@@ -327,7 +423,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                             <div className="flex items-center gap-3 mb-5">
                                 <Building2 className="w-6 h-6" color="#C69A3A" />
                                 <h4 className="text-sm font-semibold text-gray-900">Project Details</h4>
-                            </div>
+                            </div>                            
 
                             {renderFieldsInGrid()}
                         </div>

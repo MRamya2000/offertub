@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Image, ChevronDown, Upload, X } from 'lucide-react';
 
 interface MediaUploadsProps {
@@ -9,7 +9,7 @@ interface MediaUploadsProps {
 }
 
 const MediaUploads: React.FC<MediaUploadsProps> = ({
-    formData,
+    formData,  // ✅ FIXED: Uncommented this line
     isExpanded,
     onToggle,
     onInputChange

@@ -2,6 +2,12 @@
 // COMMON FIELD DEFINITIONS (Reusable across all property types)
 // ========================================
 
+export interface FieldCondition {
+  field: string;                                      
+  value: string | number | boolean;                   
+  operator?: 'equals' | 'notEquals' | 'includes';  
+}
+
 export interface FieldConfig {
   name: string;
   label: string;
@@ -14,6 +20,7 @@ export interface FieldConfig {
   gridColumn?: 'full' | 'half' | 'third';
   disabled?: boolean;
   autoCalculated?: boolean;
+  condition?: FieldCondition;  
 }
 
 export const COMMON_FIELDS = {

@@ -1,17 +1,13 @@
-// ========================================
-// MAIN PROPERTY FIELD CONFIGURATION INDEX
-// Imports all category configs and exports unified interface
-// ========================================
 
 // Import all category configurations
 import { RESIDENTIAL_CONFIG } from './configs/residential.config';
 import { COMMERCIAL_CONFIG } from './configs/commercial.config';
 import { PLOT_FARMLANDS_CONFIG } from './configs/plotFarmlands.config';
 import { INDUSTRIAL_CONFIG } from './configs/industrial.config';
-import type { FieldConfig } from './configs/common.fields';
+import type { FieldConfig, FieldCondition } from './configs/common.fields';
 
 // Export types for external use
-export type { FieldConfig };
+export type { FieldConfig, FieldCondition };
 
 // Legacy interfaces (keep for backward compatibility)
 export interface Configuration {
@@ -57,16 +53,7 @@ export const PROPERTY_SPECIFICATIONS_CONFIG = {
   Industrial: INDUSTRIAL_CONFIG
 };
 
-// ========================================
-// HELPER FUNCTIONS
-// ========================================
 
-/**
- * Get fields for a specific property category and type
- * @param category - Property category (Residential, Commercial, etc.)
- * @param type - Property type (Apartment/Flat, Office Space, etc.)
- * @param officeType - Optional office subtype for Office Space conditional rendering
- */
 export const getFieldsForType = (
   category: string, 
   type: string, 
@@ -93,11 +80,7 @@ export const getFieldsForType = (
   return typeConfig.fields;
 };
 
-/**
- * Get all types for a specific category
- * @param category - Property category
- * @returns Array of property type names
- */
+
 export const getTypesForCategory = (category: string): string[] => {
   const categoryConfig = PROPERTY_SPECIFICATIONS_CONFIG[
     category as keyof typeof PROPERTY_SPECIFICATIONS_CONFIG
@@ -109,19 +92,12 @@ export const getTypesForCategory = (category: string): string[] => {
   return Object.keys(categoryConfig).filter(key => !key.includes('-'));
 };
 
-/**
- * Check if a category exists
- * @param category - Property category to check
- */
+
 export const isCategoryValid = (category: string): boolean => {
   return category in PROPERTY_SPECIFICATIONS_CONFIG;
 };
 
-/**
- * Check if a type exists within a category
- * @param category - Property category
- * @param type - Property type
- */
+
 export const isTypeValid = (category: string, type: string): boolean => {
   const categoryConfig = PROPERTY_SPECIFICATIONS_CONFIG[
     category as keyof typeof PROPERTY_SPECIFICATIONS_CONFIG
@@ -130,3 +106,109 @@ export const isTypeValid = (category: string, type: string): boolean => {
   if (!categoryConfig) return false;
   return type in categoryConfig;
 };
+
+// ========================================
+// CONDITIONAL FIELD HELPERS
+// ========================================
+
+export const shouldShowField = (
+  field: FieldConfig,
+  specifications: { [key: string]: any }
+): boolean => {
+  // If no condition, always show
+  if (!field.condition) {
+    return true;
+  }
+
+  const { field: conditionField, value: conditionValue, operator = 'equals' } = field.condition;
+  const actualValue = specifications[conditionField];
+
+  switch (operator) {
+    case 'equals':
+      return actualValue === conditionValue;
+    case 'notEquals':
+      return actualValue !== conditionValue;
+    case 'includes':
+      return Array.isArray(actualValue) && actualValue.includes(conditionValue);
+    default:
+      return actualValue === conditionValue;
+  }
+};
+
+
+export const getVisibleFields = (
+  fields: FieldConfig[],
+  specifications: { [key: string]: any }
+): FieldConfig[] => {
+  return fields.filter(field => shouldShowField(field, specifications));
+};
+
+
+export const getConditionalFields = (fields: FieldConfig[]): FieldConfig[] => {
+  return fields.filter(field => field.condition !== undefined);
+};
+
+
+export const getTriggerFields = (fields: FieldConfig[]): string[] => {
+  const triggerFieldSet = new Set<string>();
+  
+  fields.forEach(field => {
+    if (field.condition) {
+      triggerFieldSet.add(field.condition.field);
+    }
+  });
+  
+  return Array.from(triggerFieldSet);
+};
+
+
+export const getDependentFields = (
+  fields: FieldConfig[],
+  triggerFieldName: string
+): FieldConfig[] => {
+  return fields.filter(
+    field => field.condition?.field === triggerFieldName
+  );
+};
+
+
+export const cleanHiddenFields = (
+  specifications: { [key: string]: any },
+  fields: FieldConfig[]
+): { [key: string]: any } => {
+  const cleanedSpecs = { ...specifications };
+  
+  fields.forEach(field => {
+    if (field.condition && !shouldShowField(field, specifications)) {
+      delete cleanedSpecs[field.name];
+      // Also delete unit field if it exists
+      delete cleanedSpecs[`${field.name}_unit`];
+    }
+  });
+  
+  return cleanedSpecs;
+};
+
+
+export const validateVisibleFields = (
+  specifications: { [key: string]: any },
+  fields: FieldConfig[]
+): { isValid: boolean; missingFields: string[] } => {
+  const visibleFields = getVisibleFields(fields, specifications);
+  const missingFields: string[] = [];
+  
+  visibleFields.forEach(field => {
+    if (field.required) {
+      const value = specifications[field.name];
+      if (value === undefined || value === null || value === '') {
+        missingFields.push(field.label || field.name);
+      }
+    }
+  });
+  
+  return {
+    isValid: missingFields.length === 0,
+    missingFields
+  };
+};
+

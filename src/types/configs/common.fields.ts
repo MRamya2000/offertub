@@ -2,6 +2,12 @@
 // COMMON FIELD DEFINITIONS (Reusable across all property types)
 // ========================================
 
+export interface FieldCondition {
+  field: string;                                      
+  value: string | number | boolean;                   
+  operator?: 'equals' | 'notEquals' | 'includes';  
+}
+
 export interface FieldConfig {
   name: string;
   label: string;
@@ -14,6 +20,7 @@ export interface FieldConfig {
   gridColumn?: 'full' | 'half' | 'third';
   disabled?: boolean;
   autoCalculated?: boolean;
+  condition?: FieldCondition;  
 }
 
 export const COMMON_FIELDS = {
@@ -24,6 +31,63 @@ export const COMMON_FIELDS = {
     type: 'text',
     placeholder: 'e.g., 123/45',
     required: true,
+    gridColumn: 'third'
+  } as FieldConfig,
+
+  totallandArea: {
+    name: 'totalLandArea',
+    label: 'Total Land Area',
+    type: 'number',
+    placeholder: 'e.g., 10000',
+    required: true,
+    unit: 'Sq Ft',
+    unitOptions: [
+      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Sq M', label: 'Sq M' },
+      { value: 'Acres', label: 'Acres' }
+    ],
+    gridColumn: 'third'
+  } as FieldConfig,
+
+  totalCarpetArea: {
+    name: 'totalCarpetArea',
+    label: 'Total Carpet Area',
+    type: 'number',
+    placeholder: 'e.g., 8000',
+    required: true, 
+    unit: 'Sq Ft',
+    unitOptions: [
+      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Sq M', label: 'Sq M' }
+    ],
+    gridColumn: 'third'
+  } as FieldConfig,
+
+  totalBuiltUpArea: {
+    name: 'totalBuiltUpArea',
+    label: 'Total Built Up Area',
+    type: 'number',
+    placeholder: 'e.g., 9000',
+    required: true,
+    unit: 'Sq Ft',
+    unitOptions: [
+      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Sq M', label: 'Sq M' }
+    ],
+    gridColumn: 'third'
+  } as FieldConfig,
+
+  totalsuperBuiltUpArea: {
+    name: 'totalsuperBuiltUpArea',
+    label: 'Total Super Built Up Area',
+    type: 'number',
+    placeholder: 'e.g., 9500',
+    required: false,
+    unit: 'Sq Ft',
+    unitOptions: [
+      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Sq M', label: 'Sq M' }
+    ],
     gridColumn: 'third'
   } as FieldConfig,
 

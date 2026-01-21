@@ -10,10 +10,8 @@ import EarlyBirdOffer from '../components/Uploadnewpropertytabs/Earlybirdofferst
 import GuaranteedReturnPlan from '../components/Uploadnewpropertytabs/Guaranteedreturnplan';
 import PropertyPlacementOptions from '../components/Uploadnewpropertytabs/propertyplacementoptions';
 
-// API Services
 import { 
     createPropertyWithFiles,
-    
 } from '../services/propertyApi.service';
 import { 
     createCommercialPropertyWithFiles,
@@ -60,7 +58,16 @@ interface PropertyFormData {
     latitude: string;
     longitude: string;
     googleMapsLink: string;
-    landOwnershipType: string;
+    ownershipType: string;
+    
+    images?: File[];
+    videos?: File[];
+    floorPlans?: File[];
+    legalDocuments?: File[];
+    udsDocuments?: File[];
+    guaranteeCertificate: File | null;
+    mainImageFile: File | null;
+    
     totalLandArea: string;
     totalTowers: string;
     totalFloors: string;
@@ -102,8 +109,12 @@ interface PropertyFormData {
     pollutionControlStage: string;
     internalRoadWidth: string;
     sqftCalcType: string;
-    udsYoyPercentage: string;
+    
+    udsShare: boolean;
+    udsArea: string;
+    udsAreaUnit: string;
     udsPercentage: string;
+    
     specifications: {
         [key: string]: any;
         apartmentType?: string;
@@ -115,55 +126,18 @@ interface PropertyFormData {
         carpetArea?: string;
         totalPrice?: string;
         constructionStatus?: string;
-        furnishingStatus?: string;
+        furnishingStatus: string;
+        exclusiveAmenities: string;
         leaseDuration?: string;
         operatorName?: string;
         totalUnitsInProject?: string;
         terraceArea?: string;
         duplexTriplex?: string;
-        // Commercial specific
-        typeOfOffice?: string;
-        totalFloors?: string;
-        floorPlateSize?: string;
-        ceilingHeight?: string;
-        totalWorkstations?: string;
-        cabinRooms?: string;
-        meetingRooms?: string;
-        conferenceRooms?: string;
-        washrooms?: string;
-        pantryType?: string;
-        serverRoomAvailable?: string;
-        receptionArea?: string;
-        acType?: string;
-        powerBackup?: string;
-        waterSupply?: string;
-        fireSafetyCompliance?: string;
-        liftCount?: string;
-        parkingAvailable?: string;
-        parkingRatio?: string;
-        flooringType?: string;
-        wallConstructionStatus?: string;
-        itInfrastructure?: string;
-        securitySystems?: string;
-        shopLocatedInside?: string;
-        visibilityType?: string;
-        shopFloorNumber?: string;
-        frontageWidth?: string;
-        entranceType?: string;
-        displayWindow?: string;
-        suitableForBusiness?: string[];
-        footTraffic?: string;
-        anchorTenant?: string;
-        loadingUnloadingFacility?: string;
-        storageSpace?: string;
-        washroomAvailability?: string;
-        located?: string;
-        cornerProperty?: boolean;
     };
+    
     generalSearch: boolean;
     preLaunch: boolean;
     otExclusive: boolean;
-    udsShare: boolean;
     grSchemes: boolean;
     syndicateCoInvest: boolean;
     timeBoundOffers: boolean;
@@ -180,15 +154,12 @@ interface PropertyFormData {
     returnStructure: 'monthly' | 'quarterly' | 'annual' | 'lumpsum';
     termsConditions: string;
     guaranteeProvider: string;
-    guaranteeCertificate: File | null;
-    mainImageFile: File | null;
     configurations: Configuration[];
 }
 
 const UploadNewProperty: React.FC = () => {
     const navigate = useNavigate();
     
-    // Loading and Error States
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -210,7 +181,16 @@ const UploadNewProperty: React.FC = () => {
         latitude: '',
         longitude: '',
         googleMapsLink: '',
-        landOwnershipType: '',
+        ownershipType: 'freehold',
+        
+        images: [],
+        videos: [],
+        floorPlans: [],
+        legalDocuments: [],
+        udsDocuments: [],
+        guaranteeCertificate: null,
+        mainImageFile: null,
+        
         totalLandArea: '',
         totalTowers: '',
         totalFloors: '',
@@ -251,13 +231,19 @@ const UploadNewProperty: React.FC = () => {
         pollutionControlStage: '',
         internalRoadWidth: '',
         sqftCalcType: 'total_super_built_up_area',
-        udsYoyPercentage: '',
+        
+        udsShare: false,
+        udsArea: '',
+        udsAreaUnit: 'Sq Ft',
         udsPercentage: '',
-        specifications: {},
+        
+        specifications: {
+            furnishingStatus: 'unfurnished',
+            exclusiveAmenities: 'None',
+        },
         generalSearch: true,
         preLaunch: false,
         otExclusive: false,
-        udsShare: false,
         grSchemes: false,
         syndicateCoInvest: false,
         timeBoundOffers: false,
@@ -274,8 +260,6 @@ const UploadNewProperty: React.FC = () => {
         returnStructure: 'annual',
         termsConditions: '',
         guaranteeProvider: '',
-        guaranteeCertificate: null,
-        mainImageFile: null,
         configurations: []
     });
 
@@ -321,178 +305,158 @@ const UploadNewProperty: React.FC = () => {
     };
 
     const validateForm = (): boolean => {
-        console.log('🔍 Validating form...', formData);
-        
-        if (!formData.propertyName) {
+        // Basic required fields
+        if (!formData.propertyName?.trim()) {
             setError('Property name is required');
             return false;
         }
-        if (!formData.propertyType && !formData.propertyCategory) {
+        if (!formData.propertyType?.trim() && !formData.propertyCategory?.trim()) {
             setError('Property type is required');
             return false;
         }
-        if (!formData.developerName) {
+        if (!formData.developerName?.trim()) {
             setError('Developer name is required');
             return false;
         }
-        if (!formData.city) {
+        if (!formData.city?.trim()) {
             setError('City is required');
             return false;
         }
-        if (!formData.state) {
+        if (!formData.state?.trim()) {
             setError('State is required');
             return false;
         }
-        if (!formData.pincode) {
+        if (!formData.pincode?.trim()) {
             setError('Pincode is required');
             return false;
         }
         
+        // Construction status
         const constructionStatus = formData.constructionStatus || formData.specifications?.constructionStatus;
-        if (!constructionStatus) {
-            setError('Construction status is required');
-            console.log('❌ Construction status missing');
+        if (!constructionStatus?.trim()) {
+            setError('Construction status is required in specifications');
             return false;
         }
         
+        // Total price
         const totalPrice = formData.specifications?.totalPrice || formData.totalPrice;
-        if (!totalPrice) {
-            setError('Total price is required in specifications');
-            console.log('❌ Total price missing');
+        if (!totalPrice || parseFloat(totalPrice) <= 0) {
+            setError('Total price is required and must be greater than 0');
             return false;
         }
         
-        console.log('✅ Validation passed');
+        // Furnishing status - user must select one
+        if (!formData.specifications?.furnishingStatus?.trim()) {
+            setError('Furnishing status is required. Please select a furnishing option.');
+            return false;
+        }
+        
+        // Exclusive amenities - if not provided by user, will default to "None" during API mapping
+        // No need to validate here as empty is acceptable
+        
         return true;
     };
 
     const handleSaveProperty = async (isDraft: boolean = false) => {
-    console.log('🚀 ==== PUBLISH BUTTON CLICKED ====');
-    console.log('isDraft:', isDraft);
-    console.log('Current formData:', {
-        propertyCategory: formData.propertyCategory,
-        propertyType: formData.propertyType,
-        typeOfOffice: formData.specifications?.typeOfOffice
-    });
-    
-    try {
-        setIsLoading(true);
-        setError(null);
-        setSuccessMessage(null);
+        try {
+            setIsLoading(true);
+            setError(null);
+            setSuccessMessage(null);
 
-        console.log('1️⃣ Starting validation...');
-        if (!validateForm()) {
-            console.log('❌ Validation failed');
+            if (!validateForm()) {
+                setIsLoading(false);
+                return;
+            }
+
+            // Determine property category
+            const category = formData.propertyCategory?.toLowerCase()?.trim() || '';
+            const type = formData.propertyType?.toLowerCase()?.trim() || '';
+            
+            const residentialTypes = [
+                'apartment/flat',
+                'apartment',
+                'flat',
+                'villa', 
+                'studio apartment',
+                'studio',
+                'serviced apartment', 
+                'penthouse', 
+                'row house/town house',
+                'row house',
+                'townhouse'
+            ];
+            
+            const commercialTypes = [
+                'office space',
+                'office_space',
+                'office',
+                'retail space',
+                'retail_space',
+                'retail',
+                'shop', 
+                'showroom', 
+                'warehouse', 
+                'industrial shed',
+                'industrial_shed',
+                'coworking',
+                'coworking space',
+                'coworking_space',
+                'co-working'
+            ];
+            
+            const isResidential = category === 'residential' || 
+                                 residentialTypes.some(t => category.includes(t) || type.includes(t));
+            
+            const isCommercial = category === 'commercial' || 
+                                commercialTypes.some(t => category.includes(t) || type.includes(t));
+            
+            if (!isResidential && !isCommercial) {
+                setError('Property must be either Residential or Commercial. Please check property type selection.');
+                setIsLoading(false);
+                return;
+            }
+
+            let result;
+            
+            if (isResidential) {
+                result = await createPropertyWithFiles(formData);
+            } else {
+                result = await createCommercialPropertyWithFiles(formData);
+            }
+
+            if (!result.uploadSuccess) {
+                setSuccessMessage(
+                    `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload: ${result.uploadErrors.join(', ')}`
+                );
+            } else {
+                setSuccessMessage(
+                    isDraft 
+                        ? `Property saved as draft! (ID: ${result.propertyData.property_id})` 
+                        : `Property published successfully! (ID: ${result.propertyData.property_id})`
+                );
+            }
+
+            setTimeout(() => {
+                navigate('/properties');
+            }, 3000);
+
+        } catch (err: any) {
+            console.error('Error saving property:', err);
+            setError(err.message || 'Failed to save property. Please try again.');
+        } finally {
             setIsLoading(false);
-            return;
         }
-        console.log('✅ Validation passed');
+    };
 
-        // Determine property category
-        const category = formData.propertyCategory?.toLowerCase()?.trim() || '';
-        const type = formData.propertyType?.toLowerCase()?.trim() || '';
-        
-        const residentialTypes = [
-            'apartment/flat',
-            'apartment',
-            'flat',
-            'villa', 
-            'studio apartment',
-            'studio',
-            'serviced apartment', 
-            'penthouse', 
-            'row house/town house',
-            'row house',
-            'townhouse'
-        ];
-        
-        const commercialTypes = [
-            'office space',
-            'office_space',
-            'office',
-            'retail space',
-            'retail_space',
-            'retail',
-            'shop', 
-            'showroom', 
-            'warehouse', 
-            'industrial shed',
-            'industrial_shed',
-            'coworking',
-            'coworking space',
-            'coworking_space',
-            'co-working'
-        ];
-        
-        const isResidential = category === 'residential' || 
-                             residentialTypes.some(t => category.includes(t) || type.includes(t));
-        
-        const isCommercial = category === 'commercial' || 
-                            commercialTypes.some(t => category.includes(t) || type.includes(t));
-        
-        console.log('2️⃣ Determining property type...');
-        console.log('  category:', category);
-        console.log('  type:', type);
-        console.log('  isResidential:', isResidential);
-        console.log('  isCommercial:', isCommercial);
-        
-        if (!isResidential && !isCommercial) {
-            setError('Property must be either Residential or Commercial. Please check property type selection.');
-            console.log('❌ Invalid property category');
-            setIsLoading(false);
-            return;
-        }
-
-        console.log('3️⃣ Calling API...');
-        let result;
-        
-        if (isResidential) {
-            console.log('📍 Creating RESIDENTIAL property...');
-            result = await createPropertyWithFiles(formData);
-        } else {
-            console.log('📍 Creating COMMERCIAL property...');
-            result = await createCommercialPropertyWithFiles(formData);
-        }
-        
-        console.log('✅ API Success:', result);
-
-        if (!result.uploadSuccess) {
-            setSuccessMessage(
-                `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload.`
-            );
-        } else {
-            setSuccessMessage(
-                isDraft 
-                    ? `Property saved as draft! (ID: ${result.propertyData.property_id})` 
-                    : `Property published successfully! (ID: ${result.propertyData.property_id})`
-            );
-        }
-
-        setTimeout(() => {
-            navigate('/properties');
-        }, 3000);
-
-    } catch (err: any) {
-        console.error('❌ Error:', err);
-        setError(err.message || 'Failed to save property. Please try again.');
-    } finally {
-        setIsLoading(false);
-        console.log('==== PROCESS COMPLETE ====');
-    }
-};
-
-    // CRITICAL: These must be arrow functions to prevent default behavior
     const handleSaveAsDraft = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        console.log('💾 Save Draft clicked');
         handleSaveProperty(true);
     };
 
     const handlePublish = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        console.log('📢 Publish clicked');
         handleSaveProperty(false);
     };
 
@@ -517,13 +481,13 @@ const UploadNewProperty: React.FC = () => {
             )}
 
             {error && (
-                <div className="fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 flex items-center gap-3 max-w-md">
+                    <svg className="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
-                    <div>
+                    <div className="flex-1">
                         <p className="font-semibold">Error</p>
-                        <p className="text-sm">{error}</p>
+                        <p className="text-sm whitespace-pre-line">{error}</p>
                     </div>
                     <button 
                         type="button"
@@ -531,7 +495,7 @@ const UploadNewProperty: React.FC = () => {
                             e.preventDefault();
                             setError(null);
                         }} 
-                        className="ml-4"
+                        className="ml-4 flex-shrink-0"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

@@ -197,15 +197,16 @@ export const COMMON_FIELDS = {
   } as FieldConfig,
 
 priceCalculation: {
-    name: 'pricecalculation',
-    label: 'Price Calculation', 
+    name: 'priceCalculation',
+    label: 'Price Calculation',
     type: 'select',
-    required: false,
+    required: true,
     gridColumn: 'third',
     options: [
-      { value: 'carpet-area', label: 'Carpet Area' },
-      { value: 'built-up-area', label: 'Built-up Area' },
-      { value: 'super-built-up-area', label: 'Super Built-up Area' }
+      { value: 'total-price-total-area', label: 'Total Price / Total Area' },
+      { value: 'price-super-built-up', label: 'Total Price / Super Built Up Area' },
+      { value: 'price-built-up', label: 'Total Price / Built Up Area' },
+      { value: 'price-carpet-area', label: 'Total Price / Carpet Area' }
     ]
   } as FieldConfig,
 

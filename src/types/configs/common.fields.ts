@@ -164,9 +164,9 @@ export const COMMON_FIELDS = {
     options: [
       { value: 'dry', label: 'Dry pantry' },
       { value: 'wet', label: 'Wet Pantry' },
-      { value: 'cafeteria', label: 'Cafeteria' },
-      { value: 'shared', label: 'Shared Pantry' },
-      { value: 'none', label: 'No Pantry' }
+      // { value: 'cafeteria', label: 'Cafeteria' },
+      // { value: 'shared', label: 'Shared Pantry' },
+      { value: 'none', label: 'None' }
     ]
   } as FieldConfig,
 
@@ -177,9 +177,12 @@ export const COMMON_FIELDS = {
     required: false,
     gridColumn: 'third',
     options: [
-      { value: 'fully-furnished', label: 'Fully Furnished' },
-      { value: 'semi-furnished', label: 'Semi-furnished' },
-      { value: 'unfurnished', label: 'Unfurnished' }
+      { value: 'vertified', label: 'Vertified' },
+      { value: 'wooden', label: 'Wodden' },
+      { value: 'marble', label: 'Marble' },
+      { value: 'granite', label: 'Granite' },
+      { value: 'carpet', label: 'Carpet' },
+      { value: 'others', label: 'Others' }
     ]
   } as FieldConfig,
 

@@ -59,6 +59,10 @@ interface PropertyFormData {
     longitude: string;
     googleMapsLink: string;
     ownershipType: string;
+    landOwnershipType: string;
+
+    
+    
     
     images?: File[];
     videos?: File[];
@@ -182,6 +186,7 @@ const UploadNewProperty: React.FC = () => {
         longitude: '',
         googleMapsLink: '',
         ownershipType: 'freehold',
+        landOwnershipType: 'freehold',
         
         images: [],
         videos: [],

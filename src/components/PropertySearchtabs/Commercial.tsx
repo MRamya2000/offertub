@@ -293,7 +293,7 @@ const Commercial = () => {
                 console.log("Added to favorites:", property.property_id);
               }}
             >
-              <Heart size={18} className="text-[#CDA440]" />
+              <Heart size={18} className="text-[#CDA440] hover:fill-[#C69A31]" />
             </button>
           </div>
         ))}

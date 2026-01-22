@@ -1,5 +1,5 @@
 import { Heart, Maximize2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 interface IndustrialProperty {
@@ -20,7 +20,7 @@ interface IndustrialProperty {
 }
 
 const Industrial = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   
   // Static data for demonstration
   const [properties] = useState<IndustrialProperty[]>([

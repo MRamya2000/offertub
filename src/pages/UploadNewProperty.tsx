@@ -131,6 +131,7 @@ interface PropertyFormData {
         leaseDuration?: string;
         operatorName?: string;
         totalUnitsInProject?: string;
+        totalUnitsInTownRowHouse?: number;
         terraceArea?: string;
         duplexTriplex?: string;
     };
@@ -390,14 +391,15 @@ const UploadNewProperty: React.FC = () => {
     }
     
     // Row House/Town House validation
-    if (propertyCategory.includes('row house') || propertyCategory.includes('town house') ||
-        propertyType.includes('row house') || propertyType.includes('town house')) {
-        const totalUnits = formData.specifications?.totalUnitsInProject;
-        if (!totalUnits || parseInt(totalUnits) <= 0) {
-            setError('Total Units in Project is required for row houses');
-            return false;
-        }
-    }
+    // Row House / Town House validation
+if (
+  propertyType === 'row house/town house' &&
+  !formData.specifications?.totalUnitsInTownRowHouse
+) {
+  setError('Total Units in Town/Row House is required');
+  return false;
+}
+
     
     // Independent House validation
     if (propertyCategory === 'independent house' || propertyType === 'independent house') {

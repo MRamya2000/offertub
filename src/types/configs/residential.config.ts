@@ -1,5 +1,5 @@
 // ========================================
-// RESIDENTIAL CONFIGURATION (6 Types)
+// RESIDENTIAL CONFIGURATION (All Types)
 // ========================================
 
 import { type FieldConfig, COMMON_FIELDS } from './common.fields';
@@ -13,6 +13,7 @@ export interface CategoryConfig {
 }
 
 export const RESIDENTIAL_CONFIG: CategoryConfig = {
+  // ==================== APARTMENT/FLAT ====================
   'Apartment/Flat': {
     fields: [
       {
@@ -101,7 +102,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '3', label: '3' },
           { value: '4', label: '4' },
           { value: '5', label: '5' },
-          { value: '6+', label: '6+' }
+          { value: '6', label: '6+' }
         ]
       } as FieldConfig,
       {
@@ -115,7 +116,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '2', label: '2' },
           { value: '3', label: '3' },
           { value: '4', label: '4' },
-          { value: '5+', label: '5+' }
+          { value: '5', label: '5+' }
         ]
       } as FieldConfig,
       {
@@ -129,7 +130,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
           { value: '1', label: '1' },
           { value: '2', label: '2' },
           { value: '3', label: '3' },
-          { value: '4+', label: '4+' }
+          { value: '4', label: '4+' }
         ]
       } as FieldConfig,
       COMMON_FIELDS.furnishing,
@@ -169,6 +170,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
     ]
   },
 
+  // ==================== VILLA ====================
   'Villa': {
     fields: [
       {
@@ -237,7 +239,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1bhk', label: '1 BHK' },
           { value: '2bhk', label: '2 BHK' },
           { value: '3bhk', label: '3 BHK' },
           { value: '4bhk', label: '4 BHK' },
@@ -252,7 +253,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1', label: '1' },
           { value: '2', label: '2' },
           { value: '3', label: '3' },
           { value: '4', label: '4' },
@@ -267,7 +267,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1', label: '1' },
           { value: '2', label: '2' },
           { value: '3', label: '3' },
           { value: '4', label: '4' },
@@ -315,6 +314,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
     ]
   },
 
+  // ==================== ROW HOUSE/TOWN HOUSE ====================
   'Row House/Town House': {
     fields: [
       {
@@ -383,7 +383,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1bhk', label: '1 BHK' },
           { value: '2bhk', label: '2 BHK' },
           { value: '3bhk', label: '3 BHK' },
           { value: '4bhk', label: '4 BHK' },
@@ -398,7 +397,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1', label: '1' },
           { value: '2', label: '2' },
           { value: '3', label: '3' },
           { value: '4', label: '4' },
@@ -436,19 +434,19 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
       } as FieldConfig,
       COMMON_FIELDS.furnishing,
       {
-        name: 'totalUnitsInProject',
-        label: 'Total Units in Project',
+        name: 'totalUnitsInTownRowHouse',
+        label: 'Total Units (Townhouses)',
         type: 'number',
         placeholder: 'e.g., 30',
         required: true,
         gridColumn: 'third'
       } as FieldConfig,
       {
-        name: 'terraceArea',
+        name: 'terrace_area',
         label: 'Terrace Area',
         type: 'number',
         placeholder: 'e.g., 500',
-        required: false,
+        required: true,
         unit: 'Sq Ft',
         unitOptions: [
           { value: 'Sq Ft', label: 'Sq Ft' },
@@ -457,20 +455,22 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       } as FieldConfig,
       {
-        name: 'duplexTriplex',
+        name: 'duplex_triplex',
         label: 'Duplex/Triplex',
         type: 'select',
-        required: false,
+        required: true,
         gridColumn: 'third',
         options: [
           { value: 'duplex', label: 'Duplex' },
           { value: 'triplex', label: 'Triplex' },
+          {vale:'none', label:'None'}
         ]
       } as FieldConfig,
       COMMON_FIELDS.exclusiveamenities
     ]
   },
 
+  // ==================== PENTHOUSE/STUDIO APARTMENT ====================
   'PentHouse/Studio Apartment': {
     fields: [
       {
@@ -594,6 +594,38 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
       } as FieldConfig,
       COMMON_FIELDS.furnishing,
       {
+        name: 'totalFloorsPerTower',
+        label: 'Total Floors in Building',
+        type: 'number',
+        placeholder: 'e.g., 20',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'unitOnFloor',
+        label: 'Units on Floor',
+        type: 'number',
+        placeholder: 'e.g., 2',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalUnitsInProject',
+        label: 'Total Units in Project',
+        type: 'number',
+        placeholder: 'e.g., 80',
+        required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalTowersBlocks',
+        label: 'Total Towers / Blocks',
+        type: 'number',
+        placeholder: 'e.g., 2',
+        required: false,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
         name: 'terraceArea',
         label: 'Terrace Area',
         type: 'number',
@@ -610,6 +642,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
     ]
   },
 
+  // ==================== INDEPENDENT HOUSE ====================
   'Independent House': {
     fields: [
       {
@@ -678,7 +711,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1bhk', label: '1 BHK' },
           { value: '2bhk', label: '2 BHK' },
           { value: '3bhk', label: '3 BHK' },
           { value: '4bhk', label: '4 BHK' },
@@ -693,7 +725,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1', label: '1' },
           { value: '2', label: '2' },
           { value: '3', label: '3' },
           { value: '4', label: '4' },
@@ -708,7 +739,6 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: '1', label: '1' },
           { value: '2', label: '2' },
           { value: '3', label: '3' },
           { value: '4', label: '4' },
@@ -758,6 +788,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
     ]
   },
 
+  // ==================== SERVICED APARTMENT ====================
   'Serviced Apartment': {
     fields: [
       {
@@ -901,6 +932,14 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         type: 'number',
         placeholder: 'e.g., 100',
         required: true,
+        gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalTowersBlocks',
+        label: 'Total Towers / Blocks',
+        type: 'number',
+        placeholder: 'e.g., 2',
+        required: false,
         gridColumn: 'third'
       } as FieldConfig,
       {

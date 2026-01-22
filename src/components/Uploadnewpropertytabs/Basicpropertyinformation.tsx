@@ -321,9 +321,9 @@ const BasicPropertyInformation: React.FC<BasicPropertyInformationProps> = ({
                                 >
                                     <option value="">Select</option>
                                     <option value="RERA Approved">RERA Approved</option>
-                                    <option value="Legally Clear">Clear Title </option>
+                                    <option value="Clear Title">Clear Title </option>
                                     <option value="Approved">Approved</option>
-                                    <option value="Freehold">Pending ApproveL</option>
+                                    <option value="pending Approvel">Pending Approvel</option>
                                     
                                 </select>
                             </div>

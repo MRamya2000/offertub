@@ -74,22 +74,8 @@ const RETAIL_SHOP_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.totalPrice,
   COMMON_FIELDS.pricePerSqFt,
   COMMON_FIELDS.priceCalculation,
-  {
-    name: 'commercialSubType',
-    label: 'Commercial Sub Type',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'retail', label: 'Retail' },
-      { value: 'fnb', label: 'F&B' },
-      { value: 'salon-spa', label: 'Salon/Spa' },
-      { value: 'medical', label: 'Medical' },
-      { value: 'showroom', label: 'Showroom' },
-      { value: 'office', label: 'Office' },
-      { value: 'others', label: 'Others' }
-    ]
-  } as FieldConfig,
+  
+
   {
     name: 'totalFloorsInBuilding',
     label: 'Total Floors in Building',
@@ -240,22 +226,8 @@ const SHOWROOM_FIELDS: FieldConfig[] = [
   COMMON_FIELDS.totalPrice,
   COMMON_FIELDS.pricePerSqFt,
   COMMON_FIELDS.priceCalculation,
-  {
-    name: 'commercialSubType',
-    label: 'Commercial Sub Type',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'retail', label: 'Retail' },
-      { value: 'fnb', label: 'F&B' },
-      { value: 'salon-spa', label: 'Salon/Spa' },
-      { value: 'medical', label: 'Medical' },
-      { value: 'showroom', label: 'Showroom' },
-      { value: 'office', label: 'Office' },
-      { value: 'others', label: 'Others' }
-    ]
-  } as FieldConfig,
+ 
+
   {
     name: 'totalFloorsInBuilding',
     label: 'Total Floors in Building',
@@ -306,9 +278,8 @@ const SHOWROOM_FIELDS: FieldConfig[] = [
     required: false,
     gridColumn: 'third',
     options: [
-      { value: 'high', label: 'High' },
-      { value: 'medium', label: 'Medium' },
-      { value: 'low', label: 'Low' }
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' }
     ]
   } as FieldConfig,
   {
@@ -386,19 +357,8 @@ const OFFICE_SPACE_BASE: FieldConfig[] = [
   COMMON_FIELDS.totalPrice,
   COMMON_FIELDS.pricePerSqFt,
   COMMON_FIELDS.priceCalculation,
-  {
-    name: 'commercialSubType',
-    label: 'Commercial Sub Type',
-    type: 'select',
-    required: true,
-    gridColumn: 'third',
-    options: [
-      { value: 'office-space', label: 'Office Space' },
-      { value: 'retail-shop', label: 'Retail Shop' },
-      { value: 'showroom', label: 'Showroom' },
-      // { value: 'parking-area', label: 'Parking Area' }
-    ]
-  } as FieldConfig,
+ 
+
   // FITOUT STATUS - ONLY FOR OFFICE SPACE
   {
     name: 'fitoutStatus',

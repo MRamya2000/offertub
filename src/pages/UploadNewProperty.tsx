@@ -305,57 +305,120 @@ const UploadNewProperty: React.FC = () => {
     };
 
     const validateForm = (): boolean => {
-        // Basic required fields
-        if (!formData.propertyName?.trim()) {
-            setError('Property name is required');
-            return false;
-        }
-        if (!formData.propertyType?.trim() && !formData.propertyCategory?.trim()) {
-            setError('Property type is required');
-            return false;
-        }
-        if (!formData.developerName?.trim()) {
-            setError('Developer name is required');
-            return false;
-        }
-        if (!formData.city?.trim()) {
-            setError('City is required');
-            return false;
-        }
-        if (!formData.state?.trim()) {
-            setError('State is required');
-            return false;
-        }
-        if (!formData.pincode?.trim()) {
-            setError('Pincode is required');
+    // Basic required fields
+    if (!formData.propertyName?.trim()) {
+        setError('Property name is required');
+        return false;
+    }
+    if (!formData.propertyType?.trim() && !formData.propertyCategory?.trim()) {
+        setError('Property type is required');
+        return false;
+    }
+    if (!formData.developerName?.trim()) {
+        setError('Developer name is required');
+        return false;
+    }
+    if (!formData.city?.trim()) {
+        setError('City is required');
+        return false;
+    }
+    if (!formData.state?.trim()) {
+        setError('State is required');
+        return false;
+    }
+    if (!formData.pincode?.trim()) {
+        setError('Pincode is required');
+        return false;
+    }
+    
+    // Construction status
+    const constructionStatus = formData.constructionStatus || formData.specifications?.constructionStatus;
+    if (!constructionStatus?.trim()) {
+        setError('Construction status is required in specifications');
+        return false;
+    }
+    
+    // Total price
+    const totalPrice = formData.specifications?.totalPrice || formData.totalPrice;
+    if (!totalPrice || parseFloat(totalPrice) <= 0) {
+        setError('Total price is required and must be greater than 0');
+        return false;
+    }
+    
+    // Furnishing status - user must select one
+    if (!formData.specifications?.furnishingStatus?.trim()) {
+        setError('Furnishing status is required. Please select a furnishing option.');
+        return false;
+    }
+    
+    // Property-specific validation
+    const propertyCategory = (formData.propertyCategory?.toLowerCase() || '').trim();
+    const propertyType = (formData.propertyType?.toLowerCase() || '').trim();
+    
+    console.log('Validating property type:', propertyType, 'category:', propertyCategory);
+    console.log('Form specifications:', formData.specifications);
+    
+    // Villa-specific validation
+    if (propertyCategory === 'villa' || propertyType === 'villa') {
+        const totalUnits = formData.specifications?.totalUnitsInProject;
+        if (!totalUnits || parseInt(totalUnits) <= 0) {
+            setError('Total Units in Project is required for villas');
             return false;
         }
         
-        // Construction status
-        const constructionStatus = formData.constructionStatus || formData.specifications?.constructionStatus;
-        if (!constructionStatus?.trim()) {
-            setError('Construction status is required in specifications');
+        const floorsInUnit = formData.specifications?.totalFloorsInUnit;
+        if (!floorsInUnit || parseInt(floorsInUnit) <= 0) {
+            setError('Total Floors in Unit is required for villas');
+            return false;
+        }
+    }
+    
+    // Apartment/Flat-specific validation
+    if (propertyCategory === 'apartment/flat' || propertyCategory === 'apartment' || 
+        propertyType === 'apartment/flat' || propertyType === 'apartment') {
+        const totalFloorsInBuilding = formData.specifications?.totalFloorsPerTower;
+        if (!totalFloorsInBuilding || parseInt(totalFloorsInBuilding) <= 0) {
+            setError('Total Floors in Building is required for apartments');
             return false;
         }
         
-        // Total price
-        const totalPrice = formData.specifications?.totalPrice || formData.totalPrice;
-        if (!totalPrice || parseFloat(totalPrice) <= 0) {
-            setError('Total price is required and must be greater than 0');
+        const totalUnits = formData.specifications?.totalUnitsInProject;
+        if (!totalUnits || parseInt(totalUnits) <= 0) {
+            setError('Total Units in Project is required for apartments');
             return false;
         }
-        
-        // Furnishing status - user must select one
-        if (!formData.specifications?.furnishingStatus?.trim()) {
-            setError('Furnishing status is required. Please select a furnishing option.');
+    }
+    
+    // Row House/Town House validation
+    if (propertyCategory.includes('row house') || propertyCategory.includes('town house') ||
+        propertyType.includes('row house') || propertyType.includes('town house')) {
+        const totalUnits = formData.specifications?.totalUnitsInProject;
+        if (!totalUnits || parseInt(totalUnits) <= 0) {
+            setError('Total Units in Project is required for row houses');
             return false;
         }
-        
-        // Exclusive amenities - if not provided by user, will default to "None" during API mapping
-        // No need to validate here as empty is acceptable
-        
-        return true;
-    };
+    }
+    
+    // Independent House validation
+    if (propertyCategory === 'independent house' || propertyType === 'independent house') {
+        const totalUnits = formData.specifications?.totalUnitsInProject;
+        if (!totalUnits || parseInt(totalUnits) <= 0) {
+            setError('Total Units in Project is required for independent houses');
+            return false;
+        }
+    }
+    
+    // Serviced Apartment validation
+    if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apartment') {
+        const totalUnits = formData.specifications?.totalUnitsInProject;
+        if (!totalUnits || parseInt(totalUnits) <= 0) {
+            setError('Total Units in Project is required for serviced apartments');
+            return false;
+        }
+    }
+    
+    return true;
+};
 
     const handleSaveProperty = async (isDraft: boolean = false) => {
         try {

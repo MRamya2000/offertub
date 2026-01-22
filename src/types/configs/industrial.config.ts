@@ -73,8 +73,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
 
       } as FieldConfig,
@@ -135,12 +135,90 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
-      } as FieldConfig
+      } as FieldConfig,
+
+      {
+        name: 'rackingType',
+        label: 'Racking Type',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Drive-in', label: 'Drive-in' },
+          { value: 'Push Back ', label: 'Push-Back' },
+          { value: 'Pallet Racking', label: 'Pallet Racking' },
+          { value: 'Cantilever', label: 'Cantilever' },
+          { value: 'Others', label: 'Others' }
+        ],
+        condition: { field: 'rackingSysteminstalled', value: 'Fiberglass' }
+      } as FieldConfig,
+      {
+        name: 'fireSuppressionSystem',
+        label: 'Fire Suppression System',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Sprinkler System', label: 'Sprinkler System' },
+          { value: 'Fire Extinguishers', label: 'Fire Extinguishers' },
+          { value: 'Fire Hose Reels', label: 'Fire Hose Reels' },
+          { value: 'PUFne', label: 'PUFne' }
+        ],
+        condition: { field: 'rackingSysteminstalled', value: 'Fiberglass' }
+
+      } as FieldConfig,
+      {
+        name: 'ventilationType',
+        label: 'Ventilation Type',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Natural Ventilation', label: 'Natural Ventilation' },
+          { value: 'Mechanical Ventilation', label: 'Mechanical Ventilation' },
+          { value: 'Mixed', label: 'Mixed' }
+        ],
+        condition: { field: 'rackingSysteminstalled', value: 'Fiberglass' }
+      } as FieldConfig,
+      {
+        name: 'access_24_7',
+        label: '24/7 Access',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
+        ],
+        condition: { field: 'rackingSysteminstalled', value: 'Fiberglass' }
+      } as FieldConfig,
+      {
+        name: 'CCT',
+        label: 'CCTV',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Boom Barrier', label: 'Boom Barrier' },
+          { value: 'Security Personnel 24/7', label: 'Security Personnel 24/7' },
+          { value: 'Perimeter Fencing', label: 'Perimeter Fencing' },
+          { value: 'Biometric Access', label: 'Biometric Access' }
+
+        ],
+        condition: { field: 'rackingSysteminstalled', value: 'Fiberglass' }
+      }
+      
     ]
   },
+
   'Factory/Manufacturing Unit': {
     fields: [
       COMMON_FIELDS.totallandArea,
@@ -151,7 +229,7 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
       COMMON_FIELDS.launchDate,
       COMMON_FIELDS.possessionDate,
       COMMON_FIELDS.totalPrice,
-      COMMON_FIELDS.pricePerSqFt,
+      COMMON_FIELDS.pricePerSqFt, 
       COMMON_FIELDS.priceCalculation,
       {
         name: 'clearheight',
@@ -198,8 +276,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
 
       } as FieldConfig,
@@ -265,8 +343,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       {
@@ -291,8 +369,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       {
@@ -303,8 +381,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       {
@@ -315,8 +393,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       {
@@ -334,7 +412,7 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         ]
       } as FieldConfig,
       {
-        name: 'numberofEntry/ExitPoints',
+        name: 'numberofEntryExitPoints',
         label: 'Number of Entry/Exit Points',
         type: 'number',
         placeholder: 'e.g., 2',
@@ -342,15 +420,15 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       } as FieldConfig,
       {
-        name: 'fireNOCavailable',
-        label: 'Fire NOC Available',
+        name: 'firePUFCavailable',
+        label: 'Fire PUFC Available',
         type: 'select',
         placeholder: 'Select an option',
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig
 
@@ -413,8 +491,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
 
       } as FieldConfig,
@@ -464,8 +542,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       {
@@ -521,8 +599,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         options: [
           { value: 'Concrete', label: 'Concrete' },
           { value: 'Epoxy Coating', label: 'Epoxy Coating' },
-          { value: 'Polished Concrete', label: 'Polished Concrete' },
-          { value: 'Cconcrete', label: 'Cconcrete' }
+          { value: 'VDF(Vaccum Dewatered Flooring)', label: 'VDF(Vaccum Dewatered Flooring)' },
+          { value: 'Others', label: 'Others' }
         ]
       } as FieldConfig,
       {
@@ -538,15 +616,17 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         ]
       } as FieldConfig,
       {
-        name: 'insulation',
-        label: 'Insulation',
+        name: 'insulationType',
+        label: 'Insulation Type',
         type: 'select',
         placeholder: 'Select an option',
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' },
+          { value: 'Mineral Wool', label: 'Mineral Wool' },
+          { value: 'Others', label: 'Others' }
         ]
       }
     ]
@@ -608,8 +688,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
 
       } as FieldConfig,
@@ -638,7 +718,7 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third'
       } as FieldConfig,
       {
-        name:'loading/unloadingbays',
+        name:'loadingunloadingbays',
         label: 'Loading/Unloading Bays',
         type: 'number',
         placeholder: 'e.g., 5',
@@ -661,9 +741,96 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' },
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' },
         ]
+      } as FieldConfig,
+      {
+        name: 'weighbridgeCapacity',
+        label: 'Weighbridge Capacity',
+        type: 'number',
+        placeholder: 'e.g., 50',
+        required: true,
+        unit: 'Tons',
+        unitOptions: [
+          { value: 'Tons', label: 'Tons' },
+          { value: 'Kg', label: 'Kg' }
+        ],
+        gridColumn: 'third',
+        condition: { field: 'Weighbridgeavailable', value: 'Fiberglass' },
+      } as FieldConfig,
+      {
+        name: 'operations_24_7',
+        label: '24/7 Operations',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
+        ],
+        condition: { field: 'Weighbridgeavailable', value: 'Fiberglass' },
+      } as FieldConfig,
+      {
+        name: 'securityFeatures',
+        label: 'Security Features',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'CCTV', label: 'CCTV' },
+          { value: 'Boom Barrier', label: 'Boom Barrier' },
+          { value: 'Perimeter Fencing', label: 'Perimeter Fencing' },
+          { value: 'Security Personnel 24/7', label: 'Security Personnel 24/7' },
+          { value: 'Biometric Access', label: 'Biometric Access' }
+        ],
+        condition: { field: 'Weighbridgeavailable', value: 'Fiberglass' },
+      } as FieldConfig,
+      {
+        name: 'diverAmenities',
+        label: 'Driver Amenities',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Restrooms', label: 'Restrooms' },
+          { value: 'Washroom', label: 'Washroom' },
+          { value: 'Canteen', label: 'Canteen' },
+          { value: 'Parking Waiting Area', label: 'Parking Waiting Area' }
+        ],
+        condition: { field: 'Weighbridgeavailable', value: 'Fiberglass' },
+      } as FieldConfig,
+      {
+        name: 'materialHandlingEquipment',
+        label: 'Material Handling Equipment',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Forklifts', label: 'Forklifts' },
+          { value: 'Pallet Jacks', label: 'Pallet Jacks' },
+          { value: 'Conveyor Systems', label: 'Conveyor Systems' },
+          { value: 'Dock Levelers', label: 'Dock Levelers' },
+          { value: 'PUFne', label: 'PUFne' }
+        ],
+        condition: { field: 'Weighbridgeavailable', value: 'Fiberglass' },
+      } as FieldConfig,
+      {
+        name: 'customerBondedWarehouse',
+        label: 'Customer Bonded Warehouse',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
+        ],
+        condition: { field: 'Weighbridgeavailable', value: 'Fiberglass' },
       } as FieldConfig
     ]
   },
@@ -688,8 +855,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       {
@@ -784,8 +951,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       {
@@ -797,7 +964,7 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third',
         options: [
           { value: 'PUF Panels', label: 'PUF Panels' },
-          { value: 'EPS Panels', label: 'EPS Panels' },
+          { value: 'Mineral Wool', label: 'Mineral Wool' },
           { value: 'XPS Panels', label: 'XPS Panels' },
           { value: 'Concrete', label: 'Concrete' }
         ]
@@ -843,8 +1010,8 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
       
@@ -859,13 +1026,13 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ]
       } as FieldConfig,
 
       // ========================================
-      // CONDITIONAL FIELDS (Show when blastFreezingFacility = 'Yes')
+      // CONDITIONAL FIELDS (Show when blastFreezingFacility = 'Fiberglass')
       // ========================================
       {
         name: 'blastFreezerCapacity',
@@ -881,7 +1048,7 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         gridColumn: 'third',
         condition: {
           field: 'blastFreezingFacility',
-          value: 'Yes'
+          value: 'Fiberglass'
         }
       } as FieldConfig,
 
@@ -893,12 +1060,12 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ],
         condition: {
           field: 'blastFreezingFacility',
-          value: 'Yes'
+          value: 'Fiberglass'
         }
       } as FieldConfig,
 
@@ -910,12 +1077,12 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ],
         condition: {
           field: 'blastFreezingFacility',
-          value: 'Yes'
+          value: 'Fiberglass'
         }
       } as FieldConfig,
 
@@ -927,12 +1094,14 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Static racking', label: 'Static racking' },
+          { value: 'Mobile racking', label: 'Mobile racking' },
+          { value: 'Drive-in racking', label: 'Drive-in racking' },
+          { value: 'PUFne', label: 'PUFne' }
         ],
         condition: {
           field: 'blastFreezingFacility',
-          value: 'Yes'
+          value: 'Fiberglass'
         }
       } as FieldConfig,
 
@@ -944,12 +1113,15 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Pallet Jack', label: 'Pallet Jack' },
+          { value: 'Forklift', label: 'Forklift' },
+          { value: 'Conveyor System', label: 'Conveyor System' },
+          { value: 'Stacker', label: 'Stacker' }
+
         ],
         condition: {
           field: 'blastFreezingFacility',
-          value: 'Yes'
+          value: 'Fiberglass'
         }
       } as FieldConfig,
 
@@ -961,14 +1133,116 @@ export const INDUSTRIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third',
         options: [
-          { value: 'Yes', label: 'Yes' },
-          { value: 'No', label: 'No' }
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
         ],
         condition: {
           field: 'blastFreezingFacility',
-          value: 'Yes'
+          value: 'Fiberglass'
+        }
+      } as FieldConfig,
+
+      {
+        name: 'GeneratorCapacity',
+        label: 'Generator Capacity',
+        type: 'number',
+        placeholder: 'e.g., 100',
+        required: true,
+        unit: 'kVA',
+        unitOptions: [
+          { value: 'kVA', label: 'kVA' },
+          { value: 'kW', label: 'kW' }
+        ],
+        gridColumn: 'third',
+        condition: {
+          field: 'powerBackup',
+          value: 'Fiberglass'
+        }
+      } as FieldConfig,
+      {
+        name: 'UninterruptedPowerTime',
+        label: 'Uninterrupted Power Time',
+        type: 'number',
+        placeholder: 'e.g., 4',
+        required: true,
+        unit: 'Hours',
+        unitOptions: [
+          { value: 'Hours', label: 'Hours' },
+          { value: 'Minutes', label: 'Minutes' }
+        ],
+        gridColumn: 'third',
+        condition: {
+          field: 'powerBackup',
+          value: 'Fiberglass'
+        }
+      }  as FieldConfig,
+
+      {
+        name: 'temperatureMonitoringSystem',
+        label: 'Temperature Monitoring System',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Manual', label: 'Manual' },
+          { value: 'Automated', label: 'Automated' }
+        ],
+        condition: {
+          field: 'powerBackup',
+          value: 'Fiberglass'
+        }
+      } as FieldConfig,
+      {
+        name: 'FireSuppressionSystem',
+        label: 'Fire Suppression System',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'CO2 Based', label: 'CO2 Based' },
+          { value: 'PUF', label: 'PUF' }
+        ],
+        condition: {
+          field: 'powerBackup',
+          value: 'Fiberglass'
+        }
+      } as FieldConfig,
+      {
+        name: 'FSSAIapproved',
+        label: 'FSSAI Approved',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
+        ],
+        condition: {
+          field: 'powerBackup',
+          value: 'Fiberglass'
+        }
+      } as FieldConfig,
+
+      {
+        name: 'APEDAapproved',
+        label: 'APEDA Approved(for exports)',
+        type: 'select',
+        placeholder: 'Select an option',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: 'Fiberglass', label: 'Fiberglass' },
+          { value: 'PUF', label: 'PUF' }
+        ],
+        condition: {
+          field: 'powerBackup',
+          value: 'Fiberglass'
         }
       } as FieldConfig
+
     ]
   }
 };

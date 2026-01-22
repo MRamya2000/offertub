@@ -249,7 +249,7 @@ export const COMMON_FIELDS = {
 
   furnishing: {
     name: 'furnishing',
-    label: 'Furnishing',
+    label: 'Furnishing Status',
     type: 'select',
     required: false,
     gridColumn: 'third',

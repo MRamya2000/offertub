@@ -448,7 +448,9 @@ if (
                 'penthouse', 
                 'row house/town house',
                 'row house',
-                'townhouse'
+                'townhouse',
+                'independent house',
+                'independent_house'
             ];
             
             const commercialTypes = [
@@ -481,17 +483,28 @@ if (
                 return;
             }
 
+            console.log('🏠 Property Category Detection:', {
+                category,
+                type,
+                isResidential,
+                isCommercial,
+                selectedApi: isResidential ? 'Residential API' : 'Commercial API'
+            });
+
             let result;
             
             if (isResidential) {
+                console.log('📤 Calling Residential Property API...');
                 result = await createPropertyWithFiles(formData);
             } else {
+                console.log('📤 Calling Commercial Property API...');
                 result = await createCommercialPropertyWithFiles(formData);
             }
 
-            if (!result.uploadSuccess) {
+            // Handle upload errors
+            if (!result.uploadSuccess && result.uploadErrors && result.uploadErrors.length > 0) {
                 setSuccessMessage(
-                    `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload: ${result.uploadErrors.join(', ')}`
+                    `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload:\n${result.uploadErrors.join('\n')}`
                 );
             } else {
                 setSuccessMessage(
@@ -501,13 +514,23 @@ if (
                 );
             }
 
+            // Redirect after 3 seconds
             setTimeout(() => {
                 navigate('/properties');
             }, 3000);
 
         } catch (err: any) {
-            console.error('Error saving property:', err);
-            setError(err.message || 'Failed to save property. Please try again.');
+            console.error('❌ Error saving property:', err);
+            
+            // Format error message nicely
+            let errorMessage = err.message || 'Failed to save property. Please try again.';
+            
+            // Clean up error message if too long
+            if (errorMessage.length > 500) {
+                errorMessage = errorMessage.substring(0, 500) + '...';
+            }
+            
+            setError(errorMessage);
         } finally {
             setIsLoading(false);
         }

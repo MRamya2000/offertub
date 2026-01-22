@@ -65,7 +65,7 @@ const GuaranteedReturnPlan: React.FC<GuaranteedReturnPlanProps> = ({
                             <div className="flex gap-3">
                                 <input
                                     type="text"
-                                    className={`${STYLES.input} flex-1`}
+                                    className={`${STYLES.input} flex-6`}
                                     placeholder="Enter"
                                     value={formData.lockInPeriod}
                                     onChange={(e) => onInputChange("lockInPeriod", e.target.value)}

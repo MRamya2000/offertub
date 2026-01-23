@@ -1,6 +1,7 @@
 import { Heart, Maximize2 } from "lucide-react";
 import { useState, useEffect } from "react";
 
+/* ===================== TYPES ===================== */
 interface CommercialProperty {
   property_id: number;
   property_name: string;
@@ -20,19 +21,6 @@ interface CommercialProperty {
   washrooms: number;
   parking_spaces: number;
   construction_status: string;
-  main_image_filenames?: string | null;
-  minimum_seats?: number | null;
-  maximum_seats?: number | null;
-  no_of_cabins?: number | null;
-  no_of_meeting_rooms?: number | null;
-  no_of_conference_rooms?: number | null;
-  central_air_conditioning?: string | null;
-  shop_located_inside?: string | null;
-  ceiling_height_ft?: number | null;
-  property_on_floor?: string | null;
-  suitable_for_business_types?: string | null;
-  display_Window_available?: string | null;
-  street_visibility?: string | null;
   upload_urls: string[];
 }
 
@@ -43,20 +31,23 @@ interface ApiResponse {
   results: CommercialProperty[];
 }
 
+/* ===================== COMPONENT ===================== */
 const Commercial = () => {
   const [properties, setProperties] = useState<CommercialProperty[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const perPage = 8; // properties per page
+  const perPage = 8;
 
   useEffect(() => {
     fetchProperties();
   }, []);
 
+  /* ===================== API ===================== */
   const fetchProperties = async () => {
     try {
       setLoading(true);
+
       const response = await fetch(
         "http://offertub-backend.caterhealth.in/api/project-owner/commercial/get-all-properties/"
       );
@@ -64,16 +55,16 @@ const Commercial = () => {
       if (!response.ok) throw new Error("Failed to fetch properties");
 
       const data: ApiResponse = await response.json();
-      setProperties(data.results);
+      setProperties(data.results || []);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
-      console.error("Error fetching properties:", err);
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
   };
 
+  /* ===================== HELPERS ===================== */
   const formatPrice = (price: number) => {
     if (price >= 10000000) return `₹${(price / 10000000).toFixed(1)} Cr`;
     if (price >= 100000) return `₹${(price / 100000).toFixed(0)} L`;
@@ -84,17 +75,22 @@ const Commercial = () => {
     return `₹${Math.round(price).toLocaleString()}/Sq Ft`;
   };
 
-  const getImageUrl = (imageKey: string | null | undefined) => {
-    if (!imageKey) return "/assets/images/placeholder-property.jpg";
-    return `http://offertub-backend.caterhealth.in/media/${imageKey}`;
+  const getImageUrl = (urls?: string[]): string | undefined => {
+    if (!Array.isArray(urls)) return undefined;
+
+    const validImageUrls = urls.filter((url) => {
+      if (!url || url.trim() === "") return false;
+      return /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url);
+    });
+
+    return validImageUrls.length > 0 ? validImageUrls[0].trim() : undefined;
   };
 
   const getDisplayArea = (property: CommercialProperty) => {
     switch (property.sqft_calc_type) {
-      case "total_super_built_up_area":
-        return property.total_super_built_up_area;
       case "total_carpet_area":
         return property.total_carpet_area;
+      case "total_super_built_up_area":
       default:
         return property.total_super_built_up_area;
     }
@@ -102,41 +98,37 @@ const Commercial = () => {
 
   const getFitoutStatusLabel = (status: string | null) => {
     if (!status) return null;
-    const statusLabels: { [key: string]: string } = {
+    const map: Record<string, string> = {
       bareshell: "Bare Shell",
       warmshell: "Warm Shell",
       "fully fitted": "Fully Fitted",
       "coworking space": "Co-working Space",
     };
-    return statusLabels[status.toLowerCase()] || status;
+    return map[status.toLowerCase()] || status;
   };
 
   const getPropertyTags = (property: CommercialProperty) => {
     const tags: string[] = [];
 
-    const fitoutLabel = getFitoutStatusLabel(property.fitout_status);
-    if (fitoutLabel) tags.push(fitoutLabel);
+    const fitout = getFitoutStatusLabel(property.fitout_status);
+    if (fitout) tags.push(fitout);
 
     if (property.washrooms) tags.push(`${property.washrooms} Washrooms`);
-
-    if (property.property_type === "office space" && property.no_of_cabins) {
-      tags.push(`${property.no_of_cabins} Cabins`);
+    if (property.property_type === "office space" && property.unit_on_floor) {
+      tags.push(`${property.unit_on_floor} Floor`);
     }
-
-    if (property.property_on_floor) tags.push(`${property.property_on_floor} Floor`);
 
     return tags.slice(0, 3);
   };
 
-  
-
-  // Pagination logic
+  /* ===================== PAGINATION ===================== */
   const totalPages = Math.ceil(properties.length / perPage);
   const currentProperties = properties.slice(
     (currentPage - 1) * perPage,
     currentPage * perPage
   );
 
+  /* ===================== STATES ===================== */
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-[400px]">
@@ -147,7 +139,7 @@ const Commercial = () => {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px]">
+      <div className="flex flex-col items-center min-h-[400px]">
         <p className="text-red-500">{error}</p>
         <button
           onClick={fetchProperties}
@@ -162,74 +154,88 @@ const Commercial = () => {
   if (properties.length === 0) {
     return (
       <div className="flex justify-center items-center min-h-[400px]">
-        No commercial properties available.
+        No commercial properties found.
       </div>
     );
   }
 
+  /* ===================== UI ===================== */
   return (
     <div className="flex flex-col items-center w-full bg-[#F9F9F9] mt-[42px] px-4">
       <div className="grid 2xl:grid-cols-4 xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-2 gap-x-[14px] gap-y-[16px] w-full max-w-[1600px]">
-        {currentProperties.map((property) => (
-          <div
-            key={property.property_id}
-            className="relative bg-white rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
-          >
-            <img
-              src={getImageUrl(property.main_image_filenames)}
-              alt={property.property_name}
-              className="object-cover rounded-[8px] w-[130px] h-[100px]"
-            />
-            <div className="flex flex-col justify-between flex-1 overflow-hidden">
-              <div>
-                <p className="text-[#656565] text-[14px] font-medium">
-                  {property.developer_name}
-                </p>
-                <p className="text-[#000A35] text-[16px] font-semibold truncate">
-                  {property.property_name}
-                </p>
+        {currentProperties.map((property) => {
+          const imageUrl = getImageUrl(property.upload_urls);
+
+          return (
+            <div
+              key={property.property_id}
+              className="relative bg-white rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
+            >
+              {/* IMAGE */}
+              <div className="relative w-[130px] h-[100px] bg-gray-100 rounded-[8px]">
+                {imageUrl && (
+                  <img
+                    src={imageUrl}
+                    alt={property.property_name}
+                    loading="lazy"
+                    className="w-full h-full object-cover rounded-[8px]"
+                  />
+                )}
               </div>
 
-              <div className="flex gap-[6px] mt-1">
-                {getPropertyTags(property).map((tag, idx) => (
-                  <span
-                    key={idx}
-                    className="bg-[#000A35] text-white text-[10px] px-[6px] py-[2px] rounded-full"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex justify-between items-end">
+              {/* CONTENT */}
+              <div className="flex flex-col justify-between flex-1 overflow-hidden">
                 <div>
-                  <p className="text-[#808080] text-[12px]">
-                    {formatPricePerSqFt(property.price_per_sqft)}
+                  <p className="text-[#656565] text-[14px] font-medium">
+                    {property.developer_name}
                   </p>
-                  <div className="flex items-center gap-[4px] text-[#808080]">
-                    <Maximize2 size={14} />
-                    <span className="text-[14px]">
-                      {getDisplayArea(property).toLocaleString()} Sq Ft
-                    </span>
-                  </div>
+                  <p className="text-[#000A35] text-[16px] font-semibold truncate">
+                    {property.property_name}
+                  </p>
                 </div>
-                <p className="text-[#000A35] font-semibold text-[20px]">
-                  {formatPrice(property.total_price)}
-                </p>
-              </div>
-            </div>
 
-            <button className="absolute top-[10px] right-[10px]">
-              <Heart size={18} className="text-[#CDA440]" />
-            </button>
-          </div>
-        ))}
+                <div className="flex gap-[6px] mt-1">
+                  {getPropertyTags(property).map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="bg-[#000A35] text-white text-[10px] px-[6px] py-[2px] rounded-full"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex justify-between items-end">
+                  <div>
+                    <p className="text-[#808080] text-[12px]">
+                      {formatPricePerSqFt(property.price_per_sqft)}
+                    </p>
+                    <div className="flex items-center gap-[4px] text-[#808080]">
+                      <Maximize2 size={14} />
+                      <span className="text-[14px]">
+                        {getDisplayArea(property).toLocaleString()} Sq Ft
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[#000A35] font-semibold text-[20px]">
+                    {formatPrice(property.total_price)}
+                  </p>
+                </div>
+              </div>
+
+              {/* HEART */}
+              <button className="absolute top-[10px] right-[10px]">
+                <Heart size={18} className="text-[#CDA440]" />
+              </button>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Pagination */}
+      {/* PAGINATION */}
       <div className="flex gap-3 mt-8 mb-10">
         <button
-          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
           disabled={currentPage === 1}
           className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
         >
@@ -239,7 +245,7 @@ const Commercial = () => {
           Page {currentPage} of {totalPages}
         </span>
         <button
-          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+          onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
           disabled={currentPage === totalPages}
           className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
         >

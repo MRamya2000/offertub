@@ -137,8 +137,7 @@ const Residential = () => {
       <div className="grid 2xl:grid-cols-4 xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-2 gap-x-[14px] gap-y-[16px] w-full max-w-[1600px]">
         {currentProperties.map((property) => {
           const imageUrl = getImageUrl(property.upload_urls);
-
-          return (
+        return (
             <div
               key={property.property_id}
               className="relative bg-white bg-cover rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"

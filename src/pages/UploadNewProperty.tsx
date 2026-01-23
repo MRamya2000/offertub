@@ -395,7 +395,6 @@ const UploadNewProperty: React.FC = () => {
         }
     }
     
-    // Row House/Town House validation
     // Row House / Town House validation
 if (
   propertyType === 'row house/town house' &&
@@ -416,13 +415,14 @@ if (
     }
     
     // Serviced Apartment validation
-    if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apartment') {
-        const totalUnits = formData.specifications?.totalUnitsInProject;
-        if (!totalUnits || parseInt(totalUnits) <= 0) {
-            setError('Total Units in Project is required for serviced apartments');
-            return false;
-        }
+if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apartment') {
+    const unitOnFloor = formData.specifications?.unitOnFloor;
+    if (!unitOnFloor || parseInt(unitOnFloor) <= 0) {
+        setError('Units on Floor is required for serviced apartments');
+        return false;
     }
+    // lease_duration and operator_name are optional
+}
     
     return true;
 };

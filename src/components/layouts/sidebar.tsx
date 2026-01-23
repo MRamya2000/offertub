@@ -13,13 +13,13 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
   const menuItems = [
     { name: "Property Search", icon: Home, path: "/property-search" },
-    { name: "Asset Management", icon: Settings, path: "/asset-management" },
+    // { name: "Asset Management", icon: Settings, path: "/asset-management" },
     { name: "Early Bird Offers", icon: FeaturedIcon, path: "/earlybirdoffers" },
     { name: "Guaranteed Returns", icon: Building2, path: "/featured-properties" },
     { name: "Syndicate Co-Invest", icon: Users, path: "/syndicate-coinvest" },
     { name: "UDS", icon: ChartPie, path: "/uds" },
     { name: "Project Partnerships", icon: Handshake, path: "/project-partnerships" },
-    { name: "Value Added Services", icon: ValueAddedIcon, path: "/value-added-services" },
+    // { name: "Value Added Services", icon: ValueAddedIcon, path: "/value-added-services" },
   ];
 
   return (

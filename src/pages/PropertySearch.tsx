@@ -7,6 +7,8 @@ import Commercial from "../components/PropertySearchtabs/Commercial";
 import Farmlands from "../components/PropertySearchtabs/Farmlands";
 import Industrial from "../components/PropertySearchtabs/Industrial";
 import { Search, ChevronDown, LocateFixed } from "lucide-react";
+// const [selectedPropertyType, setSelectedPropertyType] = useState<string>("All");
+
 
 const PropertySearch = () => {
   const [activeTab, setActiveTab] = useState("Residential");
@@ -17,12 +19,50 @@ const PropertySearch = () => {
     switch (activeTab) {
       case "Commercial":
         return <Commercial />;
-      case "Farmlands":
+      case "Plots":
         return <Farmlands />;
       case "Industrial":
         return <Industrial />;
       default:
         return <Residential />;
+    }
+  };
+  const getPropertyTypeOptions = (tab: string) => {
+    const categoryLower = tab.toLowerCase();
+    switch (categoryLower) {
+      case 'residential':
+        return [
+          { value: 'Apartment/Flat', label: 'Apartment/Flat' },
+          { value: 'Villa', label: 'Villa' },
+          { value: 'Independent House', label: 'Independent House' },
+          { value: 'Row House/Town House', label: 'Row House/Town House' },
+          { value: 'PentHouse/Studio Apartment', label: 'Penthouse/Studio Apartment' },
+          { value: 'Serviced Apartment', label: 'Serviced Apartment' }
+        ];
+      case 'commercial':
+        return [
+          { value: 'Office Space', label: 'Office Space' },
+          { value: 'Retail Shop', label: 'Retail Shop' },
+          { value: 'Showroom', label: 'Showroom' },
+        ];
+      case 'industrial':
+        return [
+          { value: 'Warehouse', label: 'Warehouse' },
+          { value: 'Factory/Manufacturing Unit', label: 'Factory/Manufacturing Unit' },
+          { value: 'Industrial Shed', label: 'Industrial Shed' },
+          { value: 'Logistics Park', label: 'Logistics Park' },
+          { value: 'Cold Storage', label: 'Cold Storage' },
+        ];
+      case 'plots': // your Farmlands tab
+      case 'plot/farmlands':
+        return [
+          { value: 'Residential Plot', label: 'Residential Plot' },
+          { value: 'Commercial Plot', label: 'Commercial Plot' },
+          { value: 'Agricultural Land', label: 'Agricultural Land' },
+          { value: 'Industrial Plot', label: 'Industrial Plot' }
+        ];
+      default:
+        return [];
     }
   };
 
@@ -71,14 +111,13 @@ const PropertySearch = () => {
           <div className="w-full max-w-[1400px] bg-[#FCFCFC] rounded-[10px] shadow-[3px_6px_6px_0px_rgba(0,0,0,0.2)] flex flex-col">
             {/* Tabs Section */}
             <div className="flex justify-around pt-[24px] flex-wrap gap-y-4 px-4">
-              {["Residential", "Commercial", "Farmlands", "Industrial"].map(
+              {["Residential", "Commercial", "Plots", "Industrial"].map(
                 (tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`relative text-center font-semibold text-[18px] sm:text-[20px] tracking-wide transition-all duration-300 border-none bg-transparent ${
-                      activeTab === tab ? "text-[#000A35]" : "text-[#00082A]"
-                    }`}
+                    className={`relative text-center font-semibold text-[18px] sm:text-[20px] tracking-wide transition-all duration-300 border-none bg-transparent ${activeTab === tab ? "text-[#000A35]" : "text-[#00082A]"
+                      }`}
                   >
                     {tab}
                     {/* Underline for active tab */}
@@ -104,34 +143,31 @@ const PropertySearch = () => {
                   All {activeTab}
                   <ChevronDown
                     size={14}
-                    className={`text-gray-500 transition-transform duration-200 ${
-                      dropdownOpen ? "rotate-180" : ""
-                    }`}
+                    className={`text-gray-500 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
                 {/* Dropdown Menu */}
+                {/* Dropdown Menu */}
                 {dropdownOpen && (
                   <div className="absolute top-[30px] left-0 bg-white rounded-lg shadow-lg w-44 z-30">
-                    {[
-                      "All " + activeTab,
-                      "Option 1",
-                      "Option 2",
-                      "Option 3",
-                    ].map((option) => (
+                    {/* Use dynamic options */}
+                    {getPropertyTypeOptions(activeTab).map((option) => (
                       <div
-                        key={option}
+                        key={option.value}
                         onClick={() => {
-                          console.log("Selected:", option);
+                          console.log("Selected:", option.value);
                           setDropdownOpen(false);
                         }}
                         className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
                       >
-                        {option}
+                        {option.label}
                       </div>
                     ))}
                   </div>
                 )}
+
               </div>
 
               {/* Vertical Line */}
@@ -159,25 +195,19 @@ const PropertySearch = () => {
             </div>
           </div>
         </div>
-        <div className="flex justify-end item-end mr-10 mt-5 " > 
+        <div className="flex justify-end item-end mr-10 mt-5 " >
           <a href="/upload-property">
-        <button className="bg-[#C69A31] rounded-md text-sm px-4 py-2 text-white" >
-          <Upload  className="inline-block mr-2 w-4 h-4 " />
-          Upload Property
-          </button>
+            <button className="bg-[#C69A31] rounded-md text-sm px-4 py-2 text-white" >
+              <Upload className="inline-block mr-2 w-4 h-4 " />
+              Upload Property
+            </button>
           </a>
-        </div> 
+        </div>
 
         {/* ---------- TAB CONTENT SECTION ---------- */}
         <div className=" px-4 sm:px-8">{renderTabContent()}</div>
 
-        {/* ---------- FOOTER ---------- */}
-        {/* <footer className="flex flex-col items-center font-medium h-[51px] mt-8">
-          <div className="w-full h-[1px] bg-[#D9D9D9]" />
-          <p className="text-[10px] text-[#5A5A5A] pt-[20px]">
-            ALL RIGHTS RESERVED. OFFERTUB 2025
-          </p>
-        </footer> */}
+       
       </div>``
     </>
   );

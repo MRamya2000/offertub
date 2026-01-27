@@ -18,6 +18,11 @@ interface CommercialProperty {
   fitout_status: string | null;
   total_floors_in_building: number;
   unit_on_floor: number;
+  no_of_cabins: number;
+  minimum_seats: number;
+  maximum_seats:number;
+  fontage_width_ft: number;
+  property_on_floor: string;
   washrooms: number;
   parking_spaces: number;
   construction_status: string;
@@ -32,6 +37,7 @@ interface ApiResponse {
 }
 
 /* ===================== COMPONENT ===================== */
+
 const Commercial = () => {
   const [properties, setProperties] = useState<CommercialProperty[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,6 +101,15 @@ const Commercial = () => {
         return property.total_super_built_up_area;
     }
   };
+  const getPropertyTypeLabel = (type: string) => {
+    const map: Record<string, string> = {
+      'office space': "Office Space",
+      'showroom': "Showroom",
+      'retail': "Retail Shop",
+      
+    };
+    return map[type] || type;
+  };
 
   const getFitoutStatusLabel = (status: string | null) => {
     if (!status) return null;
@@ -108,18 +123,55 @@ const Commercial = () => {
   };
 
   const getPropertyTags = (property: CommercialProperty) => {
-    const tags: string[] = [];
+  const tags: string[] = [];
 
-    const fitout = getFitoutStatusLabel(property.fitout_status);
-    if (fitout) tags.push(fitout);
+  const fitoutRaw = property.fitout_status?.toLowerCase();
+  const fitoutLabel = getFitoutStatusLabel(property.fitout_status);
 
-    if (property.washrooms) tags.push(`${property.washrooms} Washrooms`);
-    if (property.property_type === "office space" && property.unit_on_floor) {
-      tags.push(`${property.unit_on_floor} Floor`);
+  if (fitoutLabel) tags.push(fitoutLabel);
+
+  /* ================= FULLY FITTED ================= */
+  if (fitoutRaw === "fully fitted") {
+    if (
+      property.minimum_seats &&
+      property.maximum_seats
+    ) {
+      tags.push(
+        `${property.minimum_seats} - ${property.maximum_seats} Seats`
+      );
     }
 
-    return tags.slice(0, 3);
-  };
+    if (property.no_of_cabins) {
+      tags.push(`${property.no_of_cabins} Cabins`);
+    }
+  }
+
+  /* ================= BARE SHELL ================= */
+  else if (fitoutRaw === "bareshell") {
+    if (property.washrooms) {
+      tags.push(`${property.washrooms} Washrooms`);
+    }
+  }
+
+  /* ================= CO-WORKING ================= */
+
+  /* ================= PROPERTY TYPE BASED ================= */
+  const propertyType = property.property_type?.toLowerCase();
+
+  // SHOWROOM → Frontage
+  if (propertyType === "showroom" && property.fontage_width_ft) {
+    tags.push(`${property.fontage_width_ft} ft Fontage`);
+  }
+
+  // RETAIL → Floor info
+  if (propertyType === "retail" && property.property_on_floor) {
+    tags.push(` ${property.property_on_floor}  Floor`);
+  }
+  
+
+  return tags.slice(0, 3);
+};
+
 
   /* ===================== PAGINATION ===================== */
   const totalPages = Math.ceil(properties.length / perPage);
@@ -172,7 +224,7 @@ const Commercial = () => {
               className="relative bg-white rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
             >
               {/* IMAGE */}
-              <div className="relative w-[130px] h-[100px] bg-gray-100 rounded-[8px]">
+              <div className="relative w-[130px] h-[120px] bg-gray-100 rounded-[8px]">
                 {imageUrl && (
                   <img
                     src={imageUrl}
@@ -182,6 +234,10 @@ const Commercial = () => {
                   />
                 )}
               </div>
+                            {/* TYPE BADGE */}
+                <span className="absolute bottom-[20px] left-[20px] bg-[#FFFFFF] text-[#000A35] text-[10px] px-[8px] py-[2px] rounded-[12px]">
+                  {getPropertyTypeLabel(property.property_type)}
+                </span>
 
               {/* CONTENT */}
               <div className="flex flex-col justify-between flex-1 overflow-hidden">

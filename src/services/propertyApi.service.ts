@@ -525,7 +525,7 @@ export const mapFormDataToResidentialApiRequest = (
         post_early_bird_price: toNumber(formData.postEarlyBirdPrice),
 
         // ==================== GUARANTEED RETURN ====================
-        investment_lock_in_period_years: toInteger(formData.guaranteedReturnLockIn),
+        investment_lock_in_period_years: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
         guaranteed_return_percentage_per_annum: toNumber(formData.guaranteedReturnPercent),
         return_structure: formData.returnStructure || undefined,
         terms_and_conditions: formData.termsConditions || undefined,

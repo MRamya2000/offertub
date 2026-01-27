@@ -33,6 +33,12 @@ interface IndustrialProperty {
   shed_height_at_eve_ft?: number | null;
   crane_provision?: string | null;
   ventillation_system?: string | null;
+   manufacturing_type?: string | null;
+  production_area_sqft?: number | null;
+  storage_type?: string | null;
+  temp_range_min?: number | null;
+  temp_range_max?: number | null;
+  loading_capacity_tons?: number | null;
   upload_urls: string[];
 }
 
@@ -112,32 +118,86 @@ const Industrial = () => {
   };
 
   const getPropertyTags = (property: IndustrialProperty) => {
-    const tags: string[] = [];
+  const tags: string[] = [];
 
-    if (property.property_type === "warehouses" && property.warehouse_type) {
+  /* ================= WAREHOUSE ================= */
+  if (property.property_type === "warehouses") {
+    if (property.warehouse_type) {
       tags.push(property.warehouse_type.replace(/_/g, " "));
-    } else if (
-      property.property_type === "logistics_park" &&
-      property.no_of_warehouses_sheds
-    ) {
-      tags.push(`${property.no_of_warehouses_sheds} Sheds`);
-    } else if (
-      property.property_type === "industrial_shed" &&
-      property.shed_structure_type
-    ) {
-      tags.push(property.shed_structure_type.replace(/_/g, " ").toUpperCase());
-    } else if (property.property_type === "cold_storage") {
-      tags.push("Cold Storage");
     }
+    if (property.loading_capacity_tons) {
+      tags.push(`${property.loading_capacity_tons} Tons`);
+    }
+  }
 
-    if (property.clear_height_ft)
-      tags.push(`${property.clear_height_ft}ft Height`);
-    else if (property.shed_height_at_eve_ft)
-      tags.push(`${property.shed_height_at_eve_ft}ft Height`);
-    else if (property.loading_docks)
-      tags.push(`${property.loading_docks} Docks`);
+  /* ================= FACTORY / MANUFACTURING ================= */
+  else if (property.property_type === "factory_manufacturing_unit") {
+    if (property.manufacturing_type) {
+      tags.push(property.manufacturing_type.replace(/_/g, " "));
+    }
+    if (property.production_area_sqft) {
+      tags.push(`${property.production_area_sqft.toLocaleString()} Sq Ft`);
+    }
+  }
 
-    return tags.slice(0, 2);
+  /* ================= COLD STORAGE ================= */
+  else if (property.property_type === "cold_storage") {
+    if (property.storage_type) {
+      tags.push(property.storage_type.replace(/_/g, " "));
+    }
+    if (
+      property.temp_range_min !== null &&
+      property.temp_range_max !== null
+    ) {
+      tags.push(
+        `${property.temp_range_min}°C - ${property.temp_range_max}°C`
+      );
+    }
+  }
+
+  /* ================= EXISTING LOGIC (UNCHANGED) ================= */
+  else if (
+    property.property_type === "logistics_park" &&
+    property.no_of_warehouses_sheds
+  ) {
+    tags.push(`${property.no_of_warehouses_sheds} Sheds`);
+  } else if (
+    property.property_type === "industrial_shed" &&
+    property.shed_structure_type
+  ) {
+    tags.push(property.shed_structure_type.replace(/_/g, " ").toUpperCase());
+  }
+
+  /* ================= HEIGHT / DOCK INFO ================= */
+if (
+  property.property_type === "industrial_shed" &&
+  property.clear_height_ft
+) {
+  tags.push(`${property.clear_height_ft}ft Height`);
+} 
+else if (
+  property.property_type === "industrial_shed" &&
+  property.shed_height_at_eve_ft
+) {
+  tags.push(`${property.shed_height_at_eve_ft}ft Height`);
+}
+else if (property.loading_docks) {
+  tags.push(`${property.loading_docks} Docks`);
+}
+
+
+  return tags.slice(0, 2);
+};
+ const getPropertyTypeLabel = (type: string) => {
+    const map: Record<string, string> = {
+      factory_manufacturing_unit: "Manufacturing Unit",
+      cold_storage: "Cold Storage",
+      logistics_park: "Logistics Park",
+      warehouses: "Warehouses",
+      industrial_shed:"Industrial Shed"
+
+    };
+    return map[type] || type;
   };
 
   /* ===================== PAGINATION ===================== */
@@ -191,7 +251,7 @@ const Industrial = () => {
               className="relative bg-white rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
             >
               {/* IMAGE */}
-              <div className="relative w-[130px] h-[100px] bg-gray-100 rounded-[8px]">
+              <div className="relative w-[130px] h-[120px] bg-gray-100 rounded-[8px]">
                 {imageUrl && (
                   <img
                     src={imageUrl}
@@ -201,6 +261,10 @@ const Industrial = () => {
                   />
                 )}
               </div>
+              <span className="absolute bottom-[20px] left-[20px] bg-[#FFFFFF] text-[#000A35] text-[10px] px-[8px] py-[2px] rounded-[12px]">
+                  {getPropertyTypeLabel(property.property_type)}
+                </span>
+
 
               {/* CONTENT */}
               <div className="flex flex-col justify-between flex-1 overflow-hidden">

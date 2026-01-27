@@ -77,6 +77,42 @@ const Residential = () => {
   };
 
   /* ===================== HELPERS ===================== */
+
+  const getPropertyTypeLabel = (type: string) => {
+  const map: Record<string, string> = {
+    // Apartment / Flat
+    "apartment": "Apartment",
+    "flat": "Apartment",
+    "apartment/flat": "Apartment",
+
+    // Studio
+    "studio": "Studio Apartment",
+    "studio apartment": "Studio Apartment",
+
+    // Serviced Apartment
+    "serviced apartment": "Serviced Apartment",
+    "servicedapartment": "Serviced Apartment",
+
+    // Villa
+    "villa": "Villa",
+
+    // Penthouse
+    "penthouse": "Penthouse",
+    "penthouse/studio apartment": "Penthouse",
+
+    // Row / Town House
+    "row house": "Row House",
+    "townhouse": "Row House",
+    "row house/town house": "Row House",
+
+    // Independent House
+    "independent house": "Independent House",
+    "independent_house": "Independent House",
+  };
+
+  return map[type?.toLowerCase()] || type;
+};
+
   const formatPrice = (price: number) => {
     if (price >= 10000000) return `₹${(price / 10000000).toFixed(1)} Cr`;
     if (price >= 100000) return `₹${(price / 100000).toFixed(0)} L`;
@@ -137,14 +173,13 @@ const Residential = () => {
       <div className="grid 2xl:grid-cols-4 xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-2 gap-x-[14px] gap-y-[16px] w-full max-w-[1600px]">
         {currentProperties.map((property) => {
           const imageUrl = getImageUrl(property.upload_urls);
-
-          return (
+        return (
             <div
               key={property.property_id}
               className="relative bg-white bg-cover rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
             >
               {/* IMAGE */}
-              <div className="relative w-[130px] h-[100px] bg-gray-100 rounded-[8px]">
+              <div className="relative w-[150px] h-[120px] bg-gray-100 rounded-[8px]">
                 {imageUrl && (
                   <img
                     src={imageUrl}
@@ -154,6 +189,10 @@ const Residential = () => {
                   />
                 )}
               </div>
+              {/* TYPE BADGE */}
+                <span className="absolute bottom-[20px] left-[20px] bg-[#FFFFFF] text-[#000A35] text-[10px] px-[8px] py-[2px] rounded-[12px]">
+                  {getPropertyTypeLabel(property.property_type)}
+                </span>
 
               {/* CONTENT */}
               <div className="flex flex-col justify-between flex-1 overflow-hidden">

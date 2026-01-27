@@ -1,9 +1,9 @@
 // import { useState } from "react";
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Home, CircleUser, Building2, Settings, Menu, Handshake, Users, ChartPie } from "lucide-react";
+import { Home, CircleUser, Building2,  Menu, Handshake, Users, ChartPie } from "lucide-react";
 import FeaturedIcon from "../../assets/images/icon-park-outline_weixin-cards-offers.svg?react";
-import ValueAddedIcon from "../../assets/images/lets-icons_form-light.svg?react";
+// import ValueAddedIcon from "../../assets/images/lets-icons_form-light.svg?react";
 
 interface SidebarProps {
   isOpen: boolean;

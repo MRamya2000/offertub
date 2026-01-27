@@ -1,6 +1,7 @@
 import { Heart, Maximize2 } from "lucide-react";
 import { useState, useEffect } from "react";
 
+/* ===================== TYPES ===================== */
 interface IndustrialProperty {
   property_id: number;
   property_name: string;
@@ -19,7 +20,6 @@ interface IndustrialProperty {
   warehouse_type: string | null;
   clear_height_ft: number | null;
   construction_status: string;
-  main_image_filenames?: string | null;
   dock_type?: string | null;
   loading_docks?: string | null;
   access_24_7?: string | null;
@@ -33,6 +33,7 @@ interface IndustrialProperty {
   shed_height_at_eve_ft?: number | null;
   crane_provision?: string | null;
   ventillation_system?: string | null;
+  upload_urls: string[];
 }
 
 interface ApiResponse {
@@ -42,22 +43,23 @@ interface ApiResponse {
   results: IndustrialProperty[];
 }
 
+/* ===================== COMPONENT ===================== */
 const Industrial = () => {
   const [properties, setProperties] = useState<IndustrialProperty[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const perPage = 8; // properties per page
+  const perPage = 8;
 
   useEffect(() => {
     fetchProperties();
   }, []);
 
+  /* ===================== API ===================== */
   const fetchProperties = async () => {
     try {
       setLoading(true);
+
       const response = await fetch(
         "http://offertub-backend.caterhealth.in/api/project-owner/industrial/get-all-properties/"
       );
@@ -65,16 +67,16 @@ const Industrial = () => {
       if (!response.ok) throw new Error("Failed to fetch properties");
 
       const data: ApiResponse = await response.json();
-      setProperties(data.results);
+      setProperties(data.results || []);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
-      console.error("Error fetching properties:", err);
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
   };
 
+  /* ===================== HELPERS ===================== */
   const formatPrice = (price: number) => {
     if (price >= 10000000) return `₹${(price / 10000000).toFixed(1)} Cr`;
     if (price >= 100000) return `₹${(price / 100000).toFixed(0)} L`;
@@ -84,35 +86,29 @@ const Industrial = () => {
   const formatPricePerSqFt = (price: number) =>
     `₹${Math.round(price).toLocaleString()}/Sq Ft`;
 
-  const getImageUrl = (imageKey?: string | null) =>
-    imageKey
-      ? `http://offertub-backend.caterhealth.in/media/${imageKey}`
-      : "/assets/images/placeholder-property.jpg";
+  const getImageUrl = (urls?: string[]): string | undefined => {
+    if (!Array.isArray(urls)) return undefined;
+
+    const validImageUrls = urls.filter((url) => {
+      if (!url || url.trim() === "") return false;
+      return /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url);
+    });
+
+    return validImageUrls.length > 0 ? validImageUrls[0].trim() : undefined;
+  };
 
   const getDisplayArea = (property: IndustrialProperty) => {
     switch (property.sqft_calc_type) {
-      case "total_built_up_area":
-        return property.total_built_up_area;
       case "total_land_area":
         return property.total_land_area;
       case "total_carpet_area":
         return property.total_carpet_area || property.total_built_up_area;
       case "total_super_built_up_area":
         return property.total_super_built_up_area || property.total_built_up_area;
+      case "total_built_up_area":
       default:
         return property.total_built_up_area;
     }
-  };
-
-  const getPropertyTypeLabel = (type: string) => {
-    const typeLabels: { [key: string]: string } = {
-      warehouses: "Warehouse",
-      logistics_park: "Logistics Park",
-      industrial_shed: "Industrial Shed",
-      cold_storage: "Cold Storage",
-      manufacturing_unit: "Manufacturing Unit",
-    };
-    return typeLabels[type] || type.replace(/_/g, " ");
   };
 
   const getPropertyTags = (property: IndustrialProperty) => {
@@ -120,49 +116,53 @@ const Industrial = () => {
 
     if (property.property_type === "warehouses" && property.warehouse_type) {
       tags.push(property.warehouse_type.replace(/_/g, " "));
-    } else if (property.property_type === "logistics_park" && property.no_of_warehouses_sheds) {
+    } else if (
+      property.property_type === "logistics_park" &&
+      property.no_of_warehouses_sheds
+    ) {
       tags.push(`${property.no_of_warehouses_sheds} Sheds`);
-    } else if (property.property_type === "industrial_shed" && property.shed_structure_type) {
+    } else if (
+      property.property_type === "industrial_shed" &&
+      property.shed_structure_type
+    ) {
       tags.push(property.shed_structure_type.replace(/_/g, " ").toUpperCase());
     } else if (property.property_type === "cold_storage") {
       tags.push("Cold Storage");
     }
 
-    if (property.clear_height_ft) tags.push(`${property.clear_height_ft}ft Height`);
-    else if (property.shed_height_at_eve_ft) tags.push(`${property.shed_height_at_eve_ft}ft Height`);
-    else if (property.loading_docks) tags.push(`${property.loading_docks} Docks`);
-
-    if (tags.length < 2) {
-      if (property.operations_24_7 === "yes" || property.access_24_7 === "yes") tags.push("24/7 Operations");
-      else if (property.cctv_surveilance === "yes" || property.security_features) tags.push("CCTV");
-      else if (property.crane_provision === "yes") tags.push("Crane");
-    }
+    if (property.clear_height_ft)
+      tags.push(`${property.clear_height_ft}ft Height`);
+    else if (property.shed_height_at_eve_ft)
+      tags.push(`${property.shed_height_at_eve_ft}ft Height`);
+    else if (property.loading_docks)
+      tags.push(`${property.loading_docks} Docks`);
 
     return tags.slice(0, 2);
   };
 
-  // Pagination calculations
+  /* ===================== PAGINATION ===================== */
   const totalPages = Math.ceil(properties.length / perPage);
   const currentProperties = properties.slice(
     (currentPage - 1) * perPage,
     currentPage * perPage
   );
 
+  /* ===================== STATES ===================== */
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center w-full bg-[#F9F9F9] mt-[42px] px-4 min-h-[400px]">
-        <div className="text-[#656565] text-xl font-medium">Loading properties...</div>
+      <div className="flex justify-center items-center min-h-[400px]">
+        Loading properties...
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center w-full bg-[#F9F9F9] mt-[42px] px-4 min-h-[400px]">
-        <div className="text-red-500 text-xl font-medium">Error: {error}</div>
+      <div className="flex flex-col items-center min-h-[400px]">
+        <p className="text-red-500">{error}</p>
         <button
           onClick={fetchProperties}
-          className="mt-4 px-6 py-2 bg-[#000A35] text-white rounded-lg hover:bg-[#000A35]/90"
+          className="mt-4 px-4 py-2 bg-[#000A35] text-white rounded"
         >
           Retry
         </button>
@@ -172,70 +172,89 @@ const Industrial = () => {
 
   if (properties.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center w-full bg-[#F9F9F9] mt-[42px] px-4 min-h-[400px]">
-        <div className="text-[#656565] text-xl font-medium">
-          No industrial properties available at the moment.
-        </div>
+      <div className="flex justify-center items-center min-h-[400px]">
+        No industrial properties available.
       </div>
     );
   }
 
+  /* ===================== UI ===================== */
   return (
     <div className="flex flex-col items-center w-full bg-[#F9F9F9] mt-[42px] px-4">
-      {/* Properties Grid */}
-      <div className="grid 2xl:grid-cols-4 xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-2 gap-x-[14px] gap-y-[16px] justify-items-center w-full max-w-[1600px]">
-        {currentProperties.map((property) => (
-          <div
-            key={property.property_id}
-            className="relative bg-white bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center rounded-[10px] shadow-[0_0_15px_0_rgba(0,0,0,0.15)] 
-            hover:shadow-[0_4px_20px_rgba(0,0,0,0.15)] transition-all duration-300 w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px] items-start cursor-pointer group"
-          >
-            {/* Property Image */}
-            <img
-              src={getImageUrl(property.main_image_filenames)}
-              alt={property.property_name}
-              className="object-cover rounded-[8px] flex-shrink-0 w-[130px] h-auto"
-            />
+      <div className="grid 2xl:grid-cols-4 xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-2 gap-x-[14px] gap-y-[16px] w-full max-w-[1600px]">
+        {currentProperties.map((property) => {
+          const imageUrl = getImageUrl(property.upload_urls);
 
-            {/* Content */}
-            <div className="flex flex-col justify-between flex-1 overflow-hidden h-auto">
-              <div>
-                <p className="text-[#656565] font-medium text-[14px]">{property.developer_name}</p>
-                <p className="text-[#000A35] font-semibold text-[16px] truncate">{property.property_name}</p>
+          return (
+            <div
+              key={property.property_id}
+              className="relative bg-white rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
+            >
+              {/* IMAGE */}
+              <div className="relative w-[130px] h-[100px] bg-gray-100 rounded-[8px]">
+                {imageUrl && (
+                  <img
+                    src={imageUrl}
+                    alt={property.property_name}
+                    loading="lazy"
+                    className="w-full h-full object-cover rounded-[8px]"
+                  />
+                )}
               </div>
 
-              <div className="flex gap-[6px] flex-wrap mt-1">
-                {getPropertyTags(property).map((tag, index) => (
-                  <div key={index} className="bg-[#000A35] text-white text-[10px] px-[6px] py-[2px] rounded-[12px] font-medium">
-                    {tag}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-between items-end mt-1">
-                <div className="flex flex-col">
-                  <p className="text-[#808080] font-medium text-[12px]">{formatPricePerSqFt(property.price_per_sqft)}</p>
-                  <div className="flex items-center gap-[4px] text-[#808080] mt-1">
-                    <Maximize2 size={14} />
-                    <span className="text-[14px] font-medium">{getDisplayArea(property).toLocaleString()} Sq Ft</span>
-                  </div>
+              {/* CONTENT */}
+              <div className="flex flex-col justify-between flex-1 overflow-hidden">
+                <div>
+                  <p className="text-[#656565] text-[14px] font-medium">
+                    {property.developer_name}
+                  </p>
+                  <p className="text-[#000A35] text-[16px] font-semibold truncate">
+                    {property.property_name}
+                  </p>
                 </div>
-                <p className="text-[#000A35] font-semibold text-[20px]">{formatPrice(property.total_price)}</p>
-              </div>
-            </div>
 
-            {/* Favorite Heart */}
-            <button className="absolute top-[10px] right-[10px] z-10">
-              <Heart size={18} className="text-[#CDA440] hover:fill-[#CDA440]" />
-            </button>
-          </div>
-        ))}
+                <div className="flex gap-[6px] mt-1">
+                  {getPropertyTags(property).map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="bg-[#000A35] text-white text-[10px] px-[6px] py-[2px] rounded-full"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex justify-between items-end">
+                  <div>
+                    <p className="text-[#808080] text-[12px]">
+                      {formatPricePerSqFt(property.price_per_sqft)}
+                    </p>
+                    <div className="flex items-center gap-[4px] text-[#808080]">
+                      <Maximize2 size={14} />
+                      <span className="text-[14px]">
+                        {getDisplayArea(property).toLocaleString()} Sq Ft
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[#000A35] font-semibold text-[20px]">
+                    {formatPrice(property.total_price)}
+                  </p>
+                </div>
+              </div>
+
+              {/* HEART */}
+              <button className="absolute top-[10px] right-[10px]">
+                <Heart size={18} className="text-[#CDA440]" />
+              </button>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Pagination */}
+      {/* PAGINATION */}
       <div className="flex gap-3 mt-8 mb-10">
         <button
-          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
           disabled={currentPage === 1}
           className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
         >
@@ -245,7 +264,7 @@ const Industrial = () => {
           Page {currentPage} of {totalPages}
         </span>
         <button
-          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+          onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
           disabled={currentPage === totalPages}
           className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
         >

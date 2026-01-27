@@ -14,13 +14,14 @@ interface FarmlandProperty {
   soil_type: string | null;
   water_source: string | null;
   main_image_filenames?: string | null;
+  upload_urls: string[];
 }
 
 const Farmlands = () => {
   const [properties, setProperties] = useState<FarmlandProperty[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const perPage = 8; // items per page
+  const perPage = 8;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -71,10 +72,16 @@ const Farmlands = () => {
   const formatPricePerSqFt = (price?: number) =>
     price ? `₹${price.toLocaleString()}/Sq Ft` : "On Request";
 
-  const getImageUrl = (key?: string | null) =>
-    key
-      ? `http://offertub-backend.caterhealth.in/media/${key}`
-      : "/assets/images/placeholder-property.jpg";
+  const getImageUrl = (urls?: string[]): string | undefined => {
+    if (!Array.isArray(urls)) return undefined;
+
+    const validImageUrls = urls.filter((url) => {
+      if (!url || url.trim() === "") return false;
+      return /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url);
+    });
+
+    return validImageUrls.length > 0 ? validImageUrls[0].trim() : undefined;
+  };
 
   const getPropertyTypeLabel = (type: string) => {
     const map: Record<string, string> = {
@@ -86,7 +93,6 @@ const Farmlands = () => {
     return map[type] || type;
   };
 
-  // Pagination logic
   const totalPages = Math.ceil(properties.length / perPage);
   const currentProperties = properties.slice(
     (currentPage - 1) * perPage,
@@ -112,72 +118,84 @@ const Farmlands = () => {
   return (
     <div className="flex flex-col items-center w-full bg-[#F9F9F9] mt-[42px] px-4">
       <div className="grid 2xl:grid-cols-4 xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 sm:grid-cols-2 gap-x-[14px] gap-y-[16px] w-full max-w-[1600px]">
-        {currentProperties.map((property) => (
-          <div
-            key={property.property_id}
-            className="relative bg-white bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center rounded-[10px] shadow-[0_0_15px_0_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
-          >
-            {/* IMAGE + BADGES */}
-            <div className="relative w-[130px] min-w-[80px]">
-              <img
-                src={getImageUrl(property.main_image_filenames)}
-                alt={property.property_name}
-                className="object-cover rounded-[8px] w-full h-full"
-              />
+        {currentProperties.map((property) => {
+          const imageUrl = getImageUrl(property.upload_urls);
 
-              {/* TYPE BADGE */}
-              <span className="absolute bottom-[6px] left-[6px] bg-[#000A35] text-white text-[10px] px-[8px] py-[2px] rounded-[12px]">
-                {getPropertyTypeLabel(property.property_type)}
-              </span>
-
-              {/* TOP RIGHT BADGES */}
-              <div className="absolute top-[6px] right-[6px] flex flex-col gap-[4px]">
-                {property.soil_type && (
-                  <span className="bg-white text-[#000A35] text-[9px] border border-[#000A35] px-[6px] py-[1px] rounded-[10px] text-center">
-                    {property.soil_type}
-                  </span>
+          return (
+            <div
+              key={property.property_id}
+              className="relative bg-white bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center rounded-[10px] shadow-[0_0_15px_0_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
+            >
+              {/* IMAGE + BADGES */}
+              <div className="relative w-[130px] h-[100px] bg-gray-100 rounded-[8px] min-w-[80px]">
+                {imageUrl && (
+                  <img
+                    src={imageUrl}
+                    alt={property.property_name}
+                    loading="lazy"
+                    className="object-cover rounded-[8px] w-full h-full"
+                  />
                 )}
-                {property.water_source && (
-                  <span className="bg-white text-[#000A35] text-[9px] border border-[#000A35] px-[6px] py-[1px] rounded-[10px] text-center">
-                    {property.water_source}
-                  </span>
-                )}
-              </div>
-            </div>
 
-            {/* CONTENT */}
-            <div className="flex flex-col justify-between flex-1">
-              <div>
-                <p className="text-[#656565] text-[14px]">{property.developer_name}</p>
-                <p className="text-[#000A35] font-semibold text-[16px] truncate">
-                  {property.property_name}
-                </p>
-              </div>
+                {/* TYPE BADGE */}
+                <span className="absolute bottom-[6px] left-[6px] bg-[#000A35] text-white text-[10px] px-[8px] py-[2px] rounded-[12px]">
+                  {getPropertyTypeLabel(property.property_type)}
+                </span>
 
-              <div className="flex justify-between items-end">
-                <div>
-                  <p className="text-[#808080] text-[12px]">
-                    {formatPricePerSqFt(property.price_per_sqft)}
-                  </p>
-                  <div className="flex items-center gap-[4px] text-[#808080]">
-                    <Maximize2 size={14} />
-                    <span className="text-[14px]">
-                      {property.total_land_area.toLocaleString()} Sq Ft
+                {/* TOP RIGHT BADGES */}
+                <div className="absolute top-[6px] right-[6px] flex flex-col gap-[4px]">
+                  {property.soil_type && (
+                    <span className="bg-white text-[#000A35] text-[9px] border border-[#000A35] px-[6px] py-[1px] rounded-[10px] text-center">
+                      {property.soil_type}
                     </span>
-                  </div>
+                  )}
+                  {property.water_source && (
+                    <span className="bg-white text-[#000A35] text-[9px] border border-[#000A35] px-[6px] py-[1px] rounded-[10px] text-center">
+                      {property.water_source}
+                    </span>
+                  )}
                 </div>
-                <p className="text-[#000A35] font-semibold text-[20px]">
-                  {formatPrice(property.total_price)}
-                </p>
               </div>
-            </div>
 
-            {/* HEART */}
-            <button className="absolute top-[10px] right-[10px]">
-              <Heart size={18} className="text-[#CDA440] hover:fill-[#CDA440]" />
-            </button>
-          </div>
-        ))}
+              {/* CONTENT */}
+              <div className="flex flex-col justify-between flex-1">
+                <div>
+                  <p className="text-[#656565] text-[14px]">
+                    {property.developer_name}
+                  </p>
+                  <p className="text-[#000A35] font-semibold text-[16px] truncate">
+                    {property.property_name}
+                  </p>
+                </div>
+
+                <div className="flex justify-between items-end">
+                  <div>
+                    <p className="text-[#808080] text-[12px]">
+                      {formatPricePerSqFt(property.price_per_sqft)}
+                    </p>
+                    <div className="flex items-center gap-[4px] text-[#808080]">
+                      <Maximize2 size={14} />
+                      <span className="text-[14px]">
+                        {property.total_land_area.toLocaleString()} Sq Ft
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[#000A35] font-semibold text-[20px]">
+                    {formatPrice(property.total_price)}
+                  </p>
+                </div>
+              </div>
+
+              {/* HEART */}
+              <button className="absolute top-[10px] right-[10px]">
+                <Heart
+                  size={18}
+                  className="text-[#CDA440] hover:fill-[#CDA440]"
+                />
+              </button>
+            </div>
+          );
+        })}
       </div>
 
       {/* Pagination */}
@@ -193,7 +211,9 @@ const Farmlands = () => {
           Page {currentPage} of {totalPages}
         </span>
         <button
-          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+          onClick={() =>
+            setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+          }
           disabled={currentPage === totalPages}
           className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
         >

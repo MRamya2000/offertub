@@ -494,24 +494,22 @@ export const mapFormDataToResidentialApiRequest = (
         pre_launch: formData.preLaunch || false,
 
         // ==================== SYNDICATE CO-INVEST ====================
-        total_investment_amount:
-            toNumber(formData.totalInvestmentAmount) ||
+        total_investment_amount: toNumber(formData.totalInvestmentAmount) ||
             toNumber(formData.syndicateTotalAmount),
-
+ 
         min_investement_per_investor:
             toNumber(formData.minInvestmentPerInvestor) ||
             toNumber(formData.syndicateMinInvestment),
-
+ 
         max_no_of_investors:
             toInteger(formData.maxNoOfInvestors) ||
             toInteger(formData.syndicateMaxInvestors),
-
+ 
         lock_in_period: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
         investment_terms:
             formData.investmentTerms ||
             formData.syndicateInvestmentTerms ||
             '',
-
 
         // ==================== UDS DETAILS ====================
         uds_area: toNumber(formData.udsArea),

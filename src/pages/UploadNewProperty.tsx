@@ -153,6 +153,7 @@ interface PropertyFormData {
     offerStartDate: string;
     offerEndDate: string;
     earlyBirdDescription: string;
+    TermsandConditions: string;
     earlyBirdPrice: string;
     postEarlyBirdPrice: string;
     guaranteedReturnEnabled: boolean;
@@ -261,6 +262,7 @@ const UploadNewProperty: React.FC = () => {
         offerStartDate: '',
         offerEndDate: '',
         earlyBirdDescription: '',
+        TermsandConditions: '' ,
         earlyBirdPrice: '',
         postEarlyBirdPrice: '',
         guaranteedReturnEnabled: false,

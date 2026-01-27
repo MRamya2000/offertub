@@ -16,6 +16,9 @@ import {
 import { 
     createCommercialPropertyWithFiles,
 } from '../services/commercialPropertyApi.service';
+import { 
+    createIndustrialPropertyWithFiles,
+} from '../services/industrialPropertyApi.service';
 
 interface Configuration {
     id: string;
@@ -396,14 +399,13 @@ const UploadNewProperty: React.FC = () => {
     }
     
     // Row House/Town House validation
-    // Row House / Town House validation
-if (
-  propertyType === 'row house/town house' &&
-  !formData.specifications?.totalUnitsInTownRowHouse
-) {
-  setError('Total Units in Town/Row House is required');
-  return false;
-}
+    if (
+        propertyType === 'row house/town house' &&
+        !formData.specifications?.totalUnitsInTownRowHouse
+    ) {
+        setError('Total Units in Town/Row House is required');
+        return false;
+    }
 
     
     // Independent House validation
@@ -467,13 +469,23 @@ if (
                 'retail',
                 'shop', 
                 'showroom', 
-                'warehouse', 
-                'industrial shed',
-                'industrial_shed',
                 'coworking',
                 'coworking space',
                 'coworking_space',
                 'co-working'
+            ];
+            
+            const industrialTypes = [
+                'warehouse', 
+                'factory/manufacturing unit', 
+                'factory', 
+                'manufacturing unit',
+                'industrial shed', 
+                'shed',
+                'logistics park', 
+                'logistics',
+                'cold storage', 
+                'coldstorage'
             ];
             
             const isResidential = category === 'residential' || 
@@ -482,8 +494,11 @@ if (
             const isCommercial = category === 'commercial' || 
                                 commercialTypes.some(t => category.includes(t) || type.includes(t));
             
-            if (!isResidential && !isCommercial) {
-                setError('Property must be either Residential or Commercial. Please check property type selection.');
+            const isIndustrial = category === 'industrial' || 
+                                industrialTypes.some(t => category.includes(t) || type.includes(t));
+            
+            if (!isResidential && !isCommercial && !isIndustrial) {
+                setError('Property must be Residential, Commercial, or Industrial. Please check property type selection.');
                 setIsLoading(false);
                 return;
             }
@@ -493,17 +508,28 @@ if (
                 type,
                 isResidential,
                 isCommercial,
-                selectedApi: isResidential ? 'Residential API' : 'Commercial API'
+                isIndustrial,
+                selectedApi: isResidential ? 'Residential API' : 
+                             isCommercial ? 'Commercial API' : 
+                             'Industrial API'
             });
 
-            let result;
+            let result: any;
             
             if (isResidential) {
                 console.log('📤 Calling Residential Property API...');
                 result = await createPropertyWithFiles(formData);
-            } else {
+            } else if (isCommercial) {
                 console.log('📤 Calling Commercial Property API...');
                 result = await createCommercialPropertyWithFiles(formData);
+            } else if (isIndustrial) {
+                console.log('📤 Calling Industrial Property API...');
+                result = await createIndustrialPropertyWithFiles(formData);
+            } else {
+                // This should never happen due to validation above, but TypeScript needs it
+                setError('Unable to determine property category. Please try again.');
+                setIsLoading(false);
+                return;
             }
 
             // Handle upload errors

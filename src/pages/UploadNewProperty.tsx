@@ -1,9 +1,4 @@
-// FIXES APPLIED:
-// 1. Early Bird validation only when earlyBirdEnabled === true for farmlands
-// 2. UDS section hidden for farmlands (plot/farmlands category)
-// 3. Agricultural fields properly mapped from both top-level and specifications
 
-// Key changes are marked with 🔥 FIX comments
 
 import React, { useState } from 'react';
 import { Upload, Eye, Save, Building2 } from 'lucide-react';
@@ -72,6 +67,7 @@ interface PropertyFormData {
     googleMapsLink: string;
     ownershipType: string;
     landOwnershipType: string;
+    currentCrop: string;
 
     images?: File[];
     videos?: File[];
@@ -199,6 +195,7 @@ const UploadNewProperty: React.FC = () => {
         googleMapsLink: '',
         ownershipType: 'freehold',
         landOwnershipType: 'freehold',
+        currentCrop:'',
 
         images: [],
         videos: [],
@@ -269,7 +266,7 @@ const UploadNewProperty: React.FC = () => {
         offerStartDate: '',
         offerEndDate: '',
         earlyBirdDescription: '',
-        TermsandConditions: '' ,
+        TermsandConditions: '',
         earlyBirdPrice: '',
         postEarlyBirdPrice: '',
         guaranteedReturnEnabled: false,

@@ -494,11 +494,22 @@ export const mapFormDataToResidentialApiRequest = (
         pre_launch: formData.preLaunch || false,
 
         // ==================== SYNDICATE CO-INVEST ====================
-        total_investment_amount: toNumber(formData.totalInvestmentAmount),
-        min_investement_per_investor: toNumber(formData.minInvestmentPerInvestor),
-        max_no_of_investors: toInteger(formData.maxNoOfInvestors),
-        lock_in_period: toInteger(formData.lockInPeriod),
-        investment_terms: formData.investmentTerms || undefined,
+        total_investment_amount: toNumber(formData.totalInvestmentAmount) ||
+            toNumber(formData.syndicateTotalAmount),
+ 
+        min_investement_per_investor:
+            toNumber(formData.minInvestmentPerInvestor) ||
+            toNumber(formData.syndicateMinInvestment),
+ 
+        max_no_of_investors:
+            toInteger(formData.maxNoOfInvestors) ||
+            toInteger(formData.syndicateMaxInvestors),
+ 
+        lock_in_period: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
+        investment_terms:
+            formData.investmentTerms ||
+            formData.syndicateInvestmentTerms ||
+            '',
 
         // ==================== UDS DETAILS ====================
         uds_area: toNumber(formData.udsArea),
@@ -512,7 +523,7 @@ export const mapFormDataToResidentialApiRequest = (
         post_early_bird_price: toNumber(formData.postEarlyBirdPrice),
 
         // ==================== GUARANTEED RETURN ====================
-        investment_lock_in_period_years: toInteger(formData.guaranteedReturnLockIn),
+        investment_lock_in_period_years: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
         guaranteed_return_percentage_per_annum: toNumber(formData.guaranteedReturnPercent),
         return_structure: formData.returnStructure || undefined,
         terms_and_conditions: formData.termsConditions || undefined,

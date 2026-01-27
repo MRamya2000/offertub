@@ -58,7 +58,7 @@ const EarlyBirdOffer: React.FC<EarlyBirdOfferProps> = ({
                                 Offer Valid From <span className="text-red-500">*</span>
                             </label>
                             <input
-                                type="text"
+                                type="date"
                                 className={STYLES.input}
                                 placeholder="mm/dd/yyyy"
                                 value={formData.offerStartDate}
@@ -71,7 +71,7 @@ const EarlyBirdOffer: React.FC<EarlyBirdOfferProps> = ({
                                 Offer Valid Until <span className="text-red-500">*</span>
                             </label>
                             <input
-                                type="text"
+                                type="date"
                                 className={STYLES.input}
                                 placeholder="mm/dd/yyyy"
                                 value={formData.offerEndDate}

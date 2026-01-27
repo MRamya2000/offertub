@@ -153,6 +153,7 @@ interface PropertyFormData {
     offerStartDate: string;
     offerEndDate: string;
     earlyBirdDescription: string;
+    TermsandConditions: string;
     earlyBirdPrice: string;
     postEarlyBirdPrice: string;
     guaranteedReturnEnabled: boolean;
@@ -260,6 +261,7 @@ const UploadNewProperty: React.FC = () => {
         offerStartDate: '',
         offerEndDate: '',
         earlyBirdDescription: '',
+        TermsandConditions: '' ,
         earlyBirdPrice: '',
         postEarlyBirdPrice: '',
         guaranteedReturnEnabled: false,
@@ -398,14 +400,14 @@ const UploadNewProperty: React.FC = () => {
         }
     }
     
-    // Row House/Town House validation
-    if (
-        propertyType === 'row house/town house' &&
-        !formData.specifications?.totalUnitsInTownRowHouse
-    ) {
-        setError('Total Units in Town/Row House is required');
-        return false;
-    }
+    // Row House / Town House validation
+if (
+  propertyType === 'row house/town house' &&
+  !formData.specifications?.totalUnitsInTownRowHouse
+) {
+  setError('Total Units in Town/Row House is required');
+  return false;
+}
 
     
     // Independent House validation
@@ -418,13 +420,14 @@ const UploadNewProperty: React.FC = () => {
     }
     
     // Serviced Apartment validation
-    if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apartment') {
-        const totalUnits = formData.specifications?.totalUnitsInProject;
-        if (!totalUnits || parseInt(totalUnits) <= 0) {
-            setError('Total Units in Project is required for serviced apartments');
-            return false;
-        }
+if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apartment') {
+    const unitOnFloor = formData.specifications?.unitOnFloor;
+    if (!unitOnFloor || parseInt(unitOnFloor) <= 0) {
+        setError('Units on Floor is required for serviced apartments');
+        return false;
     }
+    // lease_duration and operator_name are optional
+}
     
     return true;
 };

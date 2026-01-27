@@ -7,7 +7,7 @@ interface PropertyFormData {
     lockInPeriodUnit: string;
     guaranteedReturnPercent: string;
     returnStructure: 'monthly' | 'quarterly' | 'annual' | 'lumpsum';
-    earlyBirdDescription: string;
+    termsConditions: string;
     guaranteeProvider: string;
     guaranteeCertificate: File | null;
 }
@@ -136,13 +136,13 @@ const GuaranteedReturnPlan: React.FC<GuaranteedReturnPlanProps> = ({
                     <div className="grid grid-cols-2 gap-6 mb-6">
                         <div>
                             <label className={STYLES.label}>
-                                Early Bird Description <span className="text-red-500">*</span>
+                                GR Terms & Conditions <span className="text-red-500">*</span>
                             </label>
                             <textarea
                                 className={`${STYLES.input} resize-none`}
                                 placeholder="Describe terms, profit sharing, exit strategy"
-                                value={formData.earlyBirdDescription}
-                                onChange={(e) => onInputChange('earlyBirdDescription', e.target.value)}
+                                value={formData.termsConditions}
+                                onChange={(e) => onInputChange('termsConditions', e.target.value)}
                                 rows={4}
                             />
                         </div>

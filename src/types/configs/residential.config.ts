@@ -463,7 +463,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         options: [
           { value: 'duplex', label: 'Duplex' },
           { value: 'triplex', label: 'Triplex' },
-          {vale:'none', label:'None'}
+          {value:'none', label:'None'}
         ]
       } as FieldConfig,
       COMMON_FIELDS.exclusiveamenities
@@ -593,41 +593,22 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         ]
       } as FieldConfig,
       COMMON_FIELDS.furnishing,
+      // {
+      //   name: 'terraceArea',
+      //   label: 'Terrace Area',
+      //   type: 'number',
+      //   placeholder: 'e.g., 800',
+      //   required: false,
+      //   unit: 'Sq Ft',
+      //   unitOptions: [
+      //     { value: 'Sq Ft', label: 'Sq Ft' },
+      //     { value: 'Sq M', label: 'Sq M' }
+      //   ],
+      //   gridColumn: 'third'
+      // } as FieldConfig,
       {
-        name: 'totalFloorsPerTower',
-        label: 'Total Floors in Building',
-        type: 'number',
-        placeholder: 'e.g., 20',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'unitOnFloor',
-        label: 'Units on Floor',
-        type: 'number',
-        placeholder: 'e.g., 2',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalUnitsInProject',
-        label: 'Total Units in Project',
-        type: 'number',
-        placeholder: 'e.g., 80',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalTowersBlocks',
-        label: 'Total Towers / Blocks',
-        type: 'number',
-        placeholder: 'e.g., 2',
-        required: false,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'terraceArea',
-        label: 'Terrace Area',
+        name: 'privateTerraceArea',
+        label: 'Private Terrace Area',
         type: 'number',
         placeholder: 'e.g., 800',
         required: false,
@@ -761,28 +742,26 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
       } as FieldConfig,
       COMMON_FIELDS.furnishing,
       {
-        name: 'totalFloorsPerTower',
-        label: 'Total Floors in Building',
-        type: 'number',
-        placeholder: 'e.g., 3',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'unitOnFloor',
-        label: 'Units on Floor',
-        type: 'number',
-        placeholder: 'e.g., 1',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
         name: 'totalUnitsInProject',
         label: 'Total Units in Project',
         type: 'number',
         placeholder: 'e.g., 1',
         required: true,
         gridColumn: 'third'
+      } as FieldConfig,
+      {
+        name: 'totalFloorsInUnit',
+        label: 'Total Floors in Unit',
+        type: 'select',
+        required: true,
+        gridColumn: 'third',
+        options: [
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+          { value: '5', label: '5+' }
+        ]
       } as FieldConfig,
       COMMON_FIELDS.exclusiveamenities
     ]
@@ -910,14 +889,7 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         ]
       } as FieldConfig,
       COMMON_FIELDS.furnishing,
-      {
-        name: 'totalFloorsPerTower',
-        label: 'Total Floors in Building',
-        type: 'number',
-        placeholder: 'e.g., 10',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
+    
       {
         name: 'unitOnFloor',
         label: 'Units on Floor',
@@ -926,29 +898,19 @@ export const RESIDENTIAL_CONFIG: CategoryConfig = {
         required: true,
         gridColumn: 'third'
       } as FieldConfig,
-      {
-        name: 'totalUnitsInProject',
-        label: 'Total Units in Project',
-        type: 'number',
-        placeholder: 'e.g., 100',
-        required: true,
-        gridColumn: 'third'
-      } as FieldConfig,
-      {
-        name: 'totalTowersBlocks',
-        label: 'Total Towers / Blocks',
-        type: 'number',
-        placeholder: 'e.g., 2',
-        required: false,
-        gridColumn: 'third'
-      } as FieldConfig,
+      
       {
         name: 'leaseDuration',
         label: 'Lease Duration',
         type: 'text',
         placeholder: 'e.g., 12 months, 24 months',
         required: false,
-        gridColumn: 'third'
+        gridColumn: 'third',
+        unit:'months',
+        unitOptions:[
+          {value:'months', label:'Months'},
+          {value:'years', label:'Years'}
+        ]
       } as FieldConfig,
       {
         name: 'operatorName',

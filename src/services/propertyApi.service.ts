@@ -50,7 +50,7 @@ interface ResidentialPropertyRequest {
     no_of_bathrooms?: number;
     no_of_balconies?: number;
     furnishing_status: string;
-    
+
     // Building Details
     total_floors_in_building?: number;
     unit_on_floor?: number;
@@ -58,15 +58,15 @@ interface ResidentialPropertyRequest {
     total_towers_or_blocks?: number;
     total_floors_in_unit?: number;
     exclusive_amenities: string;
-    
+
     // Row House/Town House specific
     total_units_in_town_row_house?: number;
-    
+
     // Penthouse specific
     terrace_area?: number;
     private_terrace_area?: number;
     duplex_triplex?: string;
-    
+
     // Serviced Apartment specific
     lease_duration?: string;
     operator_name?: string;
@@ -138,18 +138,18 @@ const formatDate = (dateString: string | undefined): string | undefined => {
     if (!dateString || dateString.trim() === '') {
         return undefined;
     }
-    
+
     // Already in YYYY-MM-DD format
     if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
         return dateString;
     }
-    
+
     // DD-MM-YYYY format
     if (/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
         const [day, month, year] = dateString.split('-');
         return `${year}-${month}-${day}`;
     }
-    
+
     // Try parsing as date
     try {
         const date = new Date(dateString);
@@ -162,7 +162,7 @@ const formatDate = (dateString: string | undefined): string | undefined => {
     } catch (e) {
         console.warn('Could not parse date:', dateString);
     }
-    
+
     return undefined;
 };
 
@@ -176,19 +176,19 @@ const getAuthToken = (): string | null => {
         'auth_token',
         'bearer_token'
     ];
-    
+
     // Check localStorage
     for (const key of possibleKeys) {
         const token = localStorage.getItem(key);
         if (token) return token;
     }
-    
+
     // Check sessionStorage
     for (const key of possibleKeys) {
         const token = sessionStorage.getItem(key);
         if (token) return token;
     }
-    
+
     // Check user object
     try {
         const userStr = localStorage.getItem('user') || sessionStorage.getItem('user');
@@ -201,7 +201,7 @@ const getAuthToken = (): string | null => {
     } catch (e) {
         // Ignore parsing errors
     }
-    
+
     return null;
 };
 
@@ -226,43 +226,43 @@ const toInteger = (value: any): number | undefined => {
 const normalizePropertyType = (category: string, type: string): { propertyType: string; isSupported: boolean } => {
     const cat = category?.toLowerCase()?.trim() || '';
     const typ = type?.toLowerCase()?.trim() || '';
-    
+
     // Property type mapping - maps frontend values to backend expected values
     const typeMap: { [key: string]: string } = {
         // Apartment variants
         'apartment/flat': 'apartment/flat',
         'apartment': 'apartment/flat',
         'flat': 'apartment/flat',
-        
+
         // Villa
         'villa': 'villa',
-        
+
         // Studio Apartment (backend uses lowercase)
         'studio apartment': 'studio apartment',
         'studio': 'studio apartment',
-        
+
         // Serviced Apartment (backend uses lowercase)
         'serviced apartment': 'serviced apartment',
-        
+
         // Penthouse variants (backend expects 'penthouse/studio apartment')
         'penthouse': 'penthouse/studio apartment',
         'penthouse/studio apartment': 'penthouse/studio apartment',
         'penthouse studio apartment': 'penthouse/studio apartment',
-        
+
         // Row House/Town House variants
         'row house/town house': 'row house/town house',
         'row house': 'row house/town house',
         'town house': 'row house/town house',
         'townhouse': 'row house/town house',
-        
+
         // Independent House (backend uses lowercase)
         'independent house': 'independent house',
         'independent_house': 'independent house'
     };
-    
+
     // Check category first, then type
     const mappedType = typeMap[cat] || typeMap[typ] || typ || cat;
-    
+
     // Update supported types list to match backend exactly
     const backendSupportedTypes = [
         'apartment/flat',
@@ -273,13 +273,13 @@ const normalizePropertyType = (category: string, type: string): { propertyType: 
         'row house/town house',
         'independent house'
     ];
-    
+
     const isSupported = backendSupportedTypes.includes(mappedType);
-    
+
     if (!isSupported) {
-        console.warn('⚠️ Unsupported property type:', { 
-            category: cat, 
-            type: typ, 
+        console.warn('⚠️ Unsupported property type:', {
+            category: cat,
+            type: typ,
             mappedType,
             backendExpects: backendSupportedTypes
         });
@@ -288,13 +288,13 @@ const normalizePropertyType = (category: string, type: string): { propertyType: 
             isSupported: false
         };
     }
-    
+
     console.log('✅ Property type mapped:', {
         input_category: cat,
         input_type: typ,
         mapped_to: mappedType
     });
-    
+
     return {
         propertyType: mappedType,
         isSupported: true
@@ -311,14 +311,14 @@ export const mapFormDataToResidentialApiRequest = (
         formData.propertyCategory,
         formData.propertyType
     );
-    
+
     console.log('🏠 Property Type Mapping:', {
         input_category: formData.propertyCategory,
         input_type: formData.propertyType,
         normalized_type: propertyType,
         is_supported: isSupported
     });
-    
+
     // Extract filenames from File objects
     const image_filenames = formData.images?.map((file: File) => file.name) || [];
     const video_filenames = formData.videos?.map((file: File) => file.name) || [];
@@ -326,16 +326,16 @@ export const mapFormDataToResidentialApiRequest = (
     const legal_document_filenames = formData.legalDocuments?.map((file: File) => file.name) || [];
     const uds_document_filenames = formData.udsDocuments?.map((file: File) => file.name) || [];
     const guarantee_certificate_key = formData.guaranteeCertificate?.name;
-    
+
     // Get critical fields - handle both camelCase and form field names
-    const furnishingStatus = formData.specifications?.furnishingStatus?.trim() || 
-                            formData.specifications?.furnishing?.trim() ||
-                            'unfurnished';
-    
-    const exclusiveAmenities = formData.specifications?.exclusiveAmenities?.trim() || 
-                              formData.specifications?.exclusiveamenities?.trim() ||
-                              'None';
-    
+    const furnishingStatus = formData.specifications?.furnishingStatus?.trim() ||
+        formData.specifications?.furnishing?.trim() ||
+        'unfurnished';
+
+    const exclusiveAmenities = formData.specifications?.exclusiveAmenities?.trim() ||
+        formData.specifications?.exclusiveamenities?.trim() ||
+        'None';
+
     // ==================== ROW HOUSE/TOWN HOUSE (PRE-CALCULATION) ====================
     let totalUnitsInTownRowHouse: number | undefined = undefined;
 
@@ -371,48 +371,48 @@ export const mapFormDataToResidentialApiRequest = (
 
         // ==================== AREA & PRICE ====================
         total_land_area: toNumber(
-            formData.totalLandArea || 
+            formData.totalLandArea ||
             formData.specifications?.totalLandArea
         ),
         total_super_built_up_area: toNumber(
-            formData.specifications?.totalSuperBuiltUpArea || 
+            formData.specifications?.totalSuperBuiltUpArea ||
             formData.specifications?.superBuiltUpArea
         ),
         total_built_up_area: toNumber(
-            formData.specifications?.totalBuiltUpArea || 
+            formData.specifications?.totalBuiltUpArea ||
             formData.specifications?.builtUpArea
         ),
         total_carpet_area: toNumber(
-            formData.specifications?.totalCarpetArea || 
+            formData.specifications?.totalCarpetArea ||
             formData.specifications?.carpetArea
         ),
         total_price: toNumber(formData.specifications?.totalPrice || formData.totalPrice) || 0,
-        sqft_calc_type: formData.sqftCalcType || 
-                        formData.specifications?.priceCalculation || 
-                        'total_super_built_up_area',
+        sqft_calc_type: formData.sqftCalcType ||
+            formData.specifications?.priceCalculation ||
+            'total_super_built_up_area',
 
         // ==================== PROPERTY CONFIGURATION ====================
-        configuration_type: formData.specifications?.configurationType || 
-                           formData.specifications?.typeOfApartment || 
-                           formData.specifications?.apartmentType || 
-                           undefined,
+        configuration_type: formData.specifications?.configurationType ||
+            formData.specifications?.typeOfApartment ||
+            formData.specifications?.apartmentType ||
+            undefined,
         no_of_bedrooms: toInteger(
-            formData.specifications?.numberOfBedrooms || 
+            formData.specifications?.numberOfBedrooms ||
             formData.specifications?.bedrooms
         ),
         no_of_bathrooms: toInteger(
-            formData.specifications?.numberOfBathrooms || 
+            formData.specifications?.numberOfBathrooms ||
             formData.specifications?.bathrooms
         ),
         no_of_balconies: toInteger(
-            formData.specifications?.numberOfBalconies || 
+            formData.specifications?.numberOfBalconies ||
             formData.specifications?.balconies
         ),
         furnishing_status: furnishingStatus,
-        
+
         // ==================== BUILDING DETAILS ====================
         total_floors_in_building: toInteger(
-            formData.totalFloors || 
+            formData.totalFloors ||
             formData.specifications?.totalFloorsPerTower ||
             formData.specifications?.totalFloorsInBuilding ||
             formData.specifications?.totalFloors
@@ -422,7 +422,7 @@ export const mapFormDataToResidentialApiRequest = (
             formData.specifications?.unitsOnFloor
         ),
         total_units_in_project: toInteger(
-            formData.totalUnits || 
+            formData.totalUnits ||
             formData.specifications?.totalUnitsInProject ||
             formData.specifications?.totalUnits ||
             formData.specifications?.numberOfUnits ||
@@ -430,7 +430,7 @@ export const mapFormDataToResidentialApiRequest = (
             formData.specifications?.totalUnitsInTownRowHouse
         ),
         total_towers_or_blocks: toInteger(
-            formData.totalTowers || 
+            formData.totalTowers ||
             formData.specifications?.totalTowersBlocks ||
             formData.specifications?.totalTowersOrBlocks ||
             formData.specifications?.totalTowers ||
@@ -443,21 +443,21 @@ export const mapFormDataToResidentialApiRequest = (
             formData.specifications?.totalFloors
         ),
         exclusive_amenities: exclusiveAmenities,
-        
+
         // ==================== ROW HOUSE/TOWN HOUSE ====================
         ...(totalUnitsInTownRowHouse !== undefined && {
             total_units_in_town_row_house: totalUnitsInTownRowHouse
         }),
-        
+
         // ==================== PENTHOUSE & ROW HOUSE ====================
         terrace_area: toNumber(
-            formData.specifications?.terraceArea || 
+            formData.specifications?.terraceArea ||
             formData.specifications?.terrace_area
         ),
         private_terrace_area: toNumber(formData.specifications?.privateTerraceArea),
         duplex_triplex: (() => {
-            const value = formData.specifications?.duplexTriplex || 
-                          formData.specifications?.duplex_triplex;
+            const value = formData.specifications?.duplexTriplex ||
+                formData.specifications?.duplex_triplex;
 
             // Return null if empty or "none"
             if (!value || value.toLowerCase() === 'none') {
@@ -473,18 +473,18 @@ export const mapFormDataToResidentialApiRequest = (
             // Fallback: null
             return null;
         })(),
-        
+
         // ==================== SERVICED APARTMENT ====================
         lease_duration: formData.specifications?.leaseDuration || undefined,
         operator_name: formData.specifications?.operatorName || undefined,
 
         // ==================== CONSTRUCTION STATUS ====================
-        construction_status: formData.constructionStatus || 
-                            formData.specifications?.constructionStatus || 
-                            '',
+        construction_status: formData.constructionStatus ||
+            formData.specifications?.constructionStatus ||
+            '',
         launch_date: formatDate(formData.launchDate || formData.specifications?.launchDate),
         possession_date: formatDate(
-            formData.possessionDate || 
+            formData.possessionDate ||
             formData.specifications?.possessionDate
         ),
 
@@ -494,11 +494,24 @@ export const mapFormDataToResidentialApiRequest = (
         pre_launch: formData.preLaunch || false,
 
         // ==================== SYNDICATE CO-INVEST ====================
-        total_investment_amount: toNumber(formData.totalInvestmentAmount),
-        min_investement_per_investor: toNumber(formData.minInvestmentPerInvestor),
-        max_no_of_investors: toInteger(formData.maxNoOfInvestors),
-        lock_in_period: toInteger(formData.lockInPeriod),
-        investment_terms: formData.investmentTerms || undefined,
+        total_investment_amount:
+            toNumber(formData.totalInvestmentAmount) ||
+            toNumber(formData.syndicateTotalAmount),
+
+        min_investement_per_investor:
+            toNumber(formData.minInvestmentPerInvestor) ||
+            toNumber(formData.syndicateMinInvestment),
+
+        max_no_of_investors:
+            toInteger(formData.maxNoOfInvestors) ||
+            toInteger(formData.syndicateMaxInvestors),
+
+        lock_in_period: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
+        investment_terms:
+            formData.investmentTerms ||
+            formData.syndicateInvestmentTerms ||
+            '',
+
 
         // ==================== UDS DETAILS ====================
         uds_area: toNumber(formData.udsArea),
@@ -531,12 +544,12 @@ export const mapFormDataToResidentialApiRequest = (
     const cleanedData: any = {};
     Object.keys(apiData).forEach(key => {
         const value = apiData[key as keyof ResidentialPropertyRequest];
-        
+
         if (value !== undefined && value !== null && value !== '') {
             cleanedData[key] = value;
         }
     });
-    
+
     // Ensure required defaults are present
     if (!cleanedData.furnishing_status) {
         cleanedData.furnishing_status = 'unfurnished';
@@ -544,10 +557,10 @@ export const mapFormDataToResidentialApiRequest = (
     if (!cleanedData.exclusive_amenities) {
         cleanedData.exclusive_amenities = 'None';
     }
-    
+
     // Property-type specific intelligent defaults
     const propType = cleanedData.property_type?.toLowerCase() || '';
-    
+
     // ==================== APARTMENT/FLAT DEFAULTS ====================
     // total_units_in_project → ONLY for apartment/flat (NOT penthouse, NOT serviced)
     if (
@@ -556,7 +569,7 @@ export const mapFormDataToResidentialApiRequest = (
     ) {
         cleanedData.total_units_in_project = 1;
     }
-    
+
     // ==================== SERVICED APARTMENT DEFAULTS ====================
     if (propType === 'serviced apartment') {
         // Serviced apartments DON'T use total_units_in_project
@@ -565,10 +578,10 @@ export const mapFormDataToResidentialApiRequest = (
         delete cleanedData.total_floors_in_unit;
         delete cleanedData.total_floors_in_building;
         delete cleanedData.total_towers_or_blocks;
-        
+
         console.log('🏨 Serviced Apartment sanitized - using unit_on_floor only');
     }
-    
+
     // ==================== VILLA DEFAULTS ====================
     // total_floors_in_unit → ONLY for villa
     if (
@@ -577,7 +590,7 @@ export const mapFormDataToResidentialApiRequest = (
     ) {
         cleanedData.total_floors_in_unit = 1;
     }
-    
+
     // ==================== INDEPENDENT HOUSE DEFAULTS ====================
     // Independent house uses villa fields
     if (propType === 'independent house') {
@@ -591,10 +604,10 @@ export const mapFormDataToResidentialApiRequest = (
         delete cleanedData.total_floors_in_building;  // ❌ NOT ALLOWED
         delete cleanedData.unit_on_floor;
         delete cleanedData.total_towers_or_blocks;
-        
+
         console.log('🏡 Independent House sanitized - using villa fields (total_floors_in_unit)');
     }
-    
+
     // ==================== STRICT PENTHOUSE SANITIZER ====================
     if (propType.includes('penthouse') || propType.includes('studio')) {
         // Penthouse does NOT use these fields
@@ -603,10 +616,10 @@ export const mapFormDataToResidentialApiRequest = (
         delete cleanedData.total_floors_in_building;
         delete cleanedData.unit_on_floor;
         delete cleanedData.total_towers_or_blocks;
-        
+
         console.log('🏢 Penthouse sanitized - removed building-specific fields');
     }
-    
+
     // ==================== STRICT ROW HOUSE SANITIZER ====================
     if (propType.includes('row house') || propType.includes('town house')) {
         delete cleanedData.total_units_in_project;
@@ -622,10 +635,10 @@ export const mapFormDataToResidentialApiRequest = (
         ) {
             delete cleanedData.duplex_triplex;
         }
-        
+
         console.log('🏘️ Row House sanitized - using total_units_in_town_row_house');
     }
-    
+
     return cleanedData as ResidentialPropertyRequest;
 };
 
@@ -636,14 +649,14 @@ export const createResidentialProperty = async (
 ): Promise<ResidentialPropertyResponse> => {
     try {
         const token = getAuthToken();
-        
+
         if (!token) {
             throw new Error('Authentication token not found. Please login first.');
         }
-        
-        const tokenType = localStorage.getItem('token_type') || 
-                         sessionStorage.getItem('token_type') || 
-                         'Bearer';
+
+        const tokenType = localStorage.getItem('token_type') ||
+            sessionStorage.getItem('token_type') ||
+            'Bearer';
 
         const response = await axios.post<ResidentialPropertyResponse>(
             `${API_BASE_URL}/residential/upload-property/`,
@@ -655,18 +668,18 @@ export const createResidentialProperty = async (
                 }
             }
         );
-        
+
         return response.data;
     } catch (error: any) {
         if (error.response) {
             let errorMessage = 'Failed to create property';
-            
+
             if (error.response.data) {
                 if (typeof error.response.data === 'string') {
                     errorMessage = error.response.data;
                 } else if (error.response.data.error) {
                     errorMessage = error.response.data.error;
-                    
+
                     if (error.response.data.missing_fields) {
                         errorMessage += `\nMissing fields: ${error.response.data.missing_fields.join(', ')}`;
                     }
@@ -687,16 +700,16 @@ export const createResidentialProperty = async (
                     errorMessage = JSON.stringify(error.response.data);
                 }
             }
-            
+
             if (error.response.status === 401 || error.response.data?.code === 'token_not_valid') {
                 localStorage.removeItem('access_token');
                 localStorage.removeItem('refresh_token');
                 sessionStorage.removeItem('access_token');
                 sessionStorage.removeItem('refresh_token');
-                
+
                 throw new Error('Your session has expired. Please login again.');
             }
-            
+
             throw new Error(errorMessage);
         } else if (error.request) {
             throw new Error('No response from server. Please check your connection.');
@@ -738,7 +751,7 @@ export const createPropertyWithFiles = async (
 }> => {
     // Step 1: Create property and get presigned URLs
     const apiData = mapFormDataToResidentialApiRequest(formData);
-    
+
     // ==================== DEBUG LOGGING ====================
     console.log('='.repeat(80));
     console.log('🏠 RESIDENTIAL PROPERTY API REQUEST');
@@ -775,7 +788,7 @@ export const createPropertyWithFiles = async (
     console.log('📦 Complete API Payload:');
     console.log(JSON.stringify(apiData, null, 2));
     console.log('='.repeat(80));
-    
+
     const propertyResponse = await createResidentialProperty(apiData);
 
     const uploadErrors: string[] = [];
@@ -785,11 +798,11 @@ export const createPropertyWithFiles = async (
 
     // Count total files to upload
     totalFiles = (formData.images?.length || 0) +
-                 (formData.videos?.length || 0) +
-                 (formData.floorPlans?.length || 0) +
-                 (formData.legalDocuments?.length || 0) +
-                 (formData.udsDocuments?.length || 0) +
-                 (formData.guaranteeCertificate ? 1 : 0);
+        (formData.videos?.length || 0) +
+        (formData.floorPlans?.length || 0) +
+        (formData.legalDocuments?.length || 0) +
+        (formData.udsDocuments?.length || 0) +
+        (formData.guaranteeCertificate ? 1 : 0);
 
     // Step 2: Upload files to their respective presigned URLs
     try {

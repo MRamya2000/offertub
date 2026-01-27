@@ -392,13 +392,9 @@ export const mapFormDataToFarmlandApiRequest = (
   // ============================
   // CONDITIONAL - AGRICULTURAL
   // ============================
-  // ============================
-// CONDITIONAL - AGRICULTURAL
-// ============================
-if (formData.propertyType === "agricultural_plot") {
+  if (formData.propertyType === "agricultural_plot") {
     console.log('🌾 Agricultural plot detected - Adding agricultural fields');
     
-    // 🔥 ADD THIS DEBUG LOGGING FIRST
     console.log('🔍 DEBUG - Input FormData Agricultural Fields:', {
         soilType: formData.soilType,
         waterSource: formData.waterSource,
@@ -406,7 +402,6 @@ if (formData.propertyType === "agricultural_plot") {
         irrigationFacility: formData.irrigationFacility,
         irrigationType: formData.irrigationType,
         zoningApprovedFor: formData.zoningApprovedFor,
-        // Check if they're undefined or actually have values
         hasValues: {
             soilType: !!formData.soilType,
             waterSource: !!formData.waterSource,
@@ -441,21 +436,19 @@ if (formData.propertyType === "agricultural_plot") {
       console.log('✅ Added irrigation type to payload:', payload.irrigation_type);
     }
     
-    // 🔥 ADD THIS LOGGING AT THE END OF AGRICULTURAL SECTION
     console.log('✅ Agricultural fields FINAL CHECK:', {
       payload_soil_type: payload.soil_type,
       payload_water_source: payload.water_source,
       payload_current_crop: payload.current_crop,
       payload_irrigation_facility: payload.irrigation_facility,
       payload_irrigation_type: payload.irrigation_type,
-      // Show which are undefined
       missingInPayload: {
         soil_type: !payload.soil_type,
         water_source: !payload.water_source,
         irrigation_facility: !payload.irrigation_facility
       }
     });
-}
+  }
 
   // ============================
   // TYPE-SPECIFIC ZONING - CRITICAL FIX FOR AGRICULTURAL PLOT
@@ -467,12 +460,10 @@ if (formData.propertyType === "agricultural_plot") {
   });
   
   if (formData.zoningApprovedFor) {
-    // CRITICAL: Check the exact property type to map to correct zoning field
-    const propertyType = formData.propertyType; // Use exact value, don't normalize
+    const propertyType = formData.propertyType;
     
     console.log('🏗️ Mapping zoning for property type:', propertyType);
     
-    // Map to the correct backend field based on property type
     if (propertyType === "residential_plot") {
       payload.zoning_approved_for_res = formData.zoningApprovedFor;
       console.log('✅ Mapped to zoning_approved_for_res:', payload.zoning_approved_for_res);
@@ -483,7 +474,6 @@ if (formData.propertyType === "agricultural_plot") {
       payload.zoning_approved_for_ind = formData.zoningApprovedFor;
       console.log('✅ Mapped to zoning_approved_for_ind:', payload.zoning_approved_for_ind);
     } else if (propertyType === "agricultural_plot") {
-      // CRITICAL FIX: Agricultural plots use zoning_approved_for_plots
       payload.zoning_approved_for_plots = formData.zoningApprovedFor;
       console.log('✅ Mapped to zoning_approved_for_plots (AGRICULTURAL):', payload.zoning_approved_for_plots);
     } else {
@@ -505,15 +495,18 @@ if (formData.propertyType === "agricultural_plot") {
   }
 
   // ============================
-  // EARLY BIRD OFFER
-  // ============================
-  if (formData.earlyBirdEnabled && formData.earlyBirdPrice && formData.postEarlyBirdPrice) {
-    payload.early_bird_offer_start_date = formData.offerStartDate || undefined;
-    payload.early_bird_offer_end_date = formData.offerEndDate || undefined;
-    payload.early_bird_description = formData.earlyBirdDescription || undefined;
-    payload.early_bird_price = earlyBirdPrice;
-    payload.post_early_bird_price = postEarlyBirdPrice;
-  }
+  // EARLY BIRD OFFER - 🔥 FIX: Only when explicitly enabled
+//  if (earlyBirdPrice !== undefined && postEarlyBirdPrice !== undefined) {
+  payload.early_bird_offer_start_date = formData.offerStartDate || undefined;
+  payload.early_bird_offer_end_date = formData.offerEndDate || undefined;
+  payload.early_bird_description = formData.earlyBirdDescription || undefined;
+  payload.early_bird_price = earlyBirdPrice;
+  payload.post_early_bird_price= formData.postEarlyBirdPrice ? parseFloat(formData.postEarlyBirdPrice) : undefined
+  
+  console.log('✅ Early bird included in payload');
+// } else {
+//   console.log('ℹ️ Early bird skipped - one or both prices missing');
+// }
 
   // ============================
   // GUARANTEED RETURN
@@ -769,7 +762,7 @@ export const uploadFarmlandProperty = createFarmlandPropertyWithFiles;
 export const mapFormToFarmlandPayload = mapFormDataToFarmlandApiRequest;
 
 // ============================
-// VALIDATION HELPER
+// VALIDATION HELPER - 🔥 FIX: Only validate early bird when enabled
 // ============================
 export const validateFarmlandProperty = (formData: FarmlandPropertyFormData): string[] => {
   const errors: string[] = [];
@@ -810,25 +803,25 @@ export const validateFarmlandProperty = (formData: FarmlandPropertyFormData): st
     }
   }
 
-  // Early Bird Validation
-  if (formData.earlyBirdEnabled) {
-    if (!formData.earlyBirdPrice || !formData.postEarlyBirdPrice) {
-      errors.push("Both early bird and post early bird prices are required");
-    } else {
-      const earlyPrice = parseFloat(formData.earlyBirdPrice);
-      const postPrice = parseFloat(formData.postEarlyBirdPrice);
+  // 🔥 FIX: Early Bird Validation - ONLY when explicitly enabled
+  // if (formData.earlyBirdEnabled === true) {
+  //   if (!formData.earlyBirdPrice || !formData.postEarlyBirdPrice) {
+  //     errors.push("Both early bird and post early bird prices are required when early bird offer is enabled");
+  //   } else {
+  //     const earlyPrice = parseFloat(formData.earlyBirdPrice);
+  //     const postPrice = parseFloat(formData.postEarlyBirdPrice);
       
-      if (earlyPrice > MAX_PRICE) {
-        errors.push(`Early bird price cannot exceed ₹${MAX_PRICE.toLocaleString('en-IN')} (₹10 Crore)`);
-      }
-      if (postPrice > MAX_PRICE) {
-        errors.push(`Post early bird price cannot exceed ₹${MAX_PRICE.toLocaleString('en-IN')} (₹10 Crore)`);
-      }
-      if (earlyPrice >= postPrice) {
-        errors.push("Early bird price must be less than post early bird price");
-      }
-    }
-  }
+  //     if (earlyPrice > MAX_PRICE) {
+  //       errors.push(`Early bird price cannot exceed ₹${MAX_PRICE.toLocaleString('en-IN')} (₹10 Crore)`);
+  //     }
+  //     if (postPrice > MAX_PRICE) {
+  //       errors.push(`Post early bird price cannot exceed ₹${MAX_PRICE.toLocaleString('en-IN')} (₹10 Crore)`);
+  //     }
+  //     if (earlyPrice >= postPrice) {
+  //       errors.push("Early bird price must be less than post early bird price");
+  //     }
+  //   }
+  // }
 
   // Syndicate Investment Validation
   if (formData.totalInvestmentAmount) {

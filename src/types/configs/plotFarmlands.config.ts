@@ -20,7 +20,7 @@ const PLOT_FARMLANDS_BASE_FIELDS: FieldConfig[] = [
     name: 'totalLandArea',
     label: 'Total Land Area',
     type: 'number',
-    placeholder: 'e.g., 20',
+    placeholder: 'e.g., 2000',
     required: true,
     unit: 'Sq Ft',
     unitOptions: [
@@ -34,11 +34,11 @@ const PLOT_FARMLANDS_BASE_FIELDS: FieldConfig[] = [
     name: 'lengthOfPlot',
     label: 'Length of Plot',
     type: 'number',
-    placeholder: 'e.g., 20',
+    placeholder: 'e.g., 40',
     required: false,
-    unit: 'Sq Ft',
+    unit: 'Feet',
     unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Feet', label: 'Feet' },
       { value: 'Meters', label: 'Meters' }
     ],
     gridColumn: 'third'
@@ -47,11 +47,11 @@ const PLOT_FARMLANDS_BASE_FIELDS: FieldConfig[] = [
     name: 'breadthOfPlot',
     label: 'Breadth of Plot',
     type: 'number',
-    placeholder: 'e.g., 20',
+    placeholder: 'e.g., 50',
     required: false,
-    unit: 'Sq Ft',
+    unit: 'Feet',
     unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Feet', label: 'Feet' },
       { value: 'Meters', label: 'Meters' }
     ],
     gridColumn: 'third'
@@ -60,24 +60,27 @@ const PLOT_FARMLANDS_BASE_FIELDS: FieldConfig[] = [
     name: 'widthOfFacingRoad',
     label: 'Width of Facing Road',
     type: 'number',
-    placeholder: 'e.g., 20',
+    placeholder: 'e.g., 30',
     required: false,
-    unit: 'Sq Ft',
+    unit: 'Feet',
     unitOptions: [
-      { value: 'Sq Ft', label: 'Sq Ft' },
+      { value: 'Feet', label: 'Feet' },
       { value: 'Meters', label: 'Meters' }
     ],
     gridColumn: 'third'
   } as FieldConfig,
+  
   {
     name: 'plotSizeRange',
     label: 'Plot Size Range',
     type: 'select',
-    required: false,
+    required: true,
     gridColumn: 'third',
     options: [
-      { value: 'minimum', label: 'Minimum' },
-      { value: 'maximum', label: 'Maximum' }
+      { value: '0-500 sq ft', label: '0-500 sq ft' },
+      { value: '500-1000 sq ft', label: '500-1000 sq ft' },
+      { value: '1000-2000 sq ft', label: '1000-2000 sq ft' },
+      { value: '2000+ sq ft', label: '2000+ sq ft' }
     ]
   } as FieldConfig,
   {
@@ -87,10 +90,10 @@ const PLOT_FARMLANDS_BASE_FIELDS: FieldConfig[] = [
     required: false,
     gridColumn: 'third',
     options: [
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4', label: '4' }
+      { value: '1', label: '1 Side' },
+      { value: '2', label: '2 Sides' },
+      { value: '3', label: '3 Sides' },
+      { value: '4', label: '4 Sides (All Open)' }
     ]
   } as FieldConfig,
   {
@@ -127,9 +130,10 @@ const CONSTRUCTION_CONDITIONAL_FIELDS: FieldConfig[] = [
     name: 'constructionDetails',
     label: 'Construction Details',
     type: 'textarea',
-    placeholder: 'Describe existing construction',
+    placeholder: 'Describe the existing construction (e.g., foundation laid, walls built, etc.)',
     required: false,
-    gridColumn: 'full'
+    gridColumn: 'full',
+    helperText: 'Required when construction is done'
   } as FieldConfig,
   {
     name: 'propertyFacing',
@@ -146,7 +150,8 @@ const CONSTRUCTION_CONDITIONAL_FIELDS: FieldConfig[] = [
       { value: 'north-west', label: 'North-West' },
       { value: 'south-east', label: 'South-East' },
       { value: 'south-west', label: 'South-West' }
-    ]
+    ],
+    helperText: 'Required when construction is done'
   } as FieldConfig
 ];
 
@@ -238,7 +243,7 @@ const AGRICULTURAL_LAND_BASE_FIELDS: FieldConfig[] = [
       { value: 'borewell', label: 'Borewell' },
       { value: 'river', label: 'River' },
       { value: 'pond', label: 'Pond' },
-      { value: 'municipal', label: 'Municipal' },
+      { value: 'municipal', label: 'Municipal Supply' },
       { value: 'none', label: 'None' }
     ]
   } as FieldConfig,
@@ -246,7 +251,7 @@ const AGRICULTURAL_LAND_BASE_FIELDS: FieldConfig[] = [
     name: 'currentCrop',
     label: 'Current Crop (if any)',
     type: 'text',
-    placeholder: 'Enter',
+    placeholder: 'e.g., Rice, Wheat, Vegetables',
     required: false,
     gridColumn: 'third'
   } as FieldConfig,
@@ -274,11 +279,12 @@ const AGRICULTURAL_IRRIGATION_CONDITIONAL_FIELDS: FieldConfig[] = [
     required: false,
     gridColumn: 'third',
     options: [
-      { value: 'drip', label: 'Drip' },
+      { value: 'drip', label: 'Drip Irrigation' },
       { value: 'sprinkler', label: 'Sprinkler' },
-      { value: 'flood', label: 'Flood' },
-      { value: 'mixed', label: 'Mixed' }
-    ]
+      { value: 'flood', label: 'Flood Irrigation' },
+      { value: 'mixed', label: 'Mixed Systems' }
+    ],
+    helperText: 'Required when irrigation facility is available'
   } as FieldConfig
 ];
 

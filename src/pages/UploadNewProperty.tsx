@@ -10,13 +10,17 @@ import EarlyBirdOffer from '../components/Uploadnewpropertytabs/Earlybirdofferst
 import GuaranteedReturnPlan from '../components/Uploadnewpropertytabs/Guaranteedreturnplan';
 import PropertyPlacementOptions from '../components/Uploadnewpropertytabs/propertyplacementoptions';
 
-import { 
+import {
     createPropertyWithFiles,
 } from '../services/propertyApi.service';
-import { 
+import {
     createCommercialPropertyWithFiles,
 } from '../services/commercialPropertyApi.service';
-import { 
+import {
+    createFarmlandsPropertyWithFiles,
+} from '../services/farmlandsPropertyApi.service';
+
+import {
     createIndustrialPropertyWithFiles,
 } from '../services/industrialPropertyApi.service';
 
@@ -63,10 +67,8 @@ interface PropertyFormData {
     googleMapsLink: string;
     ownershipType: string;
     landOwnershipType: string;
+    currentCrop: string;
 
-    
-    
-    
     images?: File[];
     videos?: File[];
     floorPlans?: File[];
@@ -74,7 +76,7 @@ interface PropertyFormData {
     udsDocuments?: File[];
     guaranteeCertificate: File | null;
     mainImageFile: File | null;
-    
+
     totalLandArea: string;
     totalTowers: string;
     totalFloors: string;
@@ -107,6 +109,7 @@ interface PropertyFormData {
     cornerSignalProximity: string;
     boreDepthYield: string;
     irrigationSetup: string;
+    irrigationType: string;
     fencingStatus: string;
     cropSuitability: string;
     agriApprovalsStatus: string;
@@ -116,12 +119,12 @@ interface PropertyFormData {
     pollutionControlStage: string;
     internalRoadWidth: string;
     sqftCalcType: string;
-    
+
     udsShare: boolean;
     udsArea: string;
     udsAreaUnit: string;
     udsPercentage: string;
-    
+
     specifications: {
         [key: string]: any;
         apartmentType?: string;
@@ -142,7 +145,7 @@ interface PropertyFormData {
         terraceArea?: string;
         duplexTriplex?: string;
     };
-    
+
     generalSearch: boolean;
     preLaunch: boolean;
     otExclusive: boolean;
@@ -168,7 +171,7 @@ interface PropertyFormData {
 
 const UploadNewProperty: React.FC = () => {
     const navigate = useNavigate();
-    
+
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -192,7 +195,8 @@ const UploadNewProperty: React.FC = () => {
         googleMapsLink: '',
         ownershipType: 'freehold',
         landOwnershipType: 'freehold',
-        
+        currentCrop: '',
+
         images: [],
         videos: [],
         floorPlans: [],
@@ -200,7 +204,7 @@ const UploadNewProperty: React.FC = () => {
         udsDocuments: [],
         guaranteeCertificate: null,
         mainImageFile: null,
-        
+
         totalLandArea: '',
         totalTowers: '',
         totalFloors: '',
@@ -232,6 +236,7 @@ const UploadNewProperty: React.FC = () => {
         cornerSignalProximity: '',
         boreDepthYield: '',
         irrigationSetup: '',
+        irrigationType: '',
         fencingStatus: '',
         cropSuitability: '',
         agriApprovalsStatus: '',
@@ -241,12 +246,12 @@ const UploadNewProperty: React.FC = () => {
         pollutionControlStage: '',
         internalRoadWidth: '',
         sqftCalcType: 'total_super_built_up_area',
-        
+
         udsShare: false,
         udsArea: '',
         udsAreaUnit: 'Sq Ft',
         udsPercentage: '',
-        
+
         specifications: {
             furnishingStatus: 'unfurnished',
             exclusiveAmenities: 'None',
@@ -261,14 +266,14 @@ const UploadNewProperty: React.FC = () => {
         offerStartDate: '',
         offerEndDate: '',
         earlyBirdDescription: '',
-        TermsandConditions: '' ,
+        TermsandConditions: '',
         earlyBirdPrice: '',
         postEarlyBirdPrice: '',
         guaranteedReturnEnabled: false,
         lockInPeriod: '',
         lockInPeriodUnit: 'Years',
         guaranteedReturnPercent: '',
-        returnStructure: 'annual',
+        returnStructure: 'lumpsum',
         termsConditions: '',
         guaranteeProvider: '',
         configurations: []
@@ -316,121 +321,134 @@ const UploadNewProperty: React.FC = () => {
     };
 
     const validateForm = (): boolean => {
-    // Basic required fields
-    if (!formData.propertyName?.trim()) {
-        setError('Property name is required');
-        return false;
-    }
-    if (!formData.propertyType?.trim() && !formData.propertyCategory?.trim()) {
-        setError('Property type is required');
-        return false;
-    }
-    if (!formData.developerName?.trim()) {
-        setError('Developer name is required');
-        return false;
-    }
-    if (!formData.city?.trim()) {
-        setError('City is required');
-        return false;
-    }
-    if (!formData.state?.trim()) {
-        setError('State is required');
-        return false;
-    }
-    if (!formData.pincode?.trim()) {
-        setError('Pincode is required');
-        return false;
-    }
-    
-    // Construction status
-    const constructionStatus = formData.constructionStatus || formData.specifications?.constructionStatus;
-    if (!constructionStatus?.trim()) {
-        setError('Construction status is required in specifications');
-        return false;
-    }
-    
-    // Total price
-    const totalPrice = formData.specifications?.totalPrice || formData.totalPrice;
-    if (!totalPrice || parseFloat(totalPrice) <= 0) {
-        setError('Total price is required and must be greater than 0');
-        return false;
-    }
-    
-    // Furnishing status - user must select one
-    if (!formData.specifications?.furnishingStatus?.trim()) {
-        setError('Furnishing status is required. Please select a furnishing option.');
-        return false;
-    }
-    
-    // Property-specific validation
-    const propertyCategory = (formData.propertyCategory?.toLowerCase() || '').trim();
-    const propertyType = (formData.propertyType?.toLowerCase() || '').trim();
-    
-    console.log('Validating property type:', propertyType, 'category:', propertyCategory);
-    console.log('Form specifications:', formData.specifications);
-    
-    // Villa-specific validation
-    if (propertyCategory === 'villa' || propertyType === 'villa') {
-        const totalUnits = formData.specifications?.totalUnitsInProject;
-        if (!totalUnits || parseInt(totalUnits) <= 0) {
-            setError('Total Units in Project is required for villas');
+        // Basic required fields
+        if (!formData.propertyName?.trim()) {
+            setError('Property name is required');
             return false;
         }
-        
-        const floorsInUnit = formData.specifications?.totalFloorsInUnit;
-        if (!floorsInUnit || parseInt(floorsInUnit) <= 0) {
-            setError('Total Floors in Unit is required for villas');
+        if (!formData.propertyType?.trim() && !formData.propertyCategory?.trim()) {
+            setError('Property type is required');
             return false;
         }
-    }
-    
-    // Apartment/Flat-specific validation
-    if (propertyCategory === 'apartment/flat' || propertyCategory === 'apartment' || 
-        propertyType === 'apartment/flat' || propertyType === 'apartment') {
-        const totalFloorsInBuilding = formData.specifications?.totalFloorsPerTower;
-        if (!totalFloorsInBuilding || parseInt(totalFloorsInBuilding) <= 0) {
-            setError('Total Floors in Building is required for apartments');
+        if (!formData.developerName?.trim()) {
+            setError('Developer name is required');
             return false;
         }
-        
-        const totalUnits = formData.specifications?.totalUnitsInProject;
-        if (!totalUnits || parseInt(totalUnits) <= 0) {
-            setError('Total Units in Project is required for apartments');
+        if (!formData.city?.trim()) {
+            setError('City is required');
             return false;
         }
-    }
-    
-    // Row House / Town House validation
-if (
-  propertyType === 'row house/town house' &&
-  !formData.specifications?.totalUnitsInTownRowHouse
-) {
-  setError('Total Units in Town/Row House is required');
-  return false;
-}
+        if (!formData.state?.trim()) {
+            setError('State is required');
+            return false;
+        }
+        if (!formData.pincode?.trim()) {
+            setError('Pincode is required');
+            return false;
+        }
 
-    
-    // Independent House validation
-    if (propertyCategory === 'independent house' || propertyType === 'independent house') {
-        const totalUnits = formData.specifications?.totalUnitsInProject;
-        if (!totalUnits || parseInt(totalUnits) <= 0) {
-            setError('Total Units in Project is required for independent houses');
+        // Total price validation
+        const totalPrice = formData.specifications?.totalPrice || formData.totalPrice;
+        if (!totalPrice || parseFloat(totalPrice) <= 0) {
+            setError('Total price is required and must be greater than 0');
             return false;
         }
-    }
-    
-    // Serviced Apartment validation
-if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apartment') {
-    const unitOnFloor = formData.specifications?.unitOnFloor;
-    if (!unitOnFloor || parseInt(unitOnFloor) <= 0) {
-        setError('Units on Floor is required for serviced apartments');
-        return false;
-    }
-    // lease_duration and operator_name are optional
-}
-    
-    return true;
-};
+
+        const propertyCategory = (formData.propertyCategory?.toLowerCase() || '').trim();
+        const propertyType = (formData.propertyType?.toLowerCase() || '').trim();
+
+        // Check if it's a farmlands/plot property
+        const isFarmlandsProperty =
+            propertyCategory === 'plot/farmlands' ||
+            propertyCategory?.includes('farmland') ||
+            propertyCategory?.includes('plot') ||
+            propertyType === 'residential_plot' ||
+            propertyType === 'commercial_plot' ||
+            propertyType === 'industrial_plot' ||
+            propertyType === 'agricultural_plot' ||
+            propertyType?.includes('plot') ||
+            propertyType?.includes('farmland');
+
+        // Skip residential/commercial validations for farmlands
+        if (isFarmlandsProperty) {
+            console.log('🌾 Farmlands property detected - skipping residential/commercial validations');
+            return true;
+        }
+
+        // ===================================
+        // RESIDENTIAL/COMMERCIAL VALIDATIONS
+        // ===================================
+
+        // Furnishing status - ONLY for residential/commercial
+        if (!formData.specifications?.furnishingStatus?.trim()) {
+            setError('Furnishing status is required. Please select a furnishing option.');
+            return false;
+        }
+
+        // Construction status - ONLY for residential/commercial
+        const constructionStatus = formData.constructionStatus || formData.specifications?.constructionStatus;
+        if (!constructionStatus?.trim()) {
+            setError('Construction status is required in specifications');
+            return false;
+        }
+
+        // Villa-specific validation
+        if (propertyCategory === 'villa' || propertyType === 'villa') {
+            const totalUnits = formData.specifications?.totalUnitsInProject;
+            if (!totalUnits || parseInt(totalUnits) <= 0) {
+                setError('Total Units in Project is required for villas');
+                return false;
+            }
+
+            const floorsInUnit = formData.specifications?.totalFloorsInUnit;
+            if (!floorsInUnit || parseInt(floorsInUnit) <= 0) {
+                setError('Total Floors in Unit is required for villas');
+                return false;
+            }
+        }
+
+        // Apartment/Flat-specific validation
+        if (propertyCategory === 'apartment/flat' || propertyCategory === 'apartment' ||
+            propertyType === 'apartment/flat' || propertyType === 'apartment') {
+            const totalFloorsInBuilding = formData.specifications?.totalFloorsPerTower;
+            if (!totalFloorsInBuilding || parseInt(totalFloorsInBuilding) <= 0) {
+                setError('Total Floors in Building is required for apartments');
+                return false;
+            }
+
+            const totalUnits = formData.specifications?.totalUnitsInProject;
+            if (!totalUnits || parseInt(totalUnits) <= 0) {
+                setError('Total Units in Project is required for apartments');
+                return false;
+            }
+        }
+
+        // Row House / Town House validation
+        if (propertyType === 'row house/town house' && !formData.specifications?.totalUnitsInTownRowHouse) {
+            setError('Total Units in Town/Row House is required');
+            return false;
+        }
+
+        // Independent House validation
+        if (propertyCategory === 'independent house' || propertyType === 'independent house') {
+            const totalUnits = formData.specifications?.totalUnitsInProject;
+            if (!totalUnits || parseInt(totalUnits) <= 0) {
+                setError('Total Units in Project is required for independent houses');
+                return false;
+            }
+        }
+
+        // Serviced Apartment validation
+        if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apartment') {
+            const unitOnFloor = formData.specifications?.unitOnFloor;
+            if (!unitOnFloor || parseInt(unitOnFloor) <= 0) {
+                setError('Units on Floor is required for serviced apartments');
+                return false;
+            }
+        }
+
+        return true;
+    };
 
     const handleSaveProperty = async (isDraft: boolean = false) => {
         try {
@@ -438,132 +456,177 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
             setError(null);
             setSuccessMessage(null);
 
+            // 1️⃣ Validation
             if (!validateForm()) {
                 setIsLoading(false);
                 return;
             }
 
-            // Determine property category
-            const category = formData.propertyCategory?.toLowerCase()?.trim() || '';
-            const type = formData.propertyType?.toLowerCase()?.trim() || '';
-            
+            // 2️⃣ API ROUTING — SINGLE SOURCE OF TRUTH
+            let result;
+
+            // Normalize category and type for comparison
+            const normalizedCategory = formData.propertyCategory?.toLowerCase().trim();
+            const normalizedType = formData.propertyType?.toLowerCase().trim();
+
+            console.log('🔍 Property Detection:', {
+                originalCategory: formData.propertyCategory,
+                originalType: formData.propertyType,
+                normalizedCategory,
+                normalizedType
+            });
+
+            // Define property type lists for better categorization
             const residentialTypes = [
-                'apartment/flat',
-                'apartment',
-                'flat',
-                'villa', 
-                'studio apartment',
-                'studio',
-                'serviced apartment', 
-                'penthouse', 
-                'row house/town house',
-                'row house',
-                'townhouse',
-                'independent house',
-                'independent_house'
+                'apartment/flat', 'apartment', 'flat',
+                'villa', 'studio apartment', 'studio',
+                'serviced apartment', 'penthouse',
+                'row house/town house', 'row house', 'townhouse',
+                'independent house', 'independent_house'
             ];
-            
+
             const commercialTypes = [
-                'office space',
-                'office_space',
-                'office',
-                'retail space',
-                'retail_space',
-                'retail',
-                'shop', 
-                'showroom', 
-                'coworking',
-                'coworking space',
-                'coworking_space',
-                'co-working'
+                'office space', 'office_space', 'office',
+                'retail space', 'retail_space', 'retail',
+                'shop', 'showroom',
+                'coworking', 'coworking space', 'coworking_space', 'co-working'
             ];
-            
+
+            // ✅ Industrial types - checked BEFORE farmlands (more specific)
             const industrialTypes = [
-                'warehouse', 
-                'factory/manufacturing unit', 
-                'factory', 
-                'manufacturing unit',
-                'industrial shed', 
-                'shed',
-                'logistics park', 
-                'logistics',
-                'cold storage', 
-                'coldstorage'
+                'warehouse', 'warehouses',
+                'factory/manufacturing unit', 'factory', 'manufacturing unit', 'factory_manufacturing_unit',
+                'industrial shed', 'industrial_shed', 'shed',
+                'logistics park', 'logistics_park', 'logistics',
+                'cold storage', 'cold_storage', 'coldstorage'
             ];
-            
-            const isResidential = category === 'residential' || 
-                                 residentialTypes.some(t => category.includes(t) || type.includes(t));
-            
-            const isCommercial = category === 'commercial' || 
-                                commercialTypes.some(t => category.includes(t) || type.includes(t));
-            
-            const isIndustrial = category === 'industrial' || 
-                                industrialTypes.some(t => category.includes(t) || type.includes(t));
-            
-            if (!isResidential && !isCommercial && !isIndustrial) {
-                setError('Property must be Residential, Commercial, or Industrial. Please check property type selection.');
+
+            // ✅ Farmlands types - checked LAST (most generic)
+            const farmlandsTypes = [
+                'residential_plot', 'residential plot',
+                'commercial_plot', 'commercial plot',
+                'industrial_plot', 'industrial plot',
+                'agricultural_plot', 'agricultural plot', 'agricultural land',
+                'farmland', 'farmlands', 'plot'
+            ];
+
+            // Check property types in order (most specific first)
+            const isResidential = normalizedCategory === 'residential' ||
+                residentialTypes.some(t => normalizedCategory.includes(t) || normalizedType.includes(t));
+
+            const isCommercial = normalizedCategory === 'commercial' ||
+                commercialTypes.some(t => normalizedCategory.includes(t) || normalizedType.includes(t));
+
+            // ✅ Check Industrial BEFORE Farmlands (important!)
+            const isIndustrial = normalizedCategory === 'industrial' ||
+                industrialTypes.some(t => normalizedCategory.includes(t) || normalizedType.includes(t));
+
+            // ✅ Check Farmlands LAST (and NOT if already matched as Industrial)
+            const isFarmlands = !isIndustrial && (
+                normalizedCategory === 'plot/farmlands' ||
+                normalizedCategory?.includes('farmland') ||
+                (normalizedCategory?.includes('plot') && !normalizedCategory.includes('industrial')) ||
+                farmlandsTypes.some(t => normalizedType?.includes(t))
+            );
+
+            // ✅ Updated validation to include farmlands
+            if (!isResidential && !isCommercial && !isIndustrial && !isFarmlands) {
+                setError('Property must be Residential, Commercial, Industrial, or Farmlands. Please check property type selection.');
                 setIsLoading(false);
                 return;
             }
 
             console.log('🏠 Property Category Detection:', {
-                category,
-                type,
+                normalizedCategory,
+                normalizedType,
                 isResidential,
                 isCommercial,
                 isIndustrial,
-                selectedApi: isResidential ? 'Residential API' : 
-                             isCommercial ? 'Commercial API' : 
-                             'Industrial API'
+                isFarmlands,
+                selectedApi: isResidential ? 'Residential API' :
+                    isCommercial ? 'Commercial API' :
+                        isIndustrial ? 'Industrial API' :
+                            isFarmlands ? 'Farmlands API' : 'Unknown'
             });
 
-            let result: any;
-            
+
             if (isResidential) {
-                console.log('📤 Calling Residential Property API...');
-                result = await createPropertyWithFiles(formData);
+                console.log('🏠 Calling Residential Property API...');
+                result = await createPropertyWithFiles({
+                    ...formData,
+                    is_draft: isDraft,
+                });
+
             } else if (isCommercial) {
-                console.log('📤 Calling Commercial Property API...');
-                result = await createCommercialPropertyWithFiles(formData);
+                console.log('🏢 Calling Commercial Property API...');
+                result = await createCommercialPropertyWithFiles({
+                    ...formData,
+                    is_draft: isDraft,
+                });
+
+            } else if (isFarmlands) {
+                console.log('🌾 Calling Farmlands Property API...');
+                result = await createFarmlandsPropertyWithFiles({
+                    ...formData,
+                    is_draft: isDraft,
+                });
+
             } else if (isIndustrial) {
-                console.log('📤 Calling Industrial Property API...');
-                result = await createIndustrialPropertyWithFiles(formData);
+                console.log('🏭 Calling Industrial Property API...');
+                result = await createIndustrialPropertyWithFiles({
+                    ...formData,
+                    is_draft: isDraft,
+                });
+
             } else {
-                // This should never happen due to validation above, but TypeScript needs it
-                setError('Unable to determine property category. Please try again.');
+                console.error('❌ Unknown category:', {
+                    propertyCategory: formData.propertyCategory,
+                    propertyType: formData.propertyType
+                });
+                setError(`Unable to determine property category. Please ensure you've selected a valid property type.`);
                 setIsLoading(false);
                 return;
             }
 
-            // Handle upload errors
-            if (!result.uploadSuccess && result.uploadErrors && result.uploadErrors.length > 0) {
-                setSuccessMessage(
-                    `Property created successfully (ID: ${result.propertyData.property_id}), but some files failed to upload:\n${result.uploadErrors.join('\n')}`
-                );
+            // 3️⃣ SUCCESS HANDLING
+            console.log('✅ Property created:', result);
+
+            if (result.uploadSuccess !== undefined) {
+                if (!result.uploadSuccess && result.uploadErrors && result.uploadErrors.length > 0) {
+                    setSuccessMessage(
+                        `Property created successfully, but some files failed to upload:\n${result.uploadErrors.join('\n')}`
+                    );
+                } else {
+                    setSuccessMessage(
+                        isDraft ? 'Property saved as draft' : 'Property published successfully'
+                    );
+                }
             } else {
-                setSuccessMessage(
-                    isDraft 
-                        ? `Property saved as draft! (ID: ${result.propertyData.property_id})` 
-                        : `Property published successfully! (ID: ${result.propertyData.property_id})`
-                );
+                const propertyId = result.propertyData?.property_id;
+
+                if (result.uploadErrors && result.uploadErrors.length > 0) {
+                    setSuccessMessage(
+                        `Property created successfully${propertyId ? ` (ID: ${propertyId})` : ''}, but some files failed to upload:\n${result.uploadErrors.join('\n')}`
+                    );
+                } else {
+                    setSuccessMessage(
+                        isDraft
+                            ? `Property saved as draft!${propertyId ? ` (ID: ${propertyId})` : ''}`
+                            : `Property published successfully!${propertyId ? ` (ID: ${propertyId})` : ''}`
+                    );
+                }
             }
 
-            // Redirect after 3 seconds
             setTimeout(() => {
                 navigate('/properties');
-            }, 3000);
+            }, 2000);
 
         } catch (err: any) {
             console.error('❌ Error saving property:', err);
-            
-            // Format error message nicely
             let errorMessage = err.message || 'Failed to save property. Please try again.';
-            
-            // Clean up error message if too long
             if (errorMessage.length > 500) {
                 errorMessage = errorMessage.substring(0, 500) + '...';
             }
-            
             setError(errorMessage);
         } finally {
             setIsLoading(false);
@@ -581,6 +644,23 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
         e.stopPropagation();
         handleSaveProperty(false);
     };
+
+    // 🔥 FIX: Determine if current property is farmlands for conditional UDS rendering
+    const normalizedCategory = formData.propertyCategory?.toLowerCase().trim();
+    const normalizedType = formData.propertyType?.toLowerCase().trim();
+    const isFarmlandsProperty =
+        formData.propertyCategory === 'plot/farmlands' ||
+        formData.propertyCategory === 'Plot/Farmlands' ||
+        normalizedCategory === 'plot/farmlands' ||
+        normalizedCategory?.includes('farmland') ||
+        normalizedCategory?.includes('plot') ||
+        normalizedType === 'residential_plot' ||
+        normalizedType === 'commercial_plot' ||
+        normalizedType === 'industrial_plot' ||
+        normalizedType === 'agricultural_plot' ||
+        normalizedType === 'agricultural land' ||
+        normalizedType?.includes('plot') ||
+        normalizedType?.includes('farmland');
 
     return (
         <div className="flex min-h-screen bg-gray-100">
@@ -611,12 +691,12 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                         <p className="font-semibold">Error</p>
                         <p className="text-sm whitespace-pre-line">{error}</p>
                     </div>
-                    <button 
+                    <button
                         type="button"
                         onClick={(e) => {
                             e.preventDefault();
                             setError(null);
-                        }} 
+                        }}
                         className="ml-4 flex-shrink-0"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -631,12 +711,12 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                     <div className="px-8 py-6">
                         <div className="flex items-center justify-between">
                             <div className="flex gap-1">
-                                <button 
+                                <button
                                     type="button"
                                     className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
                                     onClick={(e) => {
                                         e.preventDefault();
-                                        navigate('/dashboard');
+                                        navigate('/property-search');
                                     }}
                                 >
                                     <span className="text-base">←</span>
@@ -652,7 +732,7 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <button 
+                                <button
                                     type="button"
                                     className={STYLES.button.outline}
                                     onClick={handleSaveAsDraft}
@@ -662,9 +742,9 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                                     <span>Save as Draft</span>
                                 </button>
 
-                                <button 
+                                <button
                                     type="button"
-                                    className={STYLES.button.secondary} 
+                                    className={STYLES.button.secondary}
                                     disabled={isLoading}
                                     onClick={(e) => e.preventDefault()}
                                 >
@@ -672,7 +752,7 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                                     <span>Preview</span>
                                 </button>
 
-                                <button 
+                                <button
                                     type="button"
                                     className={STYLES.button.primary}
                                     onClick={handlePublish}
@@ -725,10 +805,13 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                             onInputChange={handleInputChange}
                         />
 
-                        <UDS
-                            formData={formData}
-                            onInputChange={handleInputChange}
-                        />
+                        {/* 🔥 FIX: Only show UDS section for residential, commercial, and industrial properties */}
+                        {!isFarmlandsProperty && (
+                            <UDS
+                                formData={formData}
+                                onInputChange={handleInputChange}
+                            />
+                        )}
 
                         <SyndicateCoInvest
                             formData={formData}
@@ -761,7 +844,7 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
 
                 <div className="fixed bottom-0 right-0 left-64 bg-white border-t border-gray-200 shadow-lg z-30">
                     <div className="flex items-center justify-between px-8 py-4">
-                        <button 
+                        <button
                             type="button"
                             className="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
                             onClick={handleSaveAsDraft}
@@ -772,7 +855,7 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                         </button>
 
                         <div className="flex items-center gap-3">
-                            <button 
+                            <button
                                 type="button"
                                 className="px-6 py-2.5 text-sm font-semibold text-[#C69A31] border border-[#C69A31] rounded-lg hover:bg-yellow-100 transition-colors disabled:opacity-50"
                                 onClick={handlePublish}
@@ -781,7 +864,7 @@ if (propertyCategory === 'serviced apartment' || propertyType === 'serviced apar
                                 Submit for Review
                             </button>
 
-                            <button 
+                            <button
                                 type="button"
                                 className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#C69A31] rounded-lg hover:bg-yellow-700 shadow-sm transition-all disabled:opacity-50"
                                 onClick={handlePublish}

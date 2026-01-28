@@ -33,7 +33,7 @@ interface IndustrialProperty {
   shed_height_at_eve_ft?: number | null;
   crane_provision?: string | null;
   ventillation_system?: string | null;
-   manufacturing_type?: string | null;
+  manufacturing_type?: string | null;
   production_area_sqft?: number | null;
   storage_type?: string | null;
   temp_range_min?: number | null;
@@ -106,95 +106,95 @@ const Industrial = () => {
   const getDisplayArea = (property: IndustrialProperty) => {
     switch (property.sqft_calc_type) {
       case "total_land_area":
-        return property.total_land_area;
+        return property.total_land_area || 0;
       case "total_carpet_area":
-        return property.total_carpet_area || property.total_built_up_area;
+        return property.total_carpet_area || property.total_built_up_area || 0;
       case "total_super_built_up_area":
-        return property.total_super_built_up_area || property.total_built_up_area;
+        return property.total_super_built_up_area || property.total_built_up_area || 0;
       case "total_built_up_area":
       default:
-        return property.total_built_up_area;
+        return property.total_built_up_area || 0;
     }
   };
 
   const getPropertyTags = (property: IndustrialProperty) => {
-  const tags: string[] = [];
+    const tags: string[] = [];
 
-  /* ================= WAREHOUSE ================= */
-  if (property.property_type === "warehouses") {
-    if (property.warehouse_type) {
-      tags.push(property.warehouse_type.replace(/_/g, " "));
+    /* ================= WAREHOUSE ================= */
+    if (property.property_type === "warehouses") {
+      if (property.warehouse_type) {
+        tags.push(property.warehouse_type.replace(/_/g, " "));
+      }
+      if (property.loading_capacity_tons) {
+        tags.push(`${property.loading_capacity_tons} Tons`);
+      }
     }
-    if (property.loading_capacity_tons) {
-      tags.push(`${property.loading_capacity_tons} Tons`);
-    }
-  }
 
-  /* ================= FACTORY / MANUFACTURING ================= */
-  else if (property.property_type === "factory_manufacturing_unit") {
-    if (property.manufacturing_type) {
-      tags.push(property.manufacturing_type.replace(/_/g, " "));
+    /* ================= FACTORY / MANUFACTURING ================= */
+    else if (property.property_type === "factory_manufacturing_unit") {
+      if (property.manufacturing_type) {
+        tags.push(property.manufacturing_type.replace(/_/g, " "));
+      }
+      if (property.production_area_sqft) {
+        tags.push(`${property.production_area_sqft.toLocaleString()} Sq Ft`);
+      }
     }
-    if (property.production_area_sqft) {
-      tags.push(`${property.production_area_sqft.toLocaleString()} Sq Ft`);
-    }
-  }
 
-  /* ================= COLD STORAGE ================= */
-  else if (property.property_type === "cold_storage") {
-    if (property.storage_type) {
-      tags.push(property.storage_type.replace(/_/g, " "));
+    /* ================= COLD STORAGE ================= */
+    else if (property.property_type === "cold_storage") {
+      if (property.storage_type) {
+        tags.push(property.storage_type.replace(/_/g, " "));
+      }
+      if (
+        property.temp_range_min !== null &&
+        property.temp_range_max !== null
+      ) {
+        tags.push(
+          `${property.temp_range_min}°C - ${property.temp_range_max}°C`
+        );
+      }
     }
-    if (
-      property.temp_range_min !== null &&
-      property.temp_range_max !== null
+
+    /* ================= EXISTING LOGIC (UNCHANGED) ================= */
+    else if (
+      property.property_type === "logistics_park" &&
+      property.no_of_warehouses_sheds
     ) {
-      tags.push(
-        `${property.temp_range_min}°C - ${property.temp_range_max}°C`
-      );
+      tags.push(`${property.no_of_warehouses_sheds} Sheds`);
+    } else if (
+      property.property_type === "industrial_shed" &&
+      property.shed_structure_type
+    ) {
+      tags.push(property.shed_structure_type.replace(/_/g, " ").toUpperCase());
     }
-  }
 
-  /* ================= EXISTING LOGIC (UNCHANGED) ================= */
-  else if (
-    property.property_type === "logistics_park" &&
-    property.no_of_warehouses_sheds
-  ) {
-    tags.push(`${property.no_of_warehouses_sheds} Sheds`);
-  } else if (
-    property.property_type === "industrial_shed" &&
-    property.shed_structure_type
-  ) {
-    tags.push(property.shed_structure_type.replace(/_/g, " ").toUpperCase());
-  }
-
-  /* ================= HEIGHT / DOCK INFO ================= */
-if (
-  property.property_type === "industrial_shed" &&
-  property.clear_height_ft
-) {
-  tags.push(`${property.clear_height_ft}ft Height`);
-} 
-else if (
-  property.property_type === "industrial_shed" &&
-  property.shed_height_at_eve_ft
-) {
-  tags.push(`${property.shed_height_at_eve_ft}ft Height`);
-}
-else if (property.loading_docks) {
-  tags.push(`${property.loading_docks} Docks`);
-}
+    /* ================= HEIGHT / DOCK INFO ================= */
+    if (
+      property.property_type === "industrial_shed" &&
+      property.clear_height_ft
+    ) {
+      tags.push(`${property.clear_height_ft}ft Height`);
+    }
+    else if (
+      property.property_type === "industrial_shed" &&
+      property.shed_height_at_eve_ft
+    ) {
+      tags.push(`${property.shed_height_at_eve_ft}ft Height`);
+    }
+    else if (property.loading_docks) {
+      tags.push(`${property.loading_docks} Docks`);
+    }
 
 
-  return tags.slice(0, 2);
-};
- const getPropertyTypeLabel = (type: string) => {
+    return tags.slice(0, 2);
+  };
+  const getPropertyTypeLabel = (type: string) => {
     const map: Record<string, string> = {
       factory_manufacturing_unit: "Manufacturing Unit",
       cold_storage: "Cold Storage",
       logistics_park: "Logistics Park",
       warehouses: "Warehouses",
-      industrial_shed:"Industrial Shed"
+      industrial_shed: "Industrial Shed"
 
     };
     return map[type] || type;
@@ -252,18 +252,26 @@ else if (property.loading_docks) {
             >
               {/* IMAGE */}
               <div className="relative w-[130px] h-[120px] bg-gray-100 rounded-[8px]">
-                {imageUrl && (
+                {imageUrl ? (
                   <img
                     src={imageUrl}
                     alt={property.property_name}
                     loading="lazy"
                     className="w-full h-full object-cover rounded-[8px]"
+                    onError={(e) => {
+                      console.error('Image failed to load:', imageUrl);
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+                    No Image
+                  </div>
                 )}
               </div>
               <span className="absolute bottom-[20px] left-[20px] bg-[#FFFFFF] text-[#000A35] text-[10px] px-[8px] py-[2px] rounded-[12px]">
-                  {getPropertyTypeLabel(property.property_type)}
-                </span>
+                {getPropertyTypeLabel(property.property_type)}
+              </span>
 
 
               {/* CONTENT */}

@@ -20,6 +20,9 @@ import {
     createFarmlandsPropertyWithFiles,
 } from '../services/farmlandsPropertyApi.service';
 
+import {
+    createIndustrialPropertyWithFiles,
+} from '../services/industrialPropertyApi.service';
 
 interface Configuration {
     id: string;
@@ -192,7 +195,7 @@ const UploadNewProperty: React.FC = () => {
         googleMapsLink: '',
         ownershipType: 'freehold',
         landOwnershipType: 'freehold',
-        currentCrop:'',
+        currentCrop: '',
 
         images: [],
         videos: [],
@@ -353,7 +356,7 @@ const UploadNewProperty: React.FC = () => {
 
         const propertyCategory = (formData.propertyCategory?.toLowerCase() || '').trim();
         const propertyType = (formData.propertyType?.toLowerCase() || '').trim();
-        
+
         // Check if it's a farmlands/plot property
         const isFarmlandsProperty =
             propertyCategory === 'plot/farmlands' ||
@@ -485,11 +488,20 @@ const UploadNewProperty: React.FC = () => {
             const commercialTypes = [
                 'office space', 'office_space', 'office',
                 'retail space', 'retail_space', 'retail',
-                'shop', 'showroom', 'warehouse',
-                'industrial shed', 'industrial_shed',
+                'shop', 'showroom',
                 'coworking', 'coworking space', 'coworking_space', 'co-working'
             ];
 
+            // ✅ Industrial types - checked BEFORE farmlands (more specific)
+            const industrialTypes = [
+                'warehouse', 'warehouses',
+                'factory/manufacturing unit', 'factory', 'manufacturing unit', 'factory_manufacturing_unit',
+                'industrial shed', 'industrial_shed', 'shed',
+                'logistics park', 'logistics_park', 'logistics',
+                'cold storage', 'cold_storage', 'coldstorage'
+            ];
+
+            // ✅ Farmlands types - checked LAST (most generic)
             const farmlandsTypes = [
                 'residential_plot', 'residential plot',
                 'commercial_plot', 'commercial plot',
@@ -498,28 +510,47 @@ const UploadNewProperty: React.FC = () => {
                 'farmland', 'farmlands', 'plot'
             ];
 
-            const isResidential =
-                normalizedCategory === 'residential' ||
-                residentialTypes.some(t => normalizedCategory?.includes(t) || normalizedType?.includes(t));
+            // Check property types in order (most specific first)
+            const isResidential = normalizedCategory === 'residential' ||
+                residentialTypes.some(t => normalizedCategory.includes(t) || normalizedType.includes(t));
 
-            const isCommercial =
-                normalizedCategory === 'commercial' ||
-                commercialTypes.some(t => normalizedCategory?.includes(t) || normalizedType?.includes(t));
+            const isCommercial = normalizedCategory === 'commercial' ||
+                commercialTypes.some(t => normalizedCategory.includes(t) || normalizedType.includes(t));
 
-            const isFarmlands =
+            // ✅ Check Industrial BEFORE Farmlands (important!)
+            const isIndustrial = normalizedCategory === 'industrial' ||
+                industrialTypes.some(t => normalizedCategory.includes(t) || normalizedType.includes(t));
+
+            // ✅ Check Farmlands LAST (and NOT if already matched as Industrial)
+            const isFarmlands = !isIndustrial && (
                 normalizedCategory === 'plot/farmlands' ||
                 normalizedCategory?.includes('farmland') ||
-                normalizedCategory?.includes('plot') ||
-                farmlandsTypes.some(t => normalizedType?.includes(t) || normalizedCategory?.includes(t));
+                (normalizedCategory?.includes('plot') && !normalizedCategory.includes('industrial')) ||
+                farmlandsTypes.some(t => normalizedType?.includes(t))
+            );
 
-            console.log('📊 Category Detection:', {
+            // ✅ Updated validation to include farmlands
+            if (!isResidential && !isCommercial && !isIndustrial && !isFarmlands) {
+                setError('Property must be Residential, Commercial, Industrial, or Farmlands. Please check property type selection.');
+                setIsLoading(false);
+                return;
+            }
+
+            console.log('🏠 Property Category Detection:', {
+                normalizedCategory,
+                normalizedType,
                 isResidential,
                 isCommercial,
-                isFarmlands
+                isIndustrial,
+                isFarmlands,
+                selectedApi: isResidential ? 'Residential API' :
+                    isCommercial ? 'Commercial API' :
+                        isIndustrial ? 'Industrial API' :
+                            isFarmlands ? 'Farmlands API' : 'Unknown'
             });
 
-             
-             if (isResidential) {
+
+            if (isResidential) {
                 console.log('🏠 Calling Residential Property API...');
                 result = await createPropertyWithFiles({
                     ...formData,
@@ -536,6 +567,13 @@ const UploadNewProperty: React.FC = () => {
             } else if (isFarmlands) {
                 console.log('🌾 Calling Farmlands Property API...');
                 result = await createFarmlandsPropertyWithFiles({
+                    ...formData,
+                    is_draft: isDraft,
+                });
+
+            } else if (isIndustrial) {
+                console.log('🏭 Calling Industrial Property API...');
+                result = await createIndustrialPropertyWithFiles({
                     ...formData,
                     is_draft: isDraft,
                 });

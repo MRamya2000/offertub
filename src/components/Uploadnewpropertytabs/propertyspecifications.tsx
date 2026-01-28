@@ -100,11 +100,33 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
             }
         }
         // ============================================
-        // PLOT/FARMLANDS - Always use totalPlotArea or totalLandArea
+        // PLOT/FARMLANDS - Use farmlandPricecalculation dropdown
         // ============================================
         else if (formData.propertyType === 'Plot/Farmlands') {
-            areaValue = parseFloat(specs.totalPlotArea) || parseFloat(specs.totalLandArea) || 0;
-            areaUnit = specs.totalPlotAreaUnit || specs.totalLandAreaUnit || 'Acres';
+            const farmlandCalcMethod = specs.farmlandPricecalculation || specs.priceCalculation;
+            
+            // Check if user selected "Length × Breadth" (plot-dimensions)
+            if (farmlandCalcMethod === 'plot-dimensions' || farmlandCalcMethod === 'plot_dimensions') {
+                // Calculate area from length × breadth
+                const length = parseFloat(specs.lengthOfPlot) || 0;
+                const breadth = parseFloat(specs.breadthOfPlot) || 0;
+                
+                if (length > 0 && breadth > 0) {
+                    areaValue = length * breadth;
+                    areaUnit = 'Sq Ft'; // Length and breadth are in feet, so result is Sq Ft
+                    // console.log('🌾 Farmland: Using Length × Breadth', { length, breadth, area: areaValue });
+                } else {
+                    // If length or breadth is missing, can't calculate
+                    // console.log('🌾 Farmland: Waiting for length and breadth values');
+                    return;
+                }
+            } 
+            // Default: Use total land area (total-price-total-area)
+            else {
+                areaValue = parseFloat(specs.totalLandArea) || parseFloat(specs.totalPlotArea) || 0;
+                areaUnit = specs.totalLandAreaUnit || specs.totalPlotAreaUnit || 'Sq Ft';
+                // console.log('🌾 Farmland: Using Total Land Area', { area: areaValue, unit: areaUnit });
+            }
         }
         // ============================================
         // INDUSTRIAL - Always use totalPlotArea or totalLandArea
@@ -139,6 +161,15 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         const pricePerSqFt = totalPriceValue / areaInSqFt;
         const roundedPrice = Math.round(pricePerSqFt * 100) / 100;
 
+        console.log('💰 Price Calculation:', {
+            propertyType: formData.propertyType,
+            totalPrice: totalPriceValue,
+            areaValue,
+            areaUnit,
+            areaInSqFt,
+            pricePerSqFt: roundedPrice
+        });
+
         // Update field if value changed
         if (specs.pricePerSqFt !== roundedPrice.toString()) {
             handleSpecificationChange('pricePerSqFt', roundedPrice.toString());
@@ -149,6 +180,9 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         formData.propertyCategory,
         formData.specifications.totalPrice,
         formData.specifications.priceCalculation,
+        formData.specifications.farmlandPricecalculation,  // ← ADDED for farmlands
+        formData.specifications.lengthOfPlot,              // ← ADDED for farmlands
+        formData.specifications.breadthOfPlot,             // ← ADDED for farmlands
         formData.specifications.totalLandArea,
         formData.specifications.totalLandAreaUnit,
         formData.specifications.totalSuperBuiltUpArea,

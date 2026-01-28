@@ -388,9 +388,87 @@ export const mapFormDataToFarmlandsApiRequest = (
             undefined,
         any_construction_done: anyConstructionDone,
         total_price: toNumber(formData.specifications?.totalPrice || formData.totalPrice) || 0,
-        sqft_calc_type: formData.sqftCalcType ||
-            formData.specifications?.priceCalculation ||
-            'total_land_area',
+        
+        // ==================== FARMLAND PRICE CALCULATION LOGIC ====================
+        ...((() => {
+            const totalPrice = toNumber(formData.specifications?.totalPrice || formData.totalPrice);
+            const length = toNumber(formData.specifications?.lengthOfPlot || formData.lengthOfPlot);
+            const breadth = toNumber(formData.specifications?.breadthOfPlot || formData.breadthOfPlot);
+            const totalLandAreaInput = toNumber(formData.totalLandArea || formData.specifications?.totalLandArea);
+            
+            let sqftCalcType = 'total_land_area';
+            let calculatedArea = totalLandAreaInput;
+            
+            // Get user's price calculation preference
+            const priceCalcPreference = formData.specifications?.farmlandPricecalculation || 
+                formData.farmlandPricecalculation ||
+                formData.specifications?.priceCalculation ||
+                formData.sqftCalcType;
+            
+            console.log('🌾 Farmland Price Calculation:', {
+                preference: priceCalcPreference,
+                length,
+                breadth,
+                totalLandAreaInput,
+                totalPrice
+            });
+            
+            // Map frontend dropdown values to backend values
+            const calcTypeMap: { [key: string]: string } = {
+                'plot-dimensions': 'plot_dimensions',
+                'total-price-total-area': 'total_land_area',
+                'plot_dimensions': 'plot_dimensions',
+                'total_land_area': 'total_land_area'
+            };
+            
+            const mappedPreference = calcTypeMap[priceCalcPreference] || 'total_land_area';
+            
+            // 1️⃣ If user chose plot_dimensions AND has length & breadth
+            if (mappedPreference === 'plot_dimensions' && length && breadth) {
+                calculatedArea = length * breadth;
+                sqftCalcType = 'plot_dimensions';
+                
+                console.log('📐 Using plot dimensions:', {
+                    length,
+                    breadth,
+                    calculatedArea,
+                    sqftCalcType
+                });
+                
+            // 2️⃣ If length & breadth are available (prefer dimensions)
+            } else if (length && breadth) {
+                calculatedArea = length * breadth;
+                sqftCalcType = 'plot_dimensions';
+                
+                console.log('📐 Auto-using plot dimensions (available):', {
+                    length,
+                    breadth,
+                    calculatedArea
+                });
+                
+            // 3️⃣ Fallback to total_land_area
+            } else if (totalLandAreaInput) {
+                calculatedArea = totalLandAreaInput;
+                sqftCalcType = 'total_land_area';
+                
+                console.log('📏 Using total land area:', {
+                    totalLandAreaInput,
+                    calculatedArea
+                });
+            }
+            
+            console.log('💰 Final Calculation:', {
+                sqftCalcType,
+                calculatedArea,
+                totalPrice,
+                willCalculatePricePerSqft: !!(totalPrice && calculatedArea)
+            });
+            
+            return {
+                sqft_calc_type: sqftCalcType,
+                // Backend will calculate price_per_sqft based on sqft_calc_type
+            };
+        })()),
 
         // ==================== CONDITIONAL CONSTRUCTION FIELDS ====================
         // Only include these if any_construction_done = "yes"

@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { Upload, Eye, Save, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -19,10 +17,9 @@ import {
     createCommercialPropertyWithFiles,
 } from '../services/commercialPropertyApi.service';
 import {
-    createFarmlandPropertyWithFiles,
-    type FarmlandPropertyFormData,
-    type FarmlandsPropertyType
+    createFarmlandsPropertyWithFiles,
 } from '../services/farmlandsPropertyApi.service';
+
 
 interface Configuration {
     id: string;
@@ -163,7 +160,7 @@ interface PropertyFormData {
     lockInPeriod: string;
     lockInPeriodUnit: string;
     guaranteedReturnPercent: string;
-    returnStructure: 'monthly' | 'quarterly' | 'annual' | 'lump_sum_at_end';
+    returnStructure: 'monthly' | 'quarterly' | 'annual' | 'lumpsum';
     termsConditions: string;
     guaranteeProvider: string;
     configurations: Configuration[];
@@ -273,7 +270,7 @@ const UploadNewProperty: React.FC = () => {
         lockInPeriod: '',
         lockInPeriodUnit: 'Years',
         guaranteedReturnPercent: '',
-        returnStructure: 'lump_sum_at_end',
+        returnStructure: 'lumpsum',
         termsConditions: '',
         guaranteeProvider: '',
         configurations: []
@@ -356,86 +353,23 @@ const UploadNewProperty: React.FC = () => {
 
         const propertyCategory = (formData.propertyCategory?.toLowerCase() || '').trim();
         const propertyType = (formData.propertyType?.toLowerCase() || '').trim();
-        const isFarmlands =
-            formData.propertyCategory === 'plot/farmlands' ||
-            formData.propertyCategory === 'Plot/Farmlands' ||
+        
+        // Check if it's a farmlands/plot property
+        const isFarmlandsProperty =
             propertyCategory === 'plot/farmlands' ||
-            propertyCategory.includes('farmland') ||
-            propertyCategory.includes('plot') ||
+            propertyCategory?.includes('farmland') ||
+            propertyCategory?.includes('plot') ||
             propertyType === 'residential_plot' ||
             propertyType === 'commercial_plot' ||
             propertyType === 'industrial_plot' ||
             propertyType === 'agricultural_plot' ||
-            propertyType === 'agricultural land' ||
-            propertyType.includes('plot') ||
-            propertyType.includes('farmland');
+            propertyType?.includes('plot') ||
+            propertyType?.includes('farmland');
 
-        // ===================================
-        // FARMLANDS-SPECIFIC VALIDATIONS
-        // ===================================
-        if (isFarmlands) {
-            // Total land area is required for farmlands
-            const totalLandArea = formData.specifications?.totalLandArea || formData.totalLandArea;
-            if (!totalLandArea || parseFloat(totalLandArea) <= 0) {
-                setError('Total land area is required for farmlands properties');
-                return false;
-            }
-
-            // Construction details required if construction was done
-            if (formData.specifications?.anyConstructionDone === 'yes') {
-                const constructionDetails = formData.constructionStatus || formData.specifications?.constructionDetails;
-                if (!constructionDetails?.trim()) {
-                    setError('Construction details are required when construction is done');
-                    return false;
-                }
-            }
-
-            // Agricultural plot specific validations
-            if (formData.propertyType === 'agricultural_plot' || formData.propertyType === 'Agricultural Land') {
-                if (formData.specifications?.irrigationFacility === 'yes' || formData.irrigationSetup === 'yes') {
-                    const irrigationType = formData.specifications?.irrigationType || formData.irrigationType;
-                    if (!irrigationType?.trim()) {
-                        setError('Irrigation type is required when irrigation facility is available');
-                        return false;
-                    }
-                }
-            }
-
-            // 🔥 FIX: Early bird validation ONLY when explicitly enabled
-            if (formData.earlyBirdEnabled === true) {
-                if (!formData.earlyBirdPrice || !formData.postEarlyBirdPrice) {
-                    setError('Both early bird and post early bird prices are required when early bird offer is enabled');
-                    return false;
-                }
-                const earlyPrice = parseFloat(formData.earlyBirdPrice);
-                const postPrice = parseFloat(formData.postEarlyBirdPrice);
-                if (earlyPrice >= postPrice) {
-                    setError('Early bird price must be less than post early bird price');
-                    return false;
-                }
-            }
-
-            // Guaranteed return validation for farmlands
-            if (formData.guaranteedReturnEnabled) {
-                if (!formData.lockInPeriod || parseInt(formData.lockInPeriod) <= 0) {
-                    setError('Lock-in period is required for guaranteed returns');
-                    return false;
-                }
-                if (!formData.guaranteedReturnPercent || parseFloat(formData.guaranteedReturnPercent) <= 0) {
-                    setError('Guaranteed return percentage is required and must be greater than 0');
-                    return false;
-                }
-                if (!formData.returnStructure) {
-                    setError('Return structure is required for guaranteed returns');
-                    return false;
-                }
-                if (!formData.guaranteeProvider?.trim()) {
-                    setError('Guarantee provider is required for guaranteed returns');
-                    return false;
-                }
-            }
-
-            return true; // All farmlands validations passed
+        // Skip residential/commercial validations for farmlands
+        if (isFarmlandsProperty) {
+            console.log('🌾 Farmlands property detected - skipping residential/commercial validations');
+            return true;
         }
 
         // ===================================
@@ -556,17 +490,13 @@ const UploadNewProperty: React.FC = () => {
                 'coworking', 'coworking space', 'coworking_space', 'co-working'
             ];
 
-            const farmlandTypes = [
-                'plot/farmlands', 'plot', 'farmlands', 'farmland',
-                'residential plot', 'commercial plot', 'industrial plot',
-                'agricultural land', 'agricultural plot'
+            const farmlandsTypes = [
+                'residential_plot', 'residential plot',
+                'commercial_plot', 'commercial plot',
+                'industrial_plot', 'industrial plot',
+                'agricultural_plot', 'agricultural plot', 'agricultural land',
+                'farmland', 'farmlands', 'plot'
             ];
-
-            // Determine the actual category
-            const isFarmlands =
-                normalizedCategory?.includes('plot') ||
-                normalizedCategory?.includes('farmland') ||
-                farmlandTypes.some(t => normalizedCategory?.includes(t) || normalizedType?.includes(t));
 
             const isResidential =
                 normalizedCategory === 'residential' ||
@@ -576,192 +506,20 @@ const UploadNewProperty: React.FC = () => {
                 normalizedCategory === 'commercial' ||
                 commercialTypes.some(t => normalizedCategory?.includes(t) || normalizedType?.includes(t));
 
+            const isFarmlands =
+                normalizedCategory === 'plot/farmlands' ||
+                normalizedCategory?.includes('farmland') ||
+                normalizedCategory?.includes('plot') ||
+                farmlandsTypes.some(t => normalizedType?.includes(t) || normalizedCategory?.includes(t));
+
             console.log('📊 Category Detection:', {
-                isFarmlands,
                 isResidential,
-                isCommercial
+                isCommercial,
+                isFarmlands
             });
 
-            // Check which API to call based on category
-            if (isFarmlands) {
-                console.log('🌾 Calling Farmlands Property API...');
-                
-                let actualPropertyType = formData.propertyType;
-                
-                if (!actualPropertyType || 
-                    actualPropertyType === 'Plot/Farmlands' || 
-                    actualPropertyType === 'plot/farmlands' ||
-                    actualPropertyType.toLowerCase().includes('farmland')) {
-                    
-                    actualPropertyType = formData.specifications?.propertyType;
-                    
-                    if (!actualPropertyType || 
-                        actualPropertyType === 'Plot/Farmlands' || 
-                        actualPropertyType === 'plot/farmlands') {
-                        
-                        if (formData.propertyCategory && 
-                            formData.propertyCategory !== 'plot/farmlands' &&
-                            formData.propertyCategory !== 'Plot/Farmlands') {
-                            
-                            actualPropertyType = formData.propertyCategory;
-                        }
-                    }
-                    
-                    if (!actualPropertyType || 
-                        actualPropertyType === 'Plot/Farmlands' || 
-                        actualPropertyType === 'plot/farmlands') {
-                        
-                        setError('Property type is required. Please select a specific type (Residential Plot, Commercial Plot, Industrial Plot, or Agricultural Land).');
-                        setIsLoading(false);
-                        return;
-                    }
-                }
-                
-                const propertyTypeMapping: { [key: string]: FarmlandsPropertyType } = {
-                    'Residential Plot': 'residential_plot',
-                    'residential plot': 'residential_plot',
-                    'Residential_Plot': 'residential_plot',
-                    'residential_plot': 'residential_plot',
-                    'Commercial Plot': 'commercial_plot',
-                    'commercial plot': 'commercial_plot',
-                    'Commercial_Plot': 'commercial_plot',
-                    'commercial_plot': 'commercial_plot',
-                    'Industrial Plot': 'industrial_plot',
-                    'industrial plot': 'industrial_plot',
-                    'Industrial_Plot': 'industrial_plot',
-                    'industrial_plot': 'industrial_plot',
-                    'Agricultural Land': 'agricultural_plot',
-                    'agricultural land': 'agricultural_plot',
-                    'Agricultural_Land': 'agricultural_plot',
-                    'agricultural_land': 'agricultural_plot',
-                    'AGRICULTURAL LAND': 'agricultural_plot',
-                    'Agricultural Plot': 'agricultural_plot',
-                    'agricultural plot': 'agricultural_plot',
-                    'agricultural_plot': 'agricultural_plot',
-                };
-                
-                let mappedType = propertyTypeMapping[actualPropertyType];
-                
-                if (!mappedType) {
-                    const lowerCaseKey = actualPropertyType.toLowerCase();
-                    mappedType = propertyTypeMapping[lowerCaseKey];
-                }
-                
-                if (!mappedType) {
-                    const lowerType = actualPropertyType.toLowerCase();
-                    
-                    if (lowerType.includes('agricultural') || lowerType.includes('agriculture')) {
-                        mappedType = 'agricultural_plot';
-                    } else if (lowerType.includes('residential')) {
-                        mappedType = 'residential_plot';
-                    } else if (lowerType.includes('commercial')) {
-                        mappedType = 'commercial_plot';
-                    } else if (lowerType.includes('industrial')) {
-                        mappedType = 'industrial_plot';
-                    }
-                }
-                
-                if (!mappedType) {
-                    setError(`Unable to determine property type from: "${actualPropertyType}". Please select a valid type.`);
-                    setIsLoading(false);
-                    return;
-                }
-
-                // Map PropertyFormData to FarmlandPropertyFormData
-                const farmlandData: FarmlandPropertyFormData = {
-                    propertyName: formData.propertyName,
-                    propertyType: mappedType,
-                    propertyCategory: "plot/farmlands",
-                    developerName: formData.developerName,
-                    reraNumber: formData.reraNumber,
-                    legalStatus: formData.legalStatus,
-
-                    city: formData.city,
-                    state: formData.state,
-                    pincode: formData.pincode,
-                    addressLine1: formData.addressLine1,
-                    addressLine2: formData.addressLine2,
-                    landmark: formData.landmark,
-                    latitude: formData.latitude,
-                    longitude: formData.longitude,
-                    googleMapsLink: formData.googleMapsLink,
-
-                    totalLandArea: formData.specifications?.totalLandArea || formData.totalLandArea,
-                    lengthOfPlot: formData.specifications?.lengthOfPlot,
-                    breadthOfPlot: formData.specifications?.breadthOfPlot,
-                    widthOfFacingRoad: formData.specifications?.widthOfFacingRoad,
-                    plotSizeRange: formData.specifications?.plotSizeRange || formData.plotSizeRange || '1000-2000 sq ft',
-                    numberOfOpenSides: formData.specifications?.numberOfOpenSides,
-                    boundaryWall: formData.specifications?.boundaryWall,
-                    anyConstructionDone: formData.specifications?.anyConstructionDone || 'no',
-                    
-                    totalPrice: formData.specifications?.totalPrice || formData.totalPrice || '',
-                    sqftCalcType: formData.sqftCalcType || 'total_land_area',
-
-                    constructionDetails: formData.constructionStatus || formData.specifications?.constructionDetails,
-                    propertyFacing: formData.specifications?.propertyFacing,
-
-                    // 🔥 FIX: Check both top-level and specifications for agricultural fields
-                    soilType: mappedType === 'agricultural_plot' 
-                        ? (formData.soilType || formData.specifications?.soilType) 
-                        : undefined,
-                    waterSource: mappedType === 'agricultural_plot' 
-                        ? (formData.waterSource || formData.specifications?.waterSource) 
-                        : undefined,
-                    currentCrop: mappedType === 'agricultural_plot' 
-                        ? (formData.specifications?.currentCrop || formData.currentUsage) 
-                        : undefined,
-                    irrigationFacility: mappedType === 'agricultural_plot' 
-                        ? (formData.irrigationSetup || formData.specifications?.irrigationFacility) 
-                        : undefined,
-                    irrigationType: mappedType === 'agricultural_plot' 
-                        ? (formData.specifications?.irrigationType || formData.irrigationType) 
-                        : undefined,
-
-                    zoningApprovedFor: mappedType === 'agricultural_plot' 
-                        ? (formData.specifications?.zoningApprovedFor || formData.zoningType || 'agriculture')
-                        : (formData.specifications?.zoningApprovedFor || formData.zoningType),
-
-                    generalSearch: formData.generalSearch,
-                    otExclusive: formData.otExclusive,
-                    preLaunch: formData.preLaunch,
-
-                    totalInvestmentAmount: formData.specifications?.totalInvestmentAmount,
-                    minInvestmentPerInvestor: formData.specifications?.minInvestmentPerInvestor,
-                    maxNoOfInvestors: formData.specifications?.maxNoOfInvestors,
-                    lockInPeriod: formData.specifications?.lockInPeriod,
-
-                    earlyBirdEnabled: formData.earlyBirdEnabled,
-                    offerStartDate: formData.offerStartDate,
-                    offerEndDate: formData.offerEndDate,
-                    earlyBirdDescription: formData.earlyBirdDescription,
-                    earlyBirdPrice: formData.earlyBirdPrice,
-                    postEarlyBirdPrice: formData.postEarlyBirdPrice,
-
-                    guaranteedReturnEnabled: formData.guaranteedReturnEnabled,
-                    lockInPeriodYears: formData.lockInPeriod,
-                    guaranteedReturnPercent: formData.guaranteedReturnPercent,
-                    returnStructure: formData.returnStructure,
-                    termsConditions: formData.termsConditions,
-                    guaranteeProvider: formData.guaranteeProvider,
-
-                    images: formData.images,
-                    videos: formData.videos,
-                    floorPlans: formData.floorPlans,
-                    legalDocuments: formData.legalDocuments,
-                    udsDocuments: formData.udsDocuments,
-                    guaranteeCertificate: formData.guaranteeCertificate
-                };
-
-                result = await createFarmlandPropertyWithFiles(farmlandData, (current, total, fileName) => {
-                    console.log(`⬆️ Uploading: ${fileName} (${current}/${total})`);
-                });
-                
-                if (result && !result.uploadSuccess && result.uploadErrors) {
-                    console.warn('⚠️ Some files failed to upload:', result.uploadErrors);
-                }
-
-            } else if (isResidential) {
+             
+             if (isResidential) {
                 console.log('🏠 Calling Residential Property API...');
                 result = await createPropertyWithFiles({
                     ...formData,
@@ -771,6 +529,13 @@ const UploadNewProperty: React.FC = () => {
             } else if (isCommercial) {
                 console.log('🏢 Calling Commercial Property API...');
                 result = await createCommercialPropertyWithFiles({
+                    ...formData,
+                    is_draft: isDraft,
+                });
+
+            } else if (isFarmlands) {
+                console.log('🌾 Calling Farmlands Property API...');
+                result = await createFarmlandsPropertyWithFiles({
                     ...formData,
                     is_draft: isDraft,
                 });
@@ -799,7 +564,7 @@ const UploadNewProperty: React.FC = () => {
                     );
                 }
             } else {
-                const propertyId = result.propertyData?.property_id || result.property_id;
+                const propertyId = result.propertyData?.property_id;
 
                 if (result.uploadErrors && result.uploadErrors.length > 0) {
                     setSuccessMessage(

@@ -94,6 +94,43 @@ const yesNo = (v: any): string | undefined => {
     return 'yes'; // Default any other value to yes
 };
 
+/**
+ * Shorten Google Maps URL by removing query parameters
+ * Backend only accepts 200 characters max
+ */
+const shortenGoogleMapsUrl = (url: string | undefined): string | undefined => {
+    if (!url) return undefined;
+    
+    try {
+        // Remove query parameters and hash
+        const cleanUrl = url.split('?')[0].split('#')[0];
+        
+        // If still too long (>200 chars), truncate
+        if (cleanUrl.length > 200) {
+            console.warn('⚠️ Google Maps URL too long, truncating to 200 chars');
+            return cleanUrl.substring(0, 200);
+        }
+        
+        return cleanUrl;
+    } catch (e) {
+        console.error('Error shortening URL:', e);
+        return url?.substring(0, 200);
+    }
+};
+
+/**
+ * Ensure string doesn't exceed max length
+ */
+const limitStringLength = (value: any, maxLength: number = 200): string | undefined => {
+    if (!value) return undefined;
+    const str = String(value);
+    if (str.length > maxLength) {
+        console.warn(`⚠️ String truncated from ${str.length} to ${maxLength} chars`);
+        return str.substring(0, maxLength);
+    }
+    return str;
+};
+
 const parseNumericValue = (value: any): number | undefined => {
     if (value === undefined || value === null || value === '') return undefined;
     const parsed = parseFloat(value);
@@ -168,7 +205,7 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
         state: formData.state || '',
         pincode: formData.pincode || '',
         landmark: formData.landmark || '',
-        google_maps_pin: formData.googleMapsLink || '',
+        google_maps_pin: shortenGoogleMapsUrl(formData.googleMapsLink),
         latitude: formData.latitude ? parseFloat(formData.latitude) : undefined,
         longitude: formData.longitude ? parseFloat(formData.longitude) : undefined,
 
@@ -195,26 +232,26 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
         ot_exclusive: formData.otExclusive || false,
         pre_launch: formData.preLaunch || false,
 
-        total_investment_amount: parseNumericValue(formData.totalInvestmentAmount),
-        min_investement_per_investor: parseNumericValue(formData.minInvestmentPerInvestor),
-        max_no_of_investors: formData.maxNoOfInvestors ? parseInt(formData.maxNoOfInvestors) : undefined,
+        total_investment_amount: parseNumericValue(formData.totalInvestmentAmount) || 0,
+        min_investement_per_investor: parseNumericValue(formData.minInvestmentPerInvestor) || 0,
+        max_no_of_investors: formData.maxNoOfInvestors ? parseInt(formData.maxNoOfInvestors) : 0,
         lock_in_period: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
-        investment_terms: formData.investmentTerms || '',
+        investment_terms: formData.investmentTerms || 'N/A',
 
         uds_area: parseNumericValue(formData.udsArea),
         uds_percentage: parseNumericValue(formData.udsPercentage),
 
         early_bird_offer_start_date: formatDate(formData.offerStartDate),
         early_bird_offer_end_date: formatDate(formData.offerEndDate),
-        early_bird_description: formData.earlyBirdDescription || '',
+        early_bird_description: limitStringLength(formData.earlyBirdDescription, 500),
         early_bird_price: parseNumericValue(formData.earlyBirdPrice),
         post_early_bird_price: parseNumericValue(formData.postEarlyBirdPrice),
 
         investment_lock_in_period_years: formData.lockInPeriod ? parseInt(formData.lockInPeriod) : undefined,
         guaranteed_return_percentage_per_annum: parseNumericValue(formData.guaranteedReturnPercent),
         return_structure: formData.returnStructure || '',
-        terms_and_conditions: formData.termsConditions || '',
-        guarantee_provider: formData.guaranteeProvider || '',
+        terms_and_conditions: limitStringLength(formData.termsConditions, 1000),
+        guarantee_provider: limitStringLength(formData.guaranteeProvider, 200),
 
         image_filenames: formData.images?.map((f: File) => f.name) || [],
         video_filenames: formData.videos?.map((f: File) => f.name) || [],
@@ -246,7 +283,7 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
             apiData.fire_supression_sys = spec.fireSuppressionSystem || '';
             apiData.ventilation_type = spec.ventilationType || '';
             apiData.access_24_7 = parseYesNoPartial(spec.access_24_7 || spec.access247);
-            apiData.cctv_surveilance = parseYesNoPartial(spec.CCT || spec.CCTV || spec.cctv);
+            apiData.cctv_surveilance = parseYesNoPartial(spec.cctvSurveillance);
         }
         // If racking_sys_installed = "no", DO NOT send these fields
     }
@@ -369,12 +406,52 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
     }
 
     // =========================================
-    // CLEAN UNDEFINED VALUES
+    // CLEAN UNDEFINED VALUES (BUT PRESERVE REQUIRED FIELDS)
     // =========================================
+    const BACKEND_REQUIRED_FIELDS = [
+        'property_name',
+        'property_category', 
+        'property_type',
+        'developer_name',
+        'city',
+        'state',
+        'pincode',
+        'total_price',
+        'construction_status',
+        'ownership_type',
+        // Syndicate Co-Invest fields (now required by backend)
+        'total_investment_amount',
+        'min_investement_per_investor',
+        'max_no_of_investors',
+        'investment_terms'
+    ];
+
     const cleaned: any = {};
     Object.keys(apiData).forEach(key => {
         const value = apiData[key];
-        if (value !== null && value !== undefined && value !== '') {
+        
+        // Always include backend required fields, even if 0 or empty string
+        if (BACKEND_REQUIRED_FIELDS.includes(key)) {
+            // For required fields, convert undefined/null to appropriate defaults
+            if (value === undefined || value === null || value === '') {
+                // For numeric fields, use 0
+                if (['total_investment_amount', 'min_investement_per_investor', 'max_no_of_investors'].includes(key)) {
+                    cleaned[key] = 0;
+                }
+                // For investment_terms, use 'N/A' instead of empty string
+                else if (key === 'investment_terms') {
+                    cleaned[key] = 'N/A';
+                }
+                // For other string fields, use empty string
+                else {
+                    cleaned[key] = '';
+                }
+            } else {
+                cleaned[key] = value;
+            }
+        }
+        // For non-required fields, only include if they have actual values
+        else if (value !== null && value !== undefined && value !== '') {
             if (Array.isArray(value)) {
                 if (value.length > 0) cleaned[key] = value;
             } else {
@@ -398,7 +475,11 @@ export const createIndustrialProperty = async (data: any): Promise<IndustrialPro
 
         const tokenType = localStorage.getItem('token_type') || 'Bearer';
 
-        console.log('📤 POST:', `${API_BASE_URL}/industrial/upload-property/`);
+        console.log('🔍 DEBUGGING INDUSTRIAL PROPERTY API CALL');
+        console.log('📤 Endpoint:', `${API_BASE_URL}/industrial/upload-property/`);
+        console.log('📦 Property Type:', data.property_type);
+        console.log('📋 Full Payload:', JSON.stringify(data, null, 2));
+        console.log('🔑 Auth Token Present:', !!token);
 
         const response = await axios.post<IndustrialPropertyResponse>(
             `${API_BASE_URL}/industrial/upload-property/`,
@@ -414,7 +495,11 @@ export const createIndustrialProperty = async (data: any): Promise<IndustrialPro
         console.log('✅ Success:', response.data);
         return response.data;
     } catch (error: any) {
-        console.error('❌ API Error:', error);
+        console.error('❌ API Error Details:');
+        console.error('Status Code:', error.response?.status);
+        console.error('Status Text:', error.response?.statusText);
+        console.error('Response Data:', JSON.stringify(error.response?.data, null, 2));
+        console.error('Request Data:', JSON.stringify(data, null, 2));
 
         if (error.response?.data) {
             const d = error.response.data;
@@ -425,15 +510,19 @@ export const createIndustrialProperty = async (data: any): Promise<IndustrialPro
             if (d.field) msg += `\n\nField: ${d.field}`;
             if (d.fields) {
                 if (Array.isArray(d.fields)) {
-                    msg += `\n\nMissing fields:\n- ${d.fields.join('\n- ')}`;
+                    msg += `\n\nMissing/Invalid fields:\n- ${d.fields.join('\n- ')}`;
                 } else {
-                    msg += `\n\nFields: ${JSON.stringify(d.fields)}`;
+                    msg += `\n\nFields: ${JSON.stringify(d.fields, null, 2)}`;
                 }
             }
 
             if (error.response.status === 401) {
                 localStorage.removeItem('access_token');
                 throw new Error('Session expired. Please login again.');
+            }
+
+            if (error.response.status === 500) {
+                msg = 'Internal Server Error. Please check all required fields are filled correctly.\n\n' + msg;
             }
 
             throw new Error(msg);

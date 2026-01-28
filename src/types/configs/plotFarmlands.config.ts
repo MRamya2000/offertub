@@ -119,7 +119,19 @@ const PLOT_FARMLANDS_BASE_FIELDS: FieldConfig[] = [
     ]
   } as FieldConfig,
   COMMON_FIELDS.pricePerSqFt,
-  COMMON_FIELDS.totalPrice
+  COMMON_FIELDS.totalPrice,
+  {
+    name: 'farmlandPricecalculation',
+    label: ' Price Calculation ',
+    type: 'select',
+    required: true,
+    gridColumn: 'third',
+    options: [
+      { value: 'total-price-total-area', label: 'Total Price / Total Area' },
+      { value: 'plot-dimensions', label: 'Length × Breadth' }
+    ]
+
+  } as FieldConfig
 ];
 
 // ========================================

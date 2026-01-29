@@ -3,7 +3,7 @@ import axios from 'axios';
 const API_BASE_URL = 'http://offertub-backend.caterhealth.in/api/project-owner';
 
 type PresignItem = {
-  upload_url?: string;  // ← Add this
+  upload_url?: string;
   url?: string;
   key: string;
   expires_in: number;
@@ -14,12 +14,12 @@ interface IndustrialPropertyResponse {
     property_id: number;
     price_per_sqft: number | null;
     uploads: {
-        image: PresignItem[];        // ← Changed from Array<{ url, key, expires_in }>
-        video: PresignItem[];        // ← Changed
-        floor_plan: PresignItem[];   // ← Changed
-        legal_document: PresignItem[];  // ← Changed
-        uds_document: PresignItem[];    // ← Changed
-        guarantee_certificate_upload?: PresignItem;  // ← Changed
+        image: PresignItem[];
+        video: PresignItem[];
+        floor_plan: PresignItem[];
+        legal_document: PresignItem[];
+        uds_document: PresignItem[];
+        guarantee_certificate_upload?: PresignItem;
     };
 }
 
@@ -205,6 +205,56 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
     console.log('✅ Mapped property_type:', backendPropertyType);
 
     // =========================================
+    // DETERMINE SQFT CALCULATION TYPE
+    // =========================================
+    // Priority: formData.sqftCalcType > spec.sqftCalcType > spec.priceCalculation
+    let sqftCalcType = formData.sqftCalcType || spec.sqftCalcType || spec.priceCalculation;
+    
+    // Normalize the value to match backend expectations
+    if (sqftCalcType) {
+        // Enhanced normalization to handle the actual dropdown values
+        let normalizedCalcType = sqftCalcType.toLowerCase().trim();
+        
+        // Remove the prefixes that the dropdown sends
+        normalizedCalcType = normalizedCalcType
+            .replace(/^total-price-/gi, '')      // "total-price-total-area" → "total-area"
+            .replace(/^price-/gi, '');            // "price-super-built-up" → "super-built-up"
+        
+        normalizedCalcType = normalizedCalcType.trim();
+        
+        console.log('🔍 Normalizing sqft_calc_type:', {
+            original: sqftCalcType,
+            normalized: normalizedCalcType
+        });
+        
+        // Map to backend keys - check most specific first
+        if (normalizedCalcType.includes('super') && normalizedCalcType.includes('built')) {
+            sqftCalcType = 'total_super_built_up_area';
+            console.log('✅ Mapped to: total_super_built_up_area');
+        } else if (normalizedCalcType.includes('built') && !normalizedCalcType.includes('super')) {
+            sqftCalcType = 'total_built_up_area';
+            console.log('✅ Mapped to: total_built_up_area');
+        } else if (normalizedCalcType.includes('carpet')) {
+            sqftCalcType = 'total_carpet_area';
+            console.log('✅ Mapped to: total_carpet_area');
+        } else if (normalizedCalcType.includes('land') || normalizedCalcType.includes('plot') || 
+                   normalizedCalcType === 'total-area' || normalizedCalcType.includes('total-area')) {
+            sqftCalcType = 'total_land_area';
+            console.log('✅ Mapped to: total_land_area');
+        } else {
+            // Default fallback
+            console.log('⚠️ No match for:', normalizedCalcType, '- using default');
+            sqftCalcType = 'total_super_built_up_area';
+        }
+    } else {
+        // Default to super built-up area
+        sqftCalcType = 'total_super_built_up_area';
+        console.log('✅ No calculation type selected, defaulting to: total_super_built_up_area');
+    }
+
+    console.log('✅ Final sqft_calc_type:', sqftCalcType);
+
+    // =========================================
     // BUILD BASE PAYLOAD (COMMON FIELDS)
     // =========================================
     const apiData: any = {
@@ -236,7 +286,7 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
         possession_date: formatDate(formData.possessionDate || spec.possessionDate),
 
         total_price: parseNumericValue(spec.totalPrice || formData.totalPrice),
-        sqft_calc_type: formData.sqftCalcType || spec.sqftCalcType || spec.priceCalculation || 'total_super_built_up_area',
+        sqft_calc_type: sqftCalcType,
 
         washrooms: spec.washrooms ? parseInt(spec.washrooms) : undefined,
         office_space_included: parseYesNoPartial(spec.officeSpaceincluded || spec.officeSpaceIncluded || spec.office_space_included),
@@ -282,27 +332,39 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
     // TYPE-SPECIFIC FIELDS
     // =========================================
 
-    // 1️⃣ WAREHOUSES (WITH CONDITIONAL LOGIC)
+    // 1️⃣ WAREHOUSES (WITH CONDITIONAL LOGIC + BACKEND WORKAROUND)
     if (backendPropertyType === 'warehouses') {
         apiData.warehouse_type = spec.warehouseType || '';
         apiData.loading_docks = parseNumericValue(spec.loadingDocks);
         apiData.dock_type = spec.docktype || spec.dockType || '';
         apiData.floor_load_capacity_tons = parseNumericValue(spec.floorloadcapacity || spec.floorLoadCapacity);
         
-        // REQUIRED FIELD - always send
-        apiData.racking_sys_installed = parseYesNoPartial(spec.rackingSysteminstalled || spec.rackingSystemInstalled);
+        // Get racking system installed value
+        const rackingValue = parseYesNoPartial(spec.rackingSysteminstalled || spec.rackingSystemInstalled);
         
-        // CONDITIONAL: If racking_sys_installed = "yes", send dependent fields
-        const rackingInstalled = apiData.racking_sys_installed === 'yes';
+        // ALWAYS send racking_sys_installed field (required field)
+        apiData.racking_sys_installed = rackingValue || 'no';
         
-        if (rackingInstalled) {
+        console.log('🏭 Warehouse racking_sys_installed:', apiData.racking_sys_installed);
+        
+        // CONDITIONAL: Send dependent fields based on racking_sys_installed value
+        if (rackingValue === 'yes') {
+            console.log('✅ Racking system is YES - including dependent fields');
             apiData.racking_type = spec.rackingType || '';
             apiData.fire_supression_sys = spec.fireSuppressionSystem || '';
             apiData.ventilation_type = spec.ventilationType || '';
-            apiData.access_24_7 = parseYesNoPartial(spec.access_24_7 || spec.access247);
-            apiData.cctv_surveilance = parseYesNoPartial(spec.cctvSurveillance);
+            apiData.access_24_7 = parseYesNoPartial(spec.access_24_7 || spec.access247) || 'no';
+            apiData.cctv_surveilance = parseYesNoPartial(spec.cctvSurveillance) || 'no';
+        } else {
+            console.log('❌ Racking system is NO - sending empty strings for backend compatibility');
+            // WORKAROUND: Backend incorrectly requires these fields even when racking_sys_installed = "no"
+            // Send empty strings instead of omitting them entirely
+            apiData.racking_type = '';
+            apiData.fire_supression_sys = '';
+            apiData.ventilation_type = '';
+            apiData.access_24_7 = 'no';
+            apiData.cctv_surveilance = 'no';
         }
-        // If racking_sys_installed = "no", DO NOT send these fields
     }
 
     // 2️⃣ FACTORY/MANUFACTURING UNIT
@@ -340,7 +402,7 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
         apiData.insulation = spec.insulationType || '';
     }
 
-    // 4️⃣ LOGISTICS PARK (WITH CONDITIONAL LOGIC)
+    // 4️⃣ LOGISTICS PARK (WITH CONDITIONAL LOGIC + BACKEND WORKAROUND)
     if (backendPropertyType === 'logistics_park') {
         apiData.no_of_warehouses_sheds = parseNumericValue(spec.numberofWarehouses || spec.numberOfWarehouses);
         apiData.container_parking_capacity = parseNumericValue(spec.containerparkingfacility || spec.containerParkingFacility);
@@ -348,24 +410,36 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
         apiData.loading_unloading_bays = parseNumericValue(spec.loadingunloadingbays || spec.loadingUnloadingBays);
         apiData.dock_doors = parseNumericValue(spec.dockDoors);
         
-        // REQUIRED FIELD - always send
-        apiData.weighbridge_available = parseYesNoPartial(spec.Weighbridgeavailable || spec.weighbridgeAvailable);
+        // Get weighbridge available value
+        const weighbridgeValue = parseYesNoPartial(spec.Weighbridgeavailable || spec.weighbridgeAvailable);
         
-        // CONDITIONAL: If weighbridge_available = "yes", send dependent fields
-        const weighbridgeAvailable = apiData.weighbridge_available === 'yes';
+        // ALWAYS send weighbridge_available field (required field)
+        apiData.weighbridge_available = weighbridgeValue || 'no';
         
-        if (weighbridgeAvailable) {
+        console.log('🚛 Logistics weighbridge_available:', apiData.weighbridge_available);
+        
+        // CONDITIONAL: Send dependent fields based on weighbridge_available value
+        if (weighbridgeValue === 'yes') {
+            console.log('✅ Weighbridge is YES - including dependent fields');
             apiData.weighbridge_capacity = parseNumericValue(spec.weighbridgeCapacity);
-            apiData.operations_24_7 = parseYesNoPartial(spec.operations_24_7 || spec.operations247);
+            apiData.operations_24_7 = parseYesNoPartial(spec.operations_24_7 || spec.operations247) || 'no';
             apiData.security_features = spec.securityFeatures || '';
             apiData.driver_amenities = spec.diverAmenities || spec.driverAmenities || '';
             apiData.material_handling_equip = spec.materialHandlingEquipment || '';
-            apiData.customs_bonded_warehouses = parseYesNoPartial(spec.customerBondedWarehouse || spec.customsBondedWarehouse);
+            apiData.customs_bonded_warehouses = parseYesNoPartial(spec.customerBondedWarehouse || spec.customsBondedWarehouse) || 'no';
+        } else {
+            console.log('❌ Weighbridge is NO - sending empty/default values for backend compatibility');
+            // WORKAROUND: Backend may require these fields
+            apiData.weighbridge_capacity = undefined;
+            apiData.operations_24_7 = 'no';
+            apiData.security_features = '';
+            apiData.driver_amenities = '';
+            apiData.material_handling_equip = '';
+            apiData.customs_bonded_warehouses = 'no';
         }
-        // If weighbridge_available = "no", DO NOT send these fields
     }
 
-    // 5️⃣ COLD STORAGE (WITH CONDITIONAL LOGIC)
+    // 5️⃣ COLD STORAGE (WITH CONDITIONAL LOGIC + BACKEND WORKAROUND)
     if (backendPropertyType === 'cold_storage') {
         // ===== BASE REQUIRED FIELDS =====
         apiData.storage_type = spec.storageType || spec.storage_type || '';
@@ -382,44 +456,73 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
         apiData.loading_dock_type = spec.loadingDockType || spec.LoadingDockType || spec.loading_dock_type || '';
         apiData.no_of_docks = parseNumericValue(spec.numberOfDocks || spec.no_of_docks) || 0;
         apiData.pre_cooling_chamber = yesNo(spec.precoolingChamber || spec.pre_cooling_chamber);
-        apiData.blast_freezing_facility = yesNo(spec.blastFreezingFacility || spec.blast_freezing_facility);
-
-        // ===== CONDITIONAL: BLAST FREEZING DEPENDENT FIELDS =====
-        const blastFreezingEnabled = apiData.blast_freezing_facility === 'yes';
         
-        if (blastFreezingEnabled) {
-            // If blast_freezing_facility = "yes", these fields are REQUIRED
+        // Get blast freezing value
+        const blastFreezingValue = yesNo(spec.blastFreezingFacility || spec.blast_freezing_facility);
+        
+        // ALWAYS send blast_freezing_facility field (required field)
+        apiData.blast_freezing_facility = blastFreezingValue || 'no';
+        
+        console.log('❄️ Cold Storage blast_freezing_facility:', apiData.blast_freezing_facility);
+
+        // CONDITIONAL: Send dependent fields based on blast_freezing_facility value
+        if (blastFreezingValue === 'yes') {
+            console.log('✅ Blast freezing is YES - including dependent fields');
             apiData.blast_freezer_capacity_tons = parseNumericValue(spec.blastFreezerCapacity || spec.blast_freezer_capacity_tons);
             apiData.humidity_control = yesNo(spec.humidityControl || spec.humidity_control);
             apiData.automated_storage_system = yesNo(spec.automatedStorageSystem || spec.automated_storage_system);
             apiData.racking_system = spec.rackingSystem || spec.racking_system || '';
             apiData.material_handling_equip = spec.materialHandlingEquipment || spec.material_handling_equip || '';
-            apiData.power_backup = yesNo(spec.powerBackup || spec.power_backup);
+            
+            // Get power backup value
+            const powerBackupValue = yesNo(spec.powerBackup || spec.power_backup);
+            apiData.power_backup = powerBackupValue || 'no';
+            
+            console.log('🔋 Power backup:', apiData.power_backup);
+            
+            // CONDITIONAL: Send dependent fields based on power_backup value
+            if (powerBackupValue === 'yes') {
+                console.log('✅ Power backup is YES - including dependent fields');
+                apiData.generator_capacity_unit = parseNumericValue(
+                    spec.generatorCapacity || 
+                    spec.GeneratorCapacity || 
+                    spec.generator_capacity_unit
+                );
+                apiData.uninterrupted_power_time = parseNumericValue(
+                    spec.uninterruptedPowerTime || 
+                    spec.UninterruptedPowerTime || 
+                    spec.uninterrupted_power_time
+                );
+                apiData.temp_monitoring_sys = spec.temperatureMonitoringSystem || spec.temp_monitoring_sys || '';
+                apiData.fire_supression_sys = spec.fireSuppressionSystem || spec.FireSuppressionSystem || spec.fire_supression_sys || '';
+                apiData.fssai_approved = yesNo(spec.fssaiApproved || spec.FSSAIapproved || spec.fssai_approved);
+                apiData.apeda_approved = yesNo(spec.apedaApproved || spec.APEDAapproved || spec.apeda_approved);
+            } else {
+                console.log('❌ Power backup is NO - sending default values for backend compatibility');
+                // WORKAROUND: Backend may require these fields
+                apiData.generator_capacity_unit = undefined;
+                apiData.uninterrupted_power_time = undefined;
+                apiData.temp_monitoring_sys = '';
+                apiData.fire_supression_sys = '';
+                apiData.fssai_approved = 'no';
+                apiData.apeda_approved = 'no';
+            }
+        } else {
+            console.log('❌ Blast freezing is NO - sending default values for backend compatibility');
+            // WORKAROUND: Backend may require these fields
+            apiData.blast_freezer_capacity_tons = undefined;
+            apiData.humidity_control = 'no';
+            apiData.automated_storage_system = 'no';
+            apiData.racking_system = '';
+            apiData.material_handling_equip = '';
+            apiData.power_backup = 'no';
+            apiData.generator_capacity_unit = undefined;
+            apiData.uninterrupted_power_time = undefined;
+            apiData.temp_monitoring_sys = '';
+            apiData.fire_supression_sys = '';
+            apiData.fssai_approved = 'no';
+            apiData.apeda_approved = 'no';
         }
-        // If blast_freezing_facility = "no", DO NOT send these fields
-        // (they are omitted automatically by not setting them)
-
-        // ===== CONDITIONAL: POWER BACKUP DEPENDENT FIELDS =====
-        const powerBackupEnabled = apiData.power_backup === 'yes';
-        
-        if (powerBackupEnabled) {
-            // If power_backup = "yes", these fields are REQUIRED
-            apiData.generator_capacity_unit = parseNumericValue(
-                spec.generatorCapacity || 
-                spec.GeneratorCapacity || 
-                spec.generator_capacity_unit
-            );
-            apiData.uninterrupted_power_time = parseNumericValue(
-                spec.uninterruptedPowerTime || 
-                spec.UninterruptedPowerTime || 
-                spec.uninterrupted_power_time
-            );
-            apiData.temp_monitoring_sys = spec.temperatureMonitoringSystem || spec.temp_monitoring_sys || '';
-            apiData.fire_supression_sys = spec.fireSuppressionSystem || spec.FireSuppressionSystem || spec.fire_supression_sys || '';
-            apiData.fssai_approved = yesNo(spec.fssaiApproved || spec.FSSAIapproved || spec.fssai_approved);
-            apiData.apeda_approved = yesNo(spec.apedaApproved || spec.APEDAapproved || spec.apeda_approved);
-        }
-        // If power_backup = "no", DO NOT send these fields
     }
 
     // =========================================
@@ -434,6 +537,7 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
         'state',
         'pincode',
         'total_price',
+        'sqft_calc_type',
         'construction_status',
         'ownership_type',
         // Syndicate Co-Invest fields (now required by backend)
@@ -458,6 +562,10 @@ export const mapFormDataToIndustrialApiRequest = (formData: any): any => {
                 // For investment_terms, use 'N/A' instead of empty string
                 else if (key === 'investment_terms') {
                     cleaned[key] = 'N/A';
+                }
+                // For sqft_calc_type, use default
+                else if (key === 'sqft_calc_type') {
+                    cleaned[key] = 'total_super_built_up_area';
                 }
                 // For other string fields, use empty string
                 else {
@@ -495,6 +603,7 @@ export const createIndustrialProperty = async (data: any): Promise<IndustrialPro
         console.log('🔍 DEBUGGING INDUSTRIAL PROPERTY API CALL');
         console.log('📤 Endpoint:', `${API_BASE_URL}/industrial/upload-property/`);
         console.log('📦 Property Type:', data.property_type);
+        console.log('💰 Price Calculation Type:', data.sqft_calc_type);
         console.log('📋 Full Payload:', JSON.stringify(data, null, 2));
         console.log('🔑 Auth Token Present:', !!token);
 
@@ -576,13 +685,13 @@ export const createIndustrialPropertyWithFiles = async (formData: any): Promise<
             if (task.files && task.presigns) {
                 for (let i = 0; i < task.files.length; i++) {
                     const presign = task.presigns[i];
-                    const uploadUrl = presign ? getUploadUrl(presign) : undefined;  // ✅ Use helper
+                    const uploadUrl = presign ? getUploadUrl(presign) : undefined;
 
-                    if (!uploadUrl) {  // ✅ Explicit check
+                    if (!uploadUrl) {
                         console.warn(`⚠️ Missing presign URL for ${task.name} ${i + 1}`);
                         uploadErrors.push(`${task.name} ${i + 1}: Presign URL missing`);
                         uploadSuccess = false;
-                        continue;  // ✅ Skip this file
+                        continue;
                     }
 
                     try {
@@ -600,7 +709,7 @@ export const createIndustrialPropertyWithFiles = async (formData: any): Promise<
 
         // Handle guarantee certificate
         if (formData.guaranteeCertificate && response.uploads.guarantee_certificate_upload) {
-            const certUrl = getUploadUrl(response.uploads.guarantee_certificate_upload);  // ✅ Use helper
+            const certUrl = getUploadUrl(response.uploads.guarantee_certificate_upload);
 
             if (certUrl) {
                 try {

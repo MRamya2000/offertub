@@ -53,7 +53,7 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
         let areaValue = 0;
         let areaUnit = 'Sq Ft';
-        let calculationMethod = specs.priceCalculation;
+        let calculationMethod = specs.priceCalculation || specs.sqftCalcType;
 
         // ============================================
         // RESIDENTIAL & COMMERCIAL - Use priceCalculation dropdown
@@ -73,23 +73,52 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
                     areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
                 } else {
                     // Normalize the method name for comparison
-                    const normalizedMethod = calculationMethod.toLowerCase().replace(/\s+/g, '-').replace(/\//g, '-');
+                    // Handle display text like "Total Price / Super Built Up Area"
+                    let normalizedMethod = calculationMethod.toLowerCase().trim();
+                    
+                    // Remove common prefixes that might be in display text
+                    normalizedMethod = normalizedMethod
+                        .replace(/^total price \/ /gi, '')
+                        .replace(/^price \/ /gi, '')
+                        .replace(/^calculate by /gi, '');
+                    
+                    // Normalize all separators to dashes
+                    normalizedMethod = normalizedMethod
+                        .replace(/\s+/g, '-')
+                        .replace(/\//g, '-')
+                        .replace(/_/g, '-')
+                        .replace(/--+/g, '-')  // Remove multiple consecutive dashes
+                        .trim();
+                    
+                    console.log('🔍 Commercial/Residential - Calculation Method:', {
+                        raw: calculationMethod,
+                        normalized: normalizedMethod
+                    });
 
-                    if (normalizedMethod.includes('total') && normalizedMethod.includes('area')) {
-                        areaValue = parseFloat(specs.totalLandArea) || 0;
-                        areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
-                    }
-                    else if (normalizedMethod.includes('super-built') || (normalizedMethod.includes('super') && normalizedMethod.includes('built'))) {
+                    // Check in order: Most specific to least specific
+                    if (normalizedMethod.includes('super') && normalizedMethod.includes('built')) {
+                        // Super Built-Up Area
+                        console.log('✅ Matched: Super Built-Up Area');
                         areaValue = parseFloat(specs.totalSuperBuiltUpArea) || 0;
                         areaUnit = specs.totalSuperBuiltUpAreaUnit || 'Sq Ft';
                     }
-                    else if (normalizedMethod.includes('built-up') || (normalizedMethod.includes('built') && !normalizedMethod.includes('super'))) {
+                    else if (normalizedMethod.includes('built') && !normalizedMethod.includes('super')) {
+                        // Built-Up Area (not super)
+                        console.log('✅ Matched: Built-Up Area');
                         areaValue = parseFloat(specs.totalBuiltUpArea) || 0;
                         areaUnit = specs.totalBuiltUpAreaUnit || 'Sq Ft';
                     }
                     else if (normalizedMethod.includes('carpet')) {
+                        // Carpet Area
+                        console.log('✅ Matched: Carpet Area');
                         areaValue = parseFloat(specs.totalCarpetArea) || 0;
                         areaUnit = specs.totalCarpetAreaUnit || 'Sq Ft';
+                    }
+                    else if (normalizedMethod.includes('land') || normalizedMethod.includes('area')) {
+                        // Land Area / Total Area
+                        console.log('✅ Matched: Land Area');
+                        areaValue = parseFloat(specs.totalLandArea) || 0;
+                        areaUnit = specs.totalLandAreaUnit || 'Sq Ft';
                     }
                     else {
                         // Fallback
@@ -129,11 +158,104 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
             }
         }
         // ============================================
-        // INDUSTRIAL - Always use totalPlotArea or totalLandArea
+        // INDUSTRIAL - Use priceCalculation/sqftCalcType dropdown (FIXED WITH DEBUG)
         // ============================================
         else if (formData.propertyType === 'Industrial') {
-            areaValue = parseFloat(specs.totalPlotArea) || parseFloat(specs.totalLandArea) || 0;
-            areaUnit = specs.totalPlotAreaUnit || specs.totalLandAreaUnit || 'Sq Ft';
+            calculationMethod = specs.priceCalculation || specs.sqftCalcType;
+            
+            console.log('🔍🔍🔍 INDUSTRIAL PRICE CALCULATION DEBUG:');
+            console.log('  Raw calculationMethod:', calculationMethod);
+            console.log('  typeof calculationMethod:', typeof calculationMethod);
+            console.log('  Area values:', {
+                totalLandArea: specs.totalLandArea,
+                totalsuperBuiltUpArea: specs.totalsuperBuiltUpArea,
+                totalSuperBuiltUpArea: specs.totalSuperBuiltUpArea,
+                totalBuiltUpArea: specs.totalBuiltUpArea,
+                totalCarpetArea: specs.totalCarpetArea
+            });
+            
+            // If no calculation method selected, default to totalSuperBuiltUpArea
+            if (!calculationMethod) {
+                console.log('⚠️ No calculation method, using default: Super Built-Up Area');
+                areaValue = parseFloat(specs.totalsuperBuiltUpArea) || parseFloat(specs.totalSuperBuiltUpArea) || 
+                           parseFloat(specs.totalLandArea) || parseFloat(specs.totalPlotArea) || 0;
+                areaUnit = specs.totalSuperBuiltUpAreaUnit || specs.totalLandAreaUnit || specs.totalPlotAreaUnit || 'Sq Ft';
+            } 
+            // Try EXACT match first (if dropdown sends backend format)
+            else if (calculationMethod === 'total_land_area' || calculationMethod === 'totalLandArea') {
+                console.log('✅ EXACT MATCH: total_land_area');
+                areaValue = parseFloat(specs.totalLandArea) || parseFloat(specs.totalPlotArea) || 0;
+                areaUnit = specs.totalLandAreaUnit || specs.totalPlotAreaUnit || 'Sq Ft';
+            }
+            else if (calculationMethod === 'total_super_built_up_area' || calculationMethod === 'totalSuperBuiltUpArea') {
+                console.log('✅ EXACT MATCH: total_super_built_up_area');
+                areaValue = parseFloat(specs.totalsuperBuiltUpArea) || parseFloat(specs.totalSuperBuiltUpArea) || 0;
+                areaUnit = specs.totalSuperBuiltUpAreaUnit || 'Sq Ft';
+            }
+            else if (calculationMethod === 'total_built_up_area' || calculationMethod === 'totalBuiltUpArea') {
+                console.log('✅ EXACT MATCH: total_built_up_area');
+                areaValue = parseFloat(specs.totalBuiltUpArea) || 0;
+                areaUnit = specs.totalBuiltUpAreaUnit || 'Sq Ft';
+            }
+            else if (calculationMethod === 'total_carpet_area' || calculationMethod === 'totalCarpetArea') {
+                console.log('✅ EXACT MATCH: total_carpet_area');
+                areaValue = parseFloat(specs.totalCarpetArea) || 0;
+                areaUnit = specs.totalCarpetAreaUnit || 'Sq Ft';
+            }
+            // If no exact match, try normalization (for display text)
+            else {
+                console.log('⚠️ No exact match, trying normalization...');
+                
+                let normalizedMethod = calculationMethod.toLowerCase().trim();
+                
+                // Remove the prefixes that your dropdown actually sends
+                normalizedMethod = normalizedMethod
+                    .replace(/^total-price-/gi, '')      // "total-price-total-area" → "total-area"
+                    .replace(/^price-/gi, '');            // "price-super-built-up" → "super-built-up"
+                
+                // Already in dash format, no need to change separators
+                normalizedMethod = normalizedMethod.trim();
+                
+                console.log('🔍 Industrial - Calculation Method:', {
+                    raw: calculationMethod,
+                    normalized: normalizedMethod
+                });
+
+                // Check in order: Most specific to least specific
+                if (normalizedMethod.includes('super') && normalizedMethod.includes('built')) {
+                    // "super-built-up" or "super-built-up-area"
+                    console.log('✅ Matched: Super Built-Up Area');
+                    areaValue = parseFloat(specs.totalsuperBuiltUpArea) || parseFloat(specs.totalSuperBuiltUpArea) || 0;
+                    areaUnit = specs.totalSuperBuiltUpAreaUnit || 'Sq Ft';
+                }
+                else if (normalizedMethod.includes('built') && !normalizedMethod.includes('super')) {
+                    // "built-up" or "built-up-area"
+                    console.log('✅ Matched: Built-Up Area');
+                    areaValue = parseFloat(specs.totalBuiltUpArea) || 0;
+                    areaUnit = specs.totalBuiltUpAreaUnit || 'Sq Ft';
+                }
+                else if (normalizedMethod.includes('carpet')) {
+                    // "carpet" or "carpet-area"
+                    console.log('✅ Matched: Carpet Area');
+                    areaValue = parseFloat(specs.totalCarpetArea) || 0;
+                    areaUnit = specs.totalCarpetAreaUnit || 'Sq Ft';
+                }
+                else if (normalizedMethod.includes('land') || normalizedMethod.includes('plot') || 
+                         normalizedMethod === 'total-area' || normalizedMethod.includes('total-area')) {
+                    // "land", "plot", "total-area"
+                    console.log('✅ Matched: Land/Total Area');
+                    areaValue = parseFloat(specs.totalLandArea) || parseFloat(specs.totalPlotArea) || 0;
+                    areaUnit = specs.totalLandAreaUnit || specs.totalPlotAreaUnit || 'Sq Ft';
+                }
+                else {
+                    // Fallback
+                    console.log('⚠️ NO MATCH - Normalized value:', normalizedMethod);
+                    console.log('⚠️ Using fallback: Super Built-Up Area');
+                    areaValue = parseFloat(specs.totalsuperBuiltUpArea) || parseFloat(specs.totalSuperBuiltUpArea) || 
+                               parseFloat(specs.totalLandArea) || parseFloat(specs.totalPlotArea) || 0;
+                    areaUnit = specs.totalSuperBuiltUpAreaUnit || specs.totalLandAreaUnit || specs.totalPlotAreaUnit || 'Sq Ft';
+                }
+            }
         }
 
         // If no area value, can't calculate
@@ -163,6 +285,8 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
 
         console.log('💰 Price Calculation:', {
             propertyType: formData.propertyType,
+            propertyCategory: formData.propertyCategory,
+            calculationMethod,
             totalPrice: totalPriceValue,
             areaValue,
             areaUnit,
@@ -180,11 +304,13 @@ const PropertySpecifications: React.FC<PropertySpecificationsProps> = ({
         formData.propertyCategory,
         formData.specifications.totalPrice,
         formData.specifications.priceCalculation,
-        formData.specifications.farmlandPricecalculation,  // ← ADDED for farmlands
-        formData.specifications.lengthOfPlot,              // ← ADDED for farmlands
-        formData.specifications.breadthOfPlot,             // ← ADDED for farmlands
+        formData.specifications.sqftCalcType,                // ← ADDED for industrial
+        formData.specifications.farmlandPricecalculation,
+        formData.specifications.lengthOfPlot,
+        formData.specifications.breadthOfPlot,
         formData.specifications.totalLandArea,
         formData.specifications.totalLandAreaUnit,
+        formData.specifications.totalsuperBuiltUpArea,       // ← ADDED (lowercase version)
         formData.specifications.totalSuperBuiltUpArea,
         formData.specifications.totalSuperBuiltUpAreaUnit,
         formData.specifications.totalBuiltUpArea,

@@ -2,17 +2,24 @@ import axios from 'axios';
 
 const API_BASE_URL = 'http://offertub-backend.caterhealth.in/api/project-owner';
 
+type PresignItem = {
+  upload_url?: string;  // ← Add this
+  url?: string;
+  key: string;
+  expires_in: number;
+};
+
 interface IndustrialPropertyResponse {
     message: string;
     property_id: number;
     price_per_sqft: number | null;
     uploads: {
-        image: Array<{ url: string; key: string; expires_in: number }>;
-        video: Array<{ url: string; key: string; expires_in: number }>;
-        floor_plan: Array<{ url: string; key: string; expires_in: number }>;
-        legal_document: Array<{ url: string; key: string; expires_in: number }>;
-        uds_document: Array<{ url: string; key: string; expires_in: number }>;
-        guarantee_certificate_upload?: string;
+        image: PresignItem[];        // ← Changed from Array<{ url, key, expires_in }>
+        video: PresignItem[];        // ← Changed
+        floor_plan: PresignItem[];   // ← Changed
+        legal_document: PresignItem[];  // ← Changed
+        uds_document: PresignItem[];    // ← Changed
+        guarantee_certificate_upload?: PresignItem;  // ← Changed
     };
 }
 
@@ -135,6 +142,16 @@ const parseNumericValue = (value: any): number | undefined => {
     if (value === undefined || value === null || value === '') return undefined;
     const parsed = parseFloat(value);
     return isNaN(parsed) ? undefined : parsed;
+};
+
+/**
+ * Extract upload URL from presigned response
+ * Handles both 'upload_url' and 'url' field names
+ */
+const getUploadUrl = (item: any): string | undefined => {
+    if (!item) return undefined;
+    // Backend might return 'upload_url' OR 'url' or both
+    return item.upload_url || item.url;
 };
 
 // =========================================
@@ -558,27 +575,51 @@ export const createIndustrialPropertyWithFiles = async (formData: any): Promise<
         for (const task of tasks) {
             if (task.files && task.presigns) {
                 for (let i = 0; i < task.files.length; i++) {
-                    if (task.presigns[i]) {
-                        try {
-                            await uploadFileToS3(task.presigns[i].url, task.files[i]);
-                        } catch (err) {
-                            uploadErrors.push(`${task.name} ${i + 1}: ${task.files[i].name}`);
-                            uploadSuccess = false;
-                        }
+                    const presign = task.presigns[i];
+                    const uploadUrl = presign ? getUploadUrl(presign) : undefined;  // ✅ Use helper
+
+                    if (!uploadUrl) {  // ✅ Explicit check
+                        console.warn(`⚠️ Missing presign URL for ${task.name} ${i + 1}`);
+                        uploadErrors.push(`${task.name} ${i + 1}: Presign URL missing`);
+                        uploadSuccess = false;
+                        continue;  // ✅ Skip this file
+                    }
+
+                    try {
+                        console.log(`📤 Uploading ${task.name} ${i + 1}:`, task.files[i].name);
+                        await uploadFileToS3(uploadUrl, task.files[i]);
+                        console.log(`✅ Uploaded ${task.name} ${i + 1} successfully`);
+                    } catch (err) {
+                        console.error(`❌ Failed to upload ${task.name} ${i + 1}:`, err);
+                        uploadErrors.push(`${task.name} ${i + 1}: ${task.files[i].name}`);
+                        uploadSuccess = false;
                     }
                 }
             }
         }
 
+        // Handle guarantee certificate
         if (formData.guaranteeCertificate && response.uploads.guarantee_certificate_upload) {
-            try {
-                await uploadFileToS3(response.uploads.guarantee_certificate_upload, formData.guaranteeCertificate);
-            } catch (err) {
-                uploadErrors.push(`Certificate: ${formData.guaranteeCertificate.name}`);
+            const certUrl = getUploadUrl(response.uploads.guarantee_certificate_upload);  // ✅ Use helper
+
+            if (certUrl) {
+                try {
+                    console.log('📤 Uploading guarantee certificate...');
+                    await uploadFileToS3(certUrl, formData.guaranteeCertificate);
+                    console.log('✅ Uploaded guarantee certificate successfully');
+                } catch (err) {
+                    console.error('❌ Failed to upload certificate:', err);
+                    uploadErrors.push(`Certificate: ${formData.guaranteeCertificate.name}`);
+                    uploadSuccess = false;
+                }
+            } else {
+                console.warn('⚠️ Missing presign URL for guarantee certificate');
+                uploadErrors.push('Certificate presign URL missing');
                 uploadSuccess = false;
             }
         }
     } catch (err) {
+        console.error('❌ Error during file uploads:', err);
         uploadSuccess = false;
     }
 

@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from 'react';
 import { Heart } from 'lucide-react';
 
@@ -110,12 +108,35 @@ const EarlyBirdOffers: React.FC = () => {
   }, {} as Record<string, Property[]>);
 
   return (
-    <div className="min-h-screen bg-gray-50 ml-[250px]">
+    <div className="min-h-screen bg-gray-50 ml-[250px] max-[1280px]:ml-[200px] max-[1024px]:ml-0">
+      {/* Banner Section with Text Overlay */}
+      <div className="relative w-full">
+        {/* Background Image */}
+        <div className="w-full">
+          <img
+            src="/assets/images/earlybirdmainbg.svg"
+            alt="Early Bird Offers Banner"
+            className="w-full h-auto object-cover"
+          />
+        </div>
+
+        {/* Text Overlay */}
+        <div className="absolute top-0 left-0 w-full h-full flex items-start justify-start pt-14 md:pt-16 lg:pt-20 pl-6 md:pl-8 lg:pl-10">
+          <div className="">
+            <h1 className="text-white text-[28px] md:text-[30px] lg:text-[30px] font-bold mb-3">
+              Early Bird Offers
+            </h1>
+            <p className="text-white text-[10px] md:text-[12px] lg:text-[12px]">
+              Early bird offers from builders are fantastic promotions that reward investors who jump on a project early in its development. By seizing these opportunities, you can snag properties at lower prices or <br/> get exclusive access to top-tier units before they officially launch. This not only boosts your investment potential but also lets you be part of thrilling new developments right from the start.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Content Area */}
       <div className="w-full">
-        <div className="p-3 sm:p-4 md:p-6 lg:p-8 pt-16 lg:pt-8 w-full max-w-full border border-gray-300">
-          <h1 className="text-[16px] font-bold text-gray-800 mb-6">
-            Early Bird
-          </h1>
+        <div className="p-3 sm:p-4 md:p-6 lg:p-8 w-full">
+          {/* <h1 className="text-[16px] font-bold text-gray-800 mb-6">Early Bird</h1> */}
 
           <>
             {Object.entries(groupedProperties).map(([builder, props]) => (
@@ -222,12 +243,12 @@ const EarlyBirdOffers: React.FC = () => {
                           <circle cx="12" cy="12" r="10" />
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
                         </svg>
-                        <span className="line-clamp-1 text-[#000A35] flex flex-col lg:flex-row lg:justify-between gap-2 lg:gap-0">
+                        <span className="line-clamp-1 text-[#000A35]">
                           Offer valid till {property.offerValidTill}
                         </span>
                       </div>
 
-                      <button className="bg-[#C69A31] text-white px-3 py-[8px] text-xs rounded-md shadow whitespace-nowrap transition duration-200 hover:bg-[#bea15b] active:[#bea15b mt-[15px]">
+                      <button className="bg-[#C69A31] text-white px-3 py-[8px] text-xs rounded-md shadow whitespace-nowrap transition duration-200 hover:bg-[#bea15b] flex-shrink-0">
                         INVEST NOW
                       </button>
                     </div>
@@ -249,4 +270,3 @@ const EarlyBirdOffers: React.FC = () => {
 };
 
 export default EarlyBirdOffers;
-

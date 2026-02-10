@@ -226,7 +226,7 @@ export default function UDSPage() {
                 <StatsSection summary={data.summary} />
                 
                 {/* Search and Filter Bar */}
-                <FilterBar
+                {/* <FilterBar
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
                     selectedCategory={selectedCategory}
@@ -234,7 +234,7 @@ export default function UDSPage() {
                     sortBy={sortBy}
                     onSortChange={setSortBy}
                     totalResults={sortedProperties.length}
-                />
+                /> */}
 
                 <PropertyGrid properties={sortedProperties} />
             </div>
@@ -326,68 +326,68 @@ interface FilterBarProps {
     totalResults: number;
 }
 
-const FilterBar: React.FC<FilterBarProps> = ({
-    searchQuery,
-    onSearchChange,
-    selectedCategory,
-    onCategoryChange,
-    sortBy,
-    onSortChange,
-    totalResults
-}) => {
-    return (
-        <div className="bg-white rounded-[12px] shadow-sm p-4 mb-6">
-            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
-                {/* Search */}
-                <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#656565]" size={18} />
-                    <input
-                        type="text"
-                        placeholder="Search properties..."
-                        value={searchQuery}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-[#E5E5E5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000A35] focus:border-transparent"
-                    />
-                </div>
+// const FilterBar: React.FC<FilterBarProps> = ({
+//     searchQuery,
+//     onSearchChange,
+//     selectedCategory,
+//     onCategoryChange,
+//     sortBy,
+//     onSortChange,
+//     totalResults
+// }) => {
+//     return (
+//         <div className="bg-white rounded-[12px] shadow-sm p-4 mb-6">
+//             <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+//                 {/* Search */}
+//                 <div className="relative flex-1 max-w-md">
+//                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#656565]" size={18} />
+//                     <input
+//                         type="text"
+//                         placeholder="Search properties..."
+//                         value={searchQuery}
+//                         onChange={(e) => onSearchChange(e.target.value)}
+//                         className="w-full pl-10 pr-4 py-2 border border-[#E5E5E5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000A35] focus:border-transparent"
+//                     />
+//                 </div>
 
-                <div className="flex flex-wrap gap-3 items-center">
-                    {/* Category Filter */}
-                    <div className="flex items-center gap-2">
-                        <Filter size={16} className="text-[#656565]" />
-                        <select
-                            value={selectedCategory}
-                            onChange={(e) => onCategoryChange(e.target.value as PropertyCategory)}
-                            className="px-3 py-2 border border-[#E5E5E5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000A35] text-sm"
-                        >
-                            <option value="all">All Categories</option>
-                            <option value="residential">Residential</option>
-                            <option value="commercial">Commercial</option>
-                            <option value="industrial">Industrial</option>
-                        </select>
-                    </div>
+//                 <div className="flex flex-wrap gap-3 items-center">
+//                     {/* Category Filter */}
+//                     <div className="flex items-center gap-2">
+//                         <Filter size={16} className="text-[#656565]" />
+//                         <select
+//                             value={selectedCategory}
+//                             onChange={(e) => onCategoryChange(e.target.value as PropertyCategory)}
+//                             className="px-3 py-2 border border-[#E5E5E5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000A35] text-sm"
+//                         >
+//                             <option value="all">All Categories</option>
+//                             <option value="residential">Residential</option>
+//                             <option value="commercial">Commercial</option>
+//                             <option value="industrial">Industrial</option>
+//                         </select>
+//                     </div>
 
-                    {/* Sort */}
-                    <select
-                        value={sortBy}
-                        onChange={(e) => onSortChange(e.target.value)}
-                        className="px-3 py-2 border border-[#E5E5E5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000A35] text-sm"
-                    >
-                        <option value="name_asc">Name (A-Z)</option>
-                        <option value="name_desc">Name (Z-A)</option>
-                        <option value="price_asc">Price (Low-High)</option>
-                        <option value="price_desc">Price (High-Low)</option>
-                        <option value="uds_desc">UDS % (High-Low)</option>
-                    </select>
+//                     {/* Sort */}
+//                     <select
+//                         value={sortBy}
+//                         onChange={(e) => onSortChange(e.target.value)}
+//                         className="px-3 py-2 border border-[#E5E5E5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000A35] text-sm"
+//                     >
+//                         <option value="name_asc">Name (A-Z)</option>
+//                         <option value="name_desc">Name (Z-A)</option>
+//                         <option value="price_asc">Price (Low-High)</option>
+//                         <option value="price_desc">Price (High-Low)</option>
+//                         <option value="uds_desc">UDS % (High-Low)</option>
+//                     </select>
 
-                    {/* Results Count */}
-                    <span className="text-sm text-[#656565]">
-                        {totalResults} {totalResults === 1 ? 'property' : 'properties'}
-                    </span>
-                </div>
-            </div>
-        </div>
-    );
-};
+//                     {/* Results Count */}
+//                     <span className="text-sm text-[#656565]">
+//                         {totalResults} {totalResults === 1 ? 'property' : 'properties'}
+//                     </span>
+//                 </div>
+//             </div>
+//         </div>
+//     );
+// };
 
 // ============================================================================
 // PROPERTY GRID COMPONENT

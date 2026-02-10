@@ -314,7 +314,7 @@ const UploadNewProperty: React.FC = () => {
         setFormData(prev => ({ ...prev, configurations: [...prev.configurations, newConfig] }));
     };
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             setFormData(prev => ({ ...prev, guaranteeCertificate: e.target.files![0] }));
         }
@@ -618,7 +618,7 @@ const UploadNewProperty: React.FC = () => {
             }
 
             setTimeout(() => {
-                navigate('/properties');
+                navigate('/property-search');
             }, 2000);
 
         } catch (err: any) {

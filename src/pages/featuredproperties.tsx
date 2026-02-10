@@ -51,10 +51,34 @@ export default function FeaturedPropertiesPage() {
     ];
 
     return (
-        <div className="w-full min-h-screen flex bg-[#F5F6FA]">
+        <div className="w-full min-h-screen flex flex-col bg-[#F5F6FA]">
+            {/* Banner Section with Text Overlay */}
+            <div className="relative ml-0 sm:ml-0 md:ml-[200px] lg:ml-[250px] xl:ml-[250px]">
+                {/* Background Image */}
+                <div className="flex items-center justify-center">
+                    <img
+                        src="/assets/images/guaranteedreturnsmainbg.svg"
+                        alt="Guaranteed Returns Banner"
+                        className="object-cover h-full w-full"
+                    />
+                </div>
+
+                {/* Text Overlay */}
+                <div className="absolute top-0 left-0 w-full h-full flex items-start justify-start pt-14 md:pt-16 lg:pt-20 pl-6 md:pl-8 lg:pl-10">
+                    <div className="">
+                        <h1 className="text-white text-[28px] md:text-[30px] lg:text-[30px] font-bold mb-3">
+                            Guaranteed Returns
+                        </h1>
+                        <p className="text-white text-[10px] md:text-[12px] lg:text-[12px] leading-relaxed">
+                            Investing with reputable builders offers security through guaranteed returns. They assure specific returns within a timeframe, minimizing risk. Choosing established developers provides peace of mind, <br/> knowing your investment is backed by solid guarantees, making it attractive for wealth growth.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             {/* Content Area - Optimized responsive margin for all resolutions */}
             <div className="ml-0 sm:ml-0 md:ml-[200px] lg:ml-[250px] xl:ml-[250px] flex-1 p-4 sm:p-5 md:p-6">
-                <h2 className="text-[18px] font-semibold text-[#00082A] mb-5">Featured</h2>
+                {/* <h2 className="text-[18px] font-semibold text-[#00082A] mb-5">Featured</h2> */}
 
                 {/* Property Cards Grid - Optimized for 1440px and all resolutions */}
                 <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">

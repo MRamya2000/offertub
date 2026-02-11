@@ -126,11 +126,15 @@ const Farmlands = () => {
               key={property.property_id}
               className="relative bg-white bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center rounded-[10px] shadow-[0_0_15px_0_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
             >
+
+              {/* background image layer */}
+              {/* <div className="absolute inset-0 bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center rounded-[10px] opacity-10"></div> */}
+  
               {/* IMAGE + BADGES */}
               <div className="relative w-[130px] h-[100px] bg-gray-100 rounded-[8px] min-w-[80px]">
                 {imageUrl && (
                   <img
-                    src={imageUrl}
+                    src={imageUrl}   
                     alt={property.property_name}
                     loading="lazy"
                     className="object-cover rounded-[8px] w-full h-full"

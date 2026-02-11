@@ -223,6 +223,10 @@ const Commercial = () => {
               key={property.property_id}
               className="relative bg-white rounded-[10px] shadow-[0_0_15px_rgba(0,0,0,0.15)] w-full max-w-[400px] min-h-[138px] flex p-[14px] gap-[10px]"
             >
+
+              {/* background image layer */}
+              <div className="absolute inset-0 bg-[url('/assets/images/residental_bg_img.svg')] bg-cover bg-center rounded-[10px] opacity-10"></div>
+
               {/* IMAGE */}
               <div className="relative w-[130px] h-[120px] bg-gray-100 rounded-[8px]">
                 {imageUrl && (

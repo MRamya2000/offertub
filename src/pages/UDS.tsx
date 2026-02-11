@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Heart, TrendingUp, MapPin, Search, Filter } from "lucide-react";
+import { Heart, TrendingUp } from "lucide-react";
 
 // ============================================================================
 // CONFIGURATION
@@ -164,9 +164,9 @@ const useSortedProperties = (properties: Property[], sortBy: string) => {
 // ============================================================================
 export default function UDSPage() {
     const { data, allProperties, loading, error, refetch } = useUDSData();
-    const [searchQuery, setSearchQuery] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState<PropertyCategory>('all');
-    const [sortBy, setSortBy] = useState('name_asc');
+    const [searchQuery, ] = useState('');
+    const [selectedCategory, ] = useState<PropertyCategory>('all');
+    const [sortBy, ] = useState('name_asc');
 
     // Filter properties based on search and category
     const filteredProperties = allProperties.filter(property => {
@@ -316,15 +316,15 @@ const StatsSection: React.FC<StatsSectionProps> = ({ summary }) => {
 // ============================================================================
 // FILTER BAR COMPONENT
 // ============================================================================
-interface FilterBarProps {
-    searchQuery: string;
-    onSearchChange: (query: string) => void;
-    selectedCategory: PropertyCategory;
-    onCategoryChange: (category: PropertyCategory) => void;
-    sortBy: string;
-    onSortChange: (sort: string) => void;
-    totalResults: number;
-}
+// interface FilterBarProps {
+//     searchQuery: string;
+//     onSearchChange: (query: string) => void;
+//     selectedCategory: PropertyCategory;
+//     onCategoryChange: (category: PropertyCategory) => void;
+//     sortBy: string;
+//     onSortChange: (sort: string) => void;
+//     totalResults: number;
+// }
 
 // const FilterBar: React.FC<FilterBarProps> = ({
 //     searchQuery,

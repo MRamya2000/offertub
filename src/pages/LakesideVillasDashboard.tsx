@@ -94,10 +94,10 @@ export default function LakesideVillasDashboard() {
   ];
 
   // Tags below price
-  const propertyTags = [
-    { text: 'Ready to Move', bgColor: 'bg-green-100', textColor: 'text-green-700' },
-    { text: 'Verified', bgColor: 'bg-blue-100', textColor: 'text-blue-700' }
-  ];
+  // const propertyTags = [
+  //   { text: 'Ready to Move', bgColor: 'bg-green-100', textColor: 'text-green-700' },
+  //   { text: 'Verified', bgColor: 'bg-blue-100', textColor: 'text-blue-700' }
+  // ];
 
   const statistics = [
     { value: '5.2', label: 'Total Land Area (Acres)' },

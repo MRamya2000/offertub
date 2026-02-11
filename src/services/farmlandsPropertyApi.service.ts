@@ -495,18 +495,31 @@ export const mapFormDataToFarmlandApiRequest = (
   }
 
   // ============================
-  // EARLY BIRD OFFER - 🔥 FIX: Only when explicitly enabled
-//  if (earlyBirdPrice !== undefined && postEarlyBirdPrice !== undefined) {
-  payload.early_bird_offer_start_date = formData.offerStartDate || undefined;
-  payload.early_bird_offer_end_date = formData.offerEndDate || undefined;
-  payload.early_bird_description = formData.earlyBirdDescription || undefined;
-  payload.early_bird_price = earlyBirdPrice;
-  payload.post_early_bird_price= formData.postEarlyBirdPrice ? parseFloat(formData.postEarlyBirdPrice) : undefined
-  
-  console.log('✅ Early bird included in payload');
-// } else {
-//   console.log('ℹ️ Early bird skipped - one or both prices missing');
-// }
+  if (formData.earlyBirdEnabled === true) {
+  payload.early_bird_offer_start_date =
+    formData.offerStartDate || undefined;
+
+  payload.early_bird_offer_end_date =
+    formData.offerEndDate || undefined;
+
+  payload.early_bird_description =
+    formData.earlyBirdDescription || undefined;
+
+  payload.early_bird_price =
+    earlyBirdPrice !== undefined ? earlyBirdPrice : undefined;
+
+  payload.post_early_bird_price =
+    postEarlyBirdPrice !== undefined ? postEarlyBirdPrice : undefined;
+
+  console.log('✅ Early Bird ENABLED – included in payload', {
+    start: payload.early_bird_offer_start_date,
+    end: payload.early_bird_offer_end_date,
+    earlyPrice: payload.early_bird_price,
+    postPrice: payload.post_early_bird_price
+  });
+} else {
+  console.log('ℹ️ Early Bird DISABLED – not sent to backend');
+}
 
   // ============================
   // GUARANTEED RETURN
